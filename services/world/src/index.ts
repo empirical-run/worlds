@@ -1,5 +1,5 @@
 import { apiError } from "@worlds/contract";
-import { database, liveWorld, parseWorldHost } from "@worlds/db";
+import { database, parseServiceHost, worldForLabel } from "@worlds/db";
 import { resolveHost, type WorldSpecs, type WorldStates } from "@worlds/services";
 import { HOSTING } from "@worlds/services/hosting";
 import { WorkerEntrypoint } from "cloudflare:workers";
@@ -22,6 +22,10 @@ export class WorldsControl extends WorkerEntrypoint<Env> {
     return this.world(worldId).setup(worldId, specs);
   }
 
+  async setAlias(worldId: string, alias: string | null): Promise<void> {
+    await this.world(worldId).setAlias(alias);
+  }
+
   async states(worldId: string): Promise<WorldStates> {
     return this.world(worldId).states();
   }
@@ -34,7 +38,7 @@ export class WorldsControl extends WorkerEntrypoint<Env> {
 export default {
   async fetch(request, env): Promise<Response> {
     const url = new URL(request.url);
-    const target = parseWorldHost(url.hostname, env.WORLDS_DOMAIN);
+    const target = parseServiceHost(url.hostname, env.WORLDS_DOMAIN);
     if (!target) {
       return Response.redirect(`${env.MAKEWORLDS_URL}/account`, 302);
     }
@@ -51,7 +55,7 @@ export default {
       return env.ASSETS.fetch(uiAsset(service.name, url.pathname, request));
     }
     const db = database(env.DB);
-    const world = await liveWorld(db, target.worldId);
+    const world = await worldForLabel(db, target.label);
     if (!world) {
       return hosting.error(404, "world_not_found", "No such world, or it was archived.");
     }

@@ -9,6 +9,7 @@ export type ActionResult = {
   secret?: string;
   saved?: boolean;
   createdWorld?: string;
+  createdAlias?: string;
 };
 
 export const dateFormat = new Intl.DateTimeFormat("en-GB", {

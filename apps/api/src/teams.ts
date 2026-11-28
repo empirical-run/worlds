@@ -1,6 +1,6 @@
-import { teamById, teamsForUser, type Db } from "@worlds/db";
+import { liveWorld, teamById, teamsForUser, type Db, type World } from "@worlds/db";
 
-import type { Caller, TeamAccess } from "./context";
+import type { AppEnv, Caller, TeamAccess } from "./context";
 
 export async function accessibleTeams(db: Db, caller: Caller): Promise<TeamAccess[]> {
   if (caller.kind === "user") {
@@ -26,4 +26,15 @@ export function teamJson({ team, role }: TeamAccess) {
     created_at: team.createdAt.toISOString(),
     updated_at: team.updatedAt.toISOString(),
   };
+}
+
+export async function visibleWorld(
+  c: { var: AppEnv["Variables"] },
+  worldId: string,
+): Promise<World | null> {
+  const world = await liveWorld(c.var.db, worldId);
+  if (!world) {
+    return null;
+  }
+  return (await accessibleTeam(c.var.db, c.var.caller, world.teamId)) ? world : null;
 }

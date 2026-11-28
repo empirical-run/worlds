@@ -119,9 +119,51 @@ export const worlds = sqliteTable(
   (table) => [index("worlds_team_id_idx").on(table.teamId)],
 );
 
+export const aliases = sqliteTable(
+  "aliases",
+  {
+    name: text("name").primaryKey(),
+    teamId: text("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    worldId: text("world_id")
+      .notNull()
+      .references(() => worlds.id),
+    createdBy: text("created_by").references(() => users.id, { onDelete: "set null" }),
+    ...timestamps(),
+  },
+  (table) => [
+    index("aliases_team_id_idx").on(table.teamId),
+    index("aliases_world_id_idx").on(table.worldId),
+  ],
+);
+
+export const aliasChanges = sqliteTable(
+  "alias_changes",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => newId("aliasChange")),
+    teamId: text("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    aliasName: text("alias_name").notNull(),
+    fromWorldId: text("from_world_id").references(() => worlds.id),
+    toWorldId: text("to_world_id").references(() => worlds.id),
+    changedByUser: text("changed_by_user").references(() => users.id, { onDelete: "set null" }),
+    changedByKey: text("changed_by_key").references(() => apiKeys.id, { onDelete: "set null" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [index("alias_changes_team_alias_idx").on(table.teamId, table.aliasName)],
+);
+
 export type User = typeof users.$inferSelect;
 export type World = typeof worlds.$inferSelect;
 export type Provider = (typeof identities.$inferSelect)["provider"];
 export type ApiKey = typeof apiKeys.$inferSelect;
 export type Team = typeof teams.$inferSelect;
 export type Membership = typeof memberships.$inferSelect;
+export type Alias = typeof aliases.$inferSelect;
+export type AliasChange = typeof aliasChanges.$inferSelect;

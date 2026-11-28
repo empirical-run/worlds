@@ -1,4 +1,5 @@
 import type { WorldContext } from "@worlds/contract/hosting";
+import { worldLabel } from "@worlds/db";
 import {
   SERVICES,
   resolveHost,
@@ -18,6 +19,7 @@ export const WORLD_ID_HEADER = "x-worlds-world-id";
 
 const ARCHIVED_KEY = "world:archived";
 const WORLD_ID_KEY = "world:id";
+const ALIAS_KEY = "world:alias";
 
 export class World extends DurableObject<Env> {
   private runtimes: ServiceRuntimes | null = null;
@@ -30,7 +32,7 @@ export class World extends DurableObject<Env> {
     }
     await this.rememberWorldId(worldId);
     const runtime = this.services()[target.service.name];
-    return runtime.fetch(request, target.host, this.world(worldId));
+    return runtime.fetch(request, target.host, await this.world(worldId));
   }
 
   async alarm(): Promise<void> {
@@ -38,7 +40,7 @@ export class World extends DurableObject<Env> {
       return;
     }
     const worldId = await this.ctx.storage.get<string>(WORLD_ID_KEY);
-    const world = worldId ? this.world(worldId) : null;
+    const world = worldId ? await this.world(worldId) : null;
     const due: number[] = [];
     for (const { name } of SERVICES) {
       const runtime = this.services()[name];
@@ -55,7 +57,7 @@ export class World extends DurableObject<Env> {
 
   async setup(worldId: string, specs: WorldSpecs): Promise<WorldStates> {
     await this.rememberWorldId(worldId);
-    const world = this.world(worldId);
+    const world = await this.world(worldId);
     const states: [ServiceName, unknown][] = [];
     for (const { name } of SERVICES) {
       states.push([name, await this.setupService(name, specs, world)]);
@@ -69,6 +71,15 @@ export class World extends DurableObject<Env> {
       states.push([name, await this.services()[name].state()]);
     }
     return Object.fromEntries(states) as WorldStates;
+  }
+
+  async setAlias(alias: string | null): Promise<void> {
+    if (alias) {
+      await this.ctx.storage.put(ALIAS_KEY, alias);
+    } else {
+      await this.ctx.storage.delete(ALIAS_KEY);
+    }
+    this.runtimes = null;
   }
 
   async archive(): Promise<void> {
@@ -85,8 +96,9 @@ export class World extends DurableObject<Env> {
     return spec === undefined ? null : this.services()[name].setup(spec, world);
   }
 
-  private world(worldId: string): WorldContext {
-    return { worldId, origin: (host) => serviceOrigin(this.env, worldId, host) };
+  private async world(worldId: string): Promise<WorldContext> {
+    const label = (await this.ctx.storage.get<string>(ALIAS_KEY)) ?? worldLabel(worldId);
+    return { worldId, origin: (host) => serviceOrigin(this.env, label, host) };
   }
 
   private async rememberWorldId(worldId: string): Promise<void> {

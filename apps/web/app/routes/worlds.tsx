@@ -95,6 +95,11 @@ function WorldTable({ worlds }: { worlds: World[] }) {
         <tr key={world.id}>
           <td>
             <a href={world.ui_url}>{world.name}</a>
+            {world.aliases.map((alias) => (
+              <a key={alias} className="alias-tag" href="/aliases">
+                {alias}
+              </a>
+            ))}
           </td>
           <td>
             <ul className="world-services">

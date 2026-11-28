@@ -16,6 +16,7 @@ export const handle: RailHandle = {
       links: [
         { id: "create", label: "Create a world" },
         { id: "base-url", label: "Point your app at a world" },
+        { id: "aliases", label: "Aliases" },
         { id: "install", label: "Install your app" },
         { id: "events", label: "Receive events" },
         { id: "worlds-api", label: "Worlds API" },
@@ -24,6 +25,16 @@ export const handle: RailHandle = {
     },
   ],
 };
+
+const aliasExample = `curl -X POST https://makeworlds.dev/api/aliases \\
+  -H "Authorization: Bearer $WORLDS_API_KEY" \\
+  -H "content-type: application/json" \\
+  -d '{ "name": "preview", "world_id": "world_k2v9x0q1m4" }'
+
+curl -X PATCH https://makeworlds.dev/api/aliases/preview \\
+  -H "Authorization: Bearer $WORLDS_API_KEY" \\
+  -H "content-type: application/json" \\
+  -d '{ "world_id": "world_p7c3n8w2j5" }'`;
 
 const createExample = `curl -X POST https://makeworlds.dev/api/worlds \\
   -H "Authorization: Bearer $WORLDS_API_KEY" \\
@@ -94,15 +105,16 @@ await jira.POST("/_worlds/jira/issues", {
 });`;
 
 export async function loader() {
-  const [create, webClient, curl, install, client, control] = await Promise.all([
+  const [create, webClient, alias, curl, install, client, control] = await Promise.all([
     highlight(createExample, "bash"),
     highlight(webClientExample, "ts"),
+    highlight(aliasExample, "bash"),
     highlight(curlExample, "bash"),
     highlight("npm install makeworlds", "bash"),
     highlight(clientExample, "ts"),
     highlight(controlExample, "ts"),
   ]);
-  return { examples: { create, webClient, curl, install, client, control } };
+  return { examples: { create, webClient, alias, curl, install, client, control } };
 }
 
 export default function Docs({ loaderData: { examples } }: Route.ComponentProps) {
@@ -148,6 +160,25 @@ export default function Docs({ loaderData: { examples } }: Route.ComponentProps)
           <code>@slack/web-api</code>:
         </p>
         <CodeBlock lines={examples.webClient} />
+      </section>
+
+      <section className="section" id="aliases">
+        <h2>Aliases</h2>
+        <p>
+          A world's URLs change with every new world. To keep your app's configuration fixed, point
+          an alias at the world: <code>preview</code> serves the world's hosts as{" "}
+          <code>preview-slack.makeworlds.dev</code>, <code>preview-jira-api.makeworlds.dev</code>{" "}
+          and so on. Move the alias and the same URLs serve the new world from the next request.
+        </p>
+        <CodeBlock lines={examples.alias} />
+        <p>
+          While an alias points at a world, the world uses the alias's hosts in everything it
+          returns and sends, such as Jira's <code>issue.self</code> and webhook payloads. State does
+          not move with the alias: OAuth installs and tokens stay in the old world, so pin your
+          app's credentials in the spec and install it again after a move. Alias names are unique
+          across all teams. A world can't be archived while an alias points at it. Manage aliases
+          and see their history on the <a href="/aliases">Aliases</a> page.
+        </p>
       </section>
 
       <section className="section" id="install">

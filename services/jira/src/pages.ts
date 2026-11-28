@@ -287,6 +287,7 @@ export function errorPage(message: string, status = 400): Response {
 
 export function consentPage(
   state: JiraState,
+  siteUrl: string,
   app: JiraAppState,
   params: URLSearchParams,
   scopes: string[],
@@ -308,7 +309,7 @@ export function consentPage(
     `<form class="card" method="post" action="/authorize">${hidden}
   <div class="consent-icons"><span class="app-icon">${escapeHtml(app.name.slice(0, 1).toUpperCase())}</span><span class="muted">⇄</span><span class="site-icon"><span style="width: 24px"></span><span style="width: 18px"></span><span style="width: 12px"></span></span></div>
   <h1>${escapeHtml(app.name)} is requesting access to your account</h1>
-  <p class="centered muted">${escapeHtml(state.site.url.replace(/^https?:\/\//, ""))}</p>
+  <p class="centered muted">${escapeHtml(siteUrl.replace(/^https?:\/\//, ""))}</p>
   <div class="field-label">Continue as</div>
   ${users || '<p class="muted">This world has no users.</p>'}
   <div class="field-label">${escapeHtml(app.name)} would like to</div>

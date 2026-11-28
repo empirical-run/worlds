@@ -82,6 +82,9 @@ export function Rail({ account }: { account: RootData["account"] }) {
             <NavLink className="rail-link" to="/worlds">
               Worlds
             </NavLink>
+            <NavLink className="rail-link" to="/aliases">
+              Aliases
+            </NavLink>
             <NavLink className="rail-link" to="/settings">
               Settings
             </NavLink>

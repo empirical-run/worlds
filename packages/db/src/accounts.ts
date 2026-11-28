@@ -2,8 +2,16 @@ import { and, asc, desc, eq, gt, inArray, isNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 
 import { randomToken, sha256 } from "./crypto";
-import { API_KEY_SECRET_PREFIX, newApiKeySecret, newId } from "./ids";
 import {
+  API_KEY_SECRET_PREFIX,
+  isWorldLabel,
+  newApiKeySecret,
+  newId,
+  worldIdFromLabel,
+} from "./ids";
+import {
+  aliasChanges,
+  aliases,
   apiKeys,
   identities,
   memberships,
@@ -11,6 +19,7 @@ import {
   teams,
   users,
   worlds,
+  type Alias,
   type ApiKey,
   type Provider,
   type Membership,
@@ -39,7 +48,17 @@ export type Db = ReturnType<typeof database>;
 
 export function database(d1: D1Database) {
   return drizzle(d1, {
-    schema: { users, identities, teams, memberships, sessions, apiKeys, worlds },
+    schema: {
+      users,
+      identities,
+      teams,
+      memberships,
+      sessions,
+      apiKeys,
+      worlds,
+      aliases,
+      aliasChanges,
+    },
   });
 }
 
@@ -255,3 +274,132 @@ export async function liveWorld(db: Db, worldId: string): Promise<World | null> 
 export async function archiveWorld(db: Db, worldId: string): Promise<void> {
   await db.update(worlds).set({ archivedAt: new Date() }).where(eq(worlds.id, worldId));
 }
+
+export async function worldForLabel(db: Db, label: string): Promise<World | null> {
+  if (isWorldLabel(label)) {
+    return liveWorld(db, worldIdFromLabel(label));
+  }
+  const [row] = await db
+    .select({ world: worlds })
+    .from(aliases)
+    .innerJoin(worlds, eq(worlds.id, aliases.worldId))
+    .where(and(eq(aliases.name, label), isNull(worlds.archivedAt)))
+    .limit(1);
+  return row?.world ?? null;
+}
+
+export type Actor = { userId: string | null; keyId: string | null };
+
+export type AliasWithWorld = { alias: Alias; world: World };
+
+export async function listAliases(db: Db, teamIds: string[]): Promise<AliasWithWorld[]> {
+  if (!teamIds.length) {
+    return [];
+  }
+  return db
+    .select({ alias: aliases, world: worlds })
+    .from(aliases)
+    .innerJoin(worlds, eq(worlds.id, aliases.worldId))
+    .where(inArray(aliases.teamId, teamIds))
+    .orderBy(asc(aliases.name));
+}
+
+export async function aliasByName(db: Db, name: string): Promise<AliasWithWorld | null> {
+  const [row] = await db
+    .select({ alias: aliases, world: worlds })
+    .from(aliases)
+    .innerJoin(worlds, eq(worlds.id, aliases.worldId))
+    .where(eq(aliases.name, name))
+    .limit(1);
+  return row ?? null;
+}
+
+export async function aliasesForWorlds(db: Db, worldIds: string[]): Promise<Alias[]> {
+  if (!worldIds.length) {
+    return [];
+  }
+  return db
+    .select()
+    .from(aliases)
+    .where(inArray(aliases.worldId, worldIds))
+    .orderBy(asc(aliases.name));
+}
+
+export async function newestAliasOf(db: Db, worldId: string): Promise<string | null> {
+  const [alias] = await db
+    .select({ name: aliases.name })
+    .from(aliases)
+    .where(eq(aliases.worldId, worldId))
+    .orderBy(desc(aliases.updatedAt))
+    .limit(1);
+  return alias?.name ?? null;
+}
+
+export async function createAlias(
+  db: Db,
+  values: { name: string; teamId: string; worldId: string },
+  actor: Actor,
+): Promise<Alias | null> {
+  const [alias] = await db
+    .insert(aliases)
+    .values({ ...values, createdBy: actor.userId })
+    .onConflictDoNothing()
+    .returning();
+  if (!alias) {
+    return null;
+  }
+  await db.insert(aliasChanges).values(change(alias, null, alias.worldId, actor));
+  return alias;
+}
+
+export async function moveAlias(
+  db: Db,
+  alias: Alias,
+  worldId: string,
+  actor: Actor,
+): Promise<Alias> {
+  const [[moved]] = await db.batch([
+    db.update(aliases).set({ worldId }).where(eq(aliases.name, alias.name)).returning(),
+    db.insert(aliasChanges).values(change(alias, alias.worldId, worldId, actor)),
+  ]);
+  if (!moved) {
+    throw new Error(`alias ${alias.name} not found`);
+  }
+  return moved;
+}
+
+export async function deleteAlias(db: Db, alias: Alias, actor: Actor): Promise<void> {
+  await db.batch([
+    db.delete(aliases).where(eq(aliases.name, alias.name)),
+    db.insert(aliasChanges).values(change(alias, alias.worldId, null, actor)),
+  ]);
+}
+
+function change(alias: Alias, fromWorldId: string | null, toWorldId: string | null, actor: Actor) {
+  return {
+    teamId: alias.teamId,
+    aliasName: alias.name,
+    fromWorldId,
+    toWorldId,
+    changedByUser: actor.userId,
+    changedByKey: actor.keyId,
+  };
+}
+
+export async function aliasHistory(db: Db, teamId: string, name: string) {
+  return db
+    .select({
+      change: aliasChanges,
+      userName: users.name,
+      userEmail: users.email,
+      keyName: apiKeys.name,
+    })
+    .from(aliasChanges)
+    .leftJoin(users, eq(users.id, aliasChanges.changedByUser))
+    .leftJoin(apiKeys, eq(apiKeys.id, aliasChanges.changedByKey))
+    .where(and(eq(aliasChanges.teamId, teamId), eq(aliasChanges.aliasName, name)))
+    .orderBy(desc(aliasChanges.createdAt), desc(aliasChanges.id))
+    .limit(100);
+}
+
+export type AliasHistoryEntry = Awaited<ReturnType<typeof aliasHistory>>[number];

@@ -34,6 +34,17 @@ All paths below are on the world's Slack host, `https://{id}-slack.makeworlds.de
 - Everything in a world's Slack workspace comes from the `slack` spec in `POST /api/worlds`: team, users (optional pinned tokens), channels with members and seeded messages, and apps (Slack app manifests, optional pinned credentials, optional install with pinned bot user, bot token and channels). Generated values are filled in and returned as `slack.spec`, also at `GET /api/worlds/{id}/spec`; a world never changes its spec. `apps.manifest.export/validate` work, `create/update/delete` answer `restricted_action`. OAuth checks the manifest's `redirect_urls` (Slack's matching, plus `*` host wildcards). Events go to each installed app that subscribes to them (`bot_events`), at its `request_url`, signed with its own signing secret.
 - Control routes (`/_worlds/slack/*`: user tokens, workspace state, act as a user, share and download files) are in the [API reference](https://makeworlds.dev/docs/api) under Slack world. `act` calls `chat.postMessage`, `conversations.create`, `conversations.invite`, `reactions.add` or `reactions.remove`.
 
+## Aliases
+
+An alias is a fixed name for a world's hosts, owned by a team and unique across all teams. `preview` serves `preview-slack.makeworlds.dev`, `preview-jira-api.makeworlds.dev` and the rest for whichever world it points at, so an app's URLs survive moving to a new world. Names are 2 to 30 lowercase letters and digits, starting with a letter, and never 10 characters long, so they can't be mistaken for a world id in a host.
+
+- API: `GET/POST /api/aliases`, `GET/PATCH/DELETE /api/aliases/{name}` (tag Aliases in the [API reference](https://makeworlds.dev/docs/api)). `GET` returns the alias's change history (created, moved, deleted, by which user or API key). The UI is `/aliases` on makeworlds.dev.
+- Routing: the world Worker resolves a host's first label as a world id when it is 10 characters long, otherwise as an alias (D1 `aliases`).
+- The world uses its alias's hosts in everything it returns and sends, including webhook payloads sent from alarms: the API tells the `World` Durable Object its alias (`WorldsControl.setAlias`, the most recently moved alias when several point at one world), which drops its cached service runtimes so origins are rebuilt.
+- State doesn't move with an alias. OAuth installs and tokens stay in the old world; pin app credentials in the spec and reinstall after a move.
+- A world can't be archived while an alias points at it (409 `world_has_alias`).
+- `services/world/scripts/smoke.mjs` covers create, routing, move, history and delete.
+
 ## Specs
 
 `specs/*.json` are world specs (the `POST /api/worlds` body, `WorldCreate` in [`makeworlds`](packages/makeworlds), the typed API client on npm). Secrets are `${ENV}` placeholders. Create a world from one with:

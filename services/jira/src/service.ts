@@ -187,6 +187,7 @@ function authRoutes(): Hono<Env> {
     }
     return consentPage(
       c.get("site").state,
+      c.get("site").origins.site,
       checked.app,
       new URL(c.req.url).searchParams,
       checked.scopes,
@@ -325,7 +326,7 @@ function apiRoutes(): Hono<Env> {
     return c.json([
       {
         id: site.state.site.cloud_id,
-        url: site.state.site.url,
+        url: site.origins.site,
         name: site.state.site.name,
         scopes: token.scopes.filter((scope) => scope !== OFFLINE_ACCESS),
         avatarUrl: "https://site-admin-avatar-cdn.prod.public.atl-paas.net/avatars/240/rocket.png",

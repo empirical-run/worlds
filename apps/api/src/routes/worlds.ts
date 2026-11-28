@@ -1,11 +1,12 @@
 import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
 import { apiError, errorResponse, jsonResponse, security } from "@worlds/contract";
 import {
+  aliasesForWorlds,
   archiveWorld,
   createWorld,
   listWorlds,
-  liveWorld,
   worldHost,
+  type Db,
   type World,
 } from "@worlds/db";
 import {
@@ -26,7 +27,7 @@ import {
   WorldSchema,
   WorldSpecSchema,
 } from "../schemas";
-import { accessibleTeam, accessibleTeams } from "../teams";
+import { accessibleTeams, visibleWorld } from "../teams";
 
 const listWorldsRoute = createRoute({
   method: "get",
@@ -105,10 +106,11 @@ const archiveWorldRoute = createRoute({
     204: { description: "Archived" },
     401: errorResponse("Missing or invalid credentials"),
     404: errorResponse("No world with that id is visible to you"),
+    409: errorResponse("An alias points at the world. Move or delete it first."),
   },
 });
 
-function worldJson(world: World, domain: string) {
+function worldJson(world: World, domain: string, aliases: string[]) {
   const services = worldServices(origins(world, domain), world.services);
   const [mainUi] = services;
   if (!mainUi) {
@@ -121,6 +123,7 @@ function worldJson(world: World, domain: string) {
     created_by: world.createdBy,
     ui_url: mainUi.ui_url,
     services,
+    aliases,
     ...worldUrls(origins(world, domain), world.services),
     created_at: world.createdAt.toISOString(),
     updated_at: world.updatedAt.toISOString(),
@@ -142,7 +145,18 @@ export const worlds = new OpenAPIHono<AppEnv>()
       c.var.db,
       teams.map(({ team }) => team.id),
     );
-    return c.json({ worlds: found.map((world) => worldJson(world, c.env.WORLDS_DOMAIN)) }, 200);
+    const names = await aliasNames(
+      c.var.db,
+      found.map((world) => world.id),
+    );
+    return c.json(
+      {
+        worlds: found.map((world) =>
+          worldJson(world, c.env.WORLDS_DOMAIN, names.get(world.id) ?? []),
+        ),
+      },
+      200,
+    );
   })
   .openapi(createWorldRoute, async (c) => {
     const { caller, db } = c.var;
@@ -164,14 +178,18 @@ export const worlds = new OpenAPIHono<AppEnv>()
     const world = await createWorld(db, target.team.id, createdBy, name, services);
     const states = await c.env.WORLDS.setup(world.id, specs);
     const urls = worldUrls(origins(world, c.env.WORLDS_DOMAIN), world.services);
-    return c.json({ ...worldJson(world, c.env.WORLDS_DOMAIN), ...withSpecs(urls, states) }, 201);
+    return c.json(
+      { ...worldJson(world, c.env.WORLDS_DOMAIN, []), ...withSpecs(urls, states) },
+      201,
+    );
   })
   .openapi(getWorldRoute, async (c) => {
     const world = await visibleWorld(c, c.req.valid("param").worldId);
     if (!world) {
       return c.json(apiError("not_found", NOT_VISIBLE), 404);
     }
-    return c.json(worldJson(world, c.env.WORLDS_DOMAIN), 200);
+    const names = await aliasNames(c.var.db, [world.id]);
+    return c.json(worldJson(world, c.env.WORLDS_DOMAIN, names.get(world.id) ?? []), 200);
   })
   .openapi(getWorldSpecRoute, async (c) => {
     const world = await visibleWorld(c, c.req.valid("param").worldId);
@@ -186,18 +204,25 @@ export const worlds = new OpenAPIHono<AppEnv>()
     if (!world) {
       return c.json(apiError("not_found", NOT_VISIBLE), 404);
     }
+    const [alias] = await aliasesForWorlds(c.var.db, [world.id]);
+    if (alias) {
+      return c.json(
+        apiError(
+          "world_has_alias",
+          `The alias ${alias.name} points at this world. Move or delete it first.`,
+        ),
+        409,
+      );
+    }
     await archiveWorld(c.var.db, world.id);
     await c.env.WORLDS.archive(world.id);
     return c.body(null, 204);
   });
 
-async function visibleWorld(
-  c: { var: AppEnv["Variables"] },
-  worldId: string,
-): Promise<World | null> {
-  const world = await liveWorld(c.var.db, worldId);
-  if (!world) {
-    return null;
+async function aliasNames(db: Db, worldIds: string[]): Promise<Map<string, string[]>> {
+  const names = new Map<string, string[]>();
+  for (const alias of await aliasesForWorlds(db, worldIds)) {
+    names.set(alias.worldId, [...(names.get(alias.worldId) ?? []), alias.name]);
   }
-  return (await accessibleTeam(c.var.db, c.var.caller, world.teamId)) ? world : null;
+  return names;
 }

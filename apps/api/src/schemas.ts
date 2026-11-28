@@ -1,5 +1,5 @@
 import { z } from "@hono/zod-openapi";
-import { API_KEY_NAME_MAX, TEAM_NAME_MAX, WORLD_NAME_MAX } from "@worlds/db";
+import { aliasNameProblem, API_KEY_NAME_MAX, TEAM_NAME_MAX, WORLD_NAME_MAX } from "@worlds/db";
 import {
   createdShape,
   specShape,
@@ -104,6 +104,10 @@ export const WorldSchema = z
     services: z.array(WorldServiceSchema).openapi({
       description: "The services in this world, each with its UI.",
     }),
+    aliases: z.array(z.string()).openapi({
+      description: "Names of the aliases pointing at this world.",
+      example: ["preview"],
+    }),
     ...urlsShape,
     created_at: z.iso.datetime(),
     updated_at: z.iso.datetime(),
@@ -132,6 +136,91 @@ export const WorldCreateSchema = z
   .openapi("WorldCreate", {
     description: "A new world. Give a spec for each service it should have.",
   });
+
+const aliasName = z
+  .string({ error: "name is required." })
+  .refine((value) => aliasNameProblem(value) === null, {
+    error: (issue) => aliasNameProblem(String(issue.input)) ?? "Invalid name.",
+  })
+  .openapi({
+    description:
+      "2 to 30 lowercase letters and digits, starting with a letter, and not 10 characters long. Aliases share one namespace across all teams.",
+    example: "preview",
+  });
+
+const worldId = z
+  .string({ error: "world_id is required." })
+  .min(1, { error: "world_id can't be empty." })
+  .openapi({ example: "world_k2v9x0q1m4" });
+
+export const AliasSchema = z
+  .object({
+    name: z.string().openapi({ example: "preview" }),
+    team_id: z.string().openapi({ example: "team_k2v9x0q1m4s7d8f3a6b5" }),
+    world_id: z.string().openapi({
+      description: "The world the alias points at.",
+      example: "world_k2v9x0q1m4",
+    }),
+    created_by: z.string().nullable().openapi({
+      description: "Id of the user who created the alias. null when an API key created it.",
+    }),
+    services: z.array(WorldServiceSchema).openapi({
+      description: "The services of the world it points at, each with its UI on the alias's hosts.",
+    }),
+    ...urlsShape,
+    created_at: z.iso.datetime(),
+    updated_at: z.iso.datetime().openapi({ description: "When the alias last moved." }),
+  })
+  .openapi("Alias", {
+    description:
+      "A fixed name for a world's hosts, like https://preview-slack.makeworlds.dev. Move it to another world and the same URLs serve that world. The URLs are those of the world's services, on the alias's hosts.",
+  });
+
+export const AliasListSchema = z
+  .object({ aliases: z.array(AliasSchema) })
+  .openapi("AliasList", { description: "The aliases in the teams you can see." });
+
+export const AliasChangeSchema = z
+  .object({
+    id: z.string().openapi({ example: "change_r4m8x2c9n5h1j4k8l3m6" }),
+    from_world_id: z.string().nullable().openapi({
+      description: "The world the alias pointed at before. null when the change created it.",
+    }),
+    to_world_id: z.string().nullable().openapi({
+      description: "The world the alias points at after. null when the change deleted it.",
+    }),
+    changed_by: z
+      .object({
+        type: z.enum(["user", "api_key"]),
+        id: z.string(),
+        name: z.string(),
+      })
+      .nullable()
+      .openapi("AliasChangeActor", {
+        description: "Who made the change. null when that user or key no longer exists.",
+      }),
+    created_at: z.iso.datetime(),
+  })
+  .openapi("AliasChange", { description: "One change to an alias: created, moved or deleted." });
+
+export const AliasDetailSchema = AliasSchema.extend({
+  changes: z.array(AliasChangeSchema).openapi({
+    description:
+      "The alias's changes, newest first, up to 100. Includes changes from before an earlier delete of the same name in this team.",
+  }),
+}).openapi("AliasDetail", { description: "An alias with its change history." });
+
+export const AliasCreateSchema = z
+  .object({ name: aliasName, world_id: worldId })
+  .openapi("AliasCreate", { description: "A new alias, pointing at a world." });
+
+export const AliasUpdateSchema = z
+  .object({ world_id: worldId })
+  .openapi("AliasUpdate", { description: "The world to move the alias to." });
+
+export const AliasParamsSchema = z.object({
+  name: z.string().openapi({ param: { name: "name", in: "path" }, example: "preview" }),
+});
 
 export const WorldParamsSchema = z.object({
   worldId: z

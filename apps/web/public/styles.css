@@ -708,6 +708,37 @@ button {
 .world-services li {
   margin: 0;
 }
+.select {
+  padding-right: 8px;
+}
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+}
+.move-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.move-form .select {
+  height: 32px;
+  max-width: 180px;
+}
+.alias-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 6px;
+  border: 1px solid var(--rule-strong);
+  color: var(--ink-2);
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 12px;
+  text-decoration: none;
+}
+.alias-tag:hover {
+  border-color: var(--ink-3);
+  color: var(--ink);
+}
 .data-table {
   width: 100%;
   border-collapse: collapse;
@@ -919,6 +950,18 @@ button:disabled {
   .data-table th:nth-child(3),
   .data-table td:nth-child(3) {
     display: none;
+  }
+  .data-table td {
+    white-space: normal;
+  }
+  .row-actions,
+  .move-form {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px 16px;
+  }
+  .move-form .select {
+    max-width: 120px;
   }
 }
 

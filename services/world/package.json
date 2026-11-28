@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler d1 migrations apply worlds-db --local && wrangler dev --port 8787 --infer-origin-from-routes=false",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
     "@worlds/contract": "workspace:*",

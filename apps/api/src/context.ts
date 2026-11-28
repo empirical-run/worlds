@@ -3,6 +3,7 @@ import type { WorldSpecs, WorldStates } from "@worlds/services";
 
 export type WorldsControl = {
   archive(worldId: string): Promise<void>;
+  setAlias(worldId: string, alias: string | null): Promise<void>;
   setup(worldId: string, specs: WorldSpecs): Promise<WorldStates>;
   states(worldId: string): Promise<WorldStates>;
 };

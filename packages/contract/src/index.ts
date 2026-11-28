@@ -52,9 +52,13 @@ const WORLD_SERVER_DOMAIN = "makeworlds.dev";
 export function worldServer(host: string) {
   return {
     url: `https://{world}-${host}.${WORLD_SERVER_DOMAIN}`,
-    description: "{world} is the world id without its world_ prefix, as in the world's URLs.",
+    description:
+      "{world} is the world id without its world_ prefix, as in the world's URLs, or an alias.",
     variables: {
-      world: { default: "k2v9x0q1m4", description: "The world id without its world_ prefix." },
+      world: {
+        default: "k2v9x0q1m4",
+        description: "The world id without its world_ prefix, or an alias.",
+      },
     },
   };
 }

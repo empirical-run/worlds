@@ -9,7 +9,7 @@ export const slackHosting: ServiceHosting<SlackSpec, SlackState> = {
     return {
       setup: (spec, world) => slack.setup(spec, world.origin("slack")),
       state: () => slack.state(),
-      fetch: (request) => slack.fetch(request, new URL(request.url).origin),
+      fetch: (request, _host, world) => slack.fetch(request, world.origin("slack")),
       alarm: () => slack.alarm(),
       nextDue: () => slack.nextDue(),
     };

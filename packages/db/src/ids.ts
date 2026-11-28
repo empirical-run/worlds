@@ -1,9 +1,21 @@
 import { customAlphabet } from "nanoid";
 
-const ID_PREFIXES = { user: "user", team: "team", apiKey: "key", world: "world" } as const;
+const ID_PREFIXES = {
+  user: "user",
+  team: "team",
+  apiKey: "key",
+  world: "world",
+  aliasChange: "change",
+} as const;
 
 const ID_ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyz";
-const ID_LENGTHS: Record<IdKind, number> = { user: 20, team: 20, apiKey: 20, world: 10 };
+const ID_LENGTHS: Record<IdKind, number> = {
+  user: 20,
+  team: 20,
+  apiKey: 20,
+  world: 10,
+  aliasChange: 20,
+};
 const randomParts = Object.fromEntries(
   Object.entries(ID_LENGTHS).map(([kind, length]) => [kind, customAlphabet(ID_ALPHABET, length)]),
 ) as Record<IdKind, () => string>;
@@ -26,18 +38,44 @@ export function newApiKeySecret(): string {
 
 const WORLD_ID_PREFIX = `${ID_PREFIXES.world}_`;
 
-export function worldHost(worldId: string, service: string, domain: string): string {
-  return `${worldId.slice(WORLD_ID_PREFIX.length)}-${service}.${domain}`;
+const ALIAS_NAME_PATTERN = /^[a-z][a-z0-9]{1,29}$/;
+
+export function aliasNameProblem(name: string): string | null {
+  if (!ALIAS_NAME_PATTERN.test(name)) {
+    return "name must be 2 to 30 lowercase letters and digits, starting with a letter.";
+  }
+  if (isWorldLabel(name)) {
+    return `name can't be ${ID_LENGTHS.world} characters long, the length of a world id.`;
+  }
+  return null;
 }
 
-export function parseWorldHost(
+export function worldLabel(worldId: string): string {
+  return worldId.slice(WORLD_ID_PREFIX.length);
+}
+
+export function isWorldLabel(label: string): boolean {
+  return label.length === ID_LENGTHS.world;
+}
+
+export function worldIdFromLabel(label: string): string {
+  return `${WORLD_ID_PREFIX}${label}`;
+}
+
+export function serviceHostname(label: string, service: string, domain: string): string {
+  return `${label}-${service}.${domain}`;
+}
+
+export function worldHost(worldId: string, service: string, domain: string): string {
+  return serviceHostname(worldLabel(worldId), service, domain);
+}
+
+export function parseServiceHost(
   hostname: string,
   domain: string,
-): { worldId: string; service: string } | null {
+): { label: string; service: string } | null {
   const match = new RegExp(
     `^([0-9a-z]+)-([a-z]+(?:-[a-z]+)*)\\.${domain.replaceAll(".", "\\.")}$`,
   ).exec(hostname);
-  return match?.[1] && match[2]
-    ? { worldId: `${WORLD_ID_PREFIX}${match[1]}`, service: match[2] }
-    : null;
+  return match?.[1] && match[2] ? { label: match[1], service: match[2] } : null;
 }

@@ -4,6 +4,7 @@ import { HTTPException } from "hono/http-exception";
 
 import { authenticate } from "./auth";
 import type { AppEnv } from "./context";
+import { aliases } from "./routes/aliases";
 import { apiKeys } from "./routes/api-keys";
 import { teams } from "./routes/teams";
 import { worlds } from "./routes/worlds";
@@ -27,6 +28,7 @@ app.use("/api/*", authenticate);
 app.route("/", teams);
 app.route("/", apiKeys);
 app.route("/", worlds);
+app.route("/", aliases);
 
 for (const service of SERVICES) {
   for (const route of service.routes) {
@@ -40,6 +42,10 @@ app.doc31("/api/openapi.json", {
   servers: [{ url: "https://makeworlds.dev" }],
   tags: [
     { name: "Worlds", description: "Create, list and archive worlds." },
+    {
+      name: "Aliases",
+      description: "Fixed hosts, like preview-slack.makeworlds.dev, that you move between worlds.",
+    },
     ...SERVICES.map((service) => ({
       name: `${service.title} world`,
       description: `Act inside a world's ${service.title}, on its own host.`,

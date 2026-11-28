@@ -15,6 +15,10 @@
       "description": "Create, list and archive worlds."
     },
     {
+      "name": "Aliases",
+      "description": "Fixed hosts, like preview-slack.makeworlds.dev, that you move between worlds."
+    },
+    {
       "name": "Slack world",
       "description": "Act inside a world's Slack, on its own host."
     },
@@ -363,6 +367,16 @@
             },
             "description": "The services in this world, each with its UI."
           },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Names of the aliases pointing at this world.",
+            "example": [
+              "preview"
+            ]
+          },
           "slack": {
             "$ref": "#/components/schemas/SlackUrls"
           },
@@ -391,6 +405,7 @@
           "created_by",
           "ui_url",
           "services",
+          "aliases",
           "slack",
           "jira",
           "linear",
@@ -2717,6 +2732,210 @@
         ],
         "description": "Each service's spec, or null for a service the world was created without."
       },
+      "AliasList": {
+        "type": "object",
+        "properties": {
+          "aliases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Alias"
+            }
+          }
+        },
+        "required": [
+          "aliases"
+        ],
+        "description": "The aliases in the teams you can see."
+      },
+      "Alias": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "preview"
+          },
+          "team_id": {
+            "type": "string",
+            "example": "team_k2v9x0q1m4s7d8f3a6b5"
+          },
+          "world_id": {
+            "type": "string",
+            "description": "The world the alias points at.",
+            "example": "world_k2v9x0q1m4"
+          },
+          "created_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Id of the user who created the alias. null when an API key created it."
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorldService"
+            },
+            "description": "The services of the world it points at, each with its UI on the alias's hosts."
+          },
+          "slack": {
+            "$ref": "#/components/schemas/SlackUrls"
+          },
+          "jira": {
+            "$ref": "#/components/schemas/JiraUrls"
+          },
+          "linear": {
+            "$ref": "#/components/schemas/LinearUrls"
+          },
+          "google": {
+            "$ref": "#/components/schemas/GoogleUrls"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the alias last moved."
+          }
+        },
+        "required": [
+          "name",
+          "team_id",
+          "world_id",
+          "created_by",
+          "services",
+          "slack",
+          "jira",
+          "linear",
+          "google",
+          "created_at",
+          "updated_at"
+        ],
+        "description": "A fixed name for a world's hosts, like https://preview-slack.makeworlds.dev. Move it to another world and the same URLs serve that world. The URLs are those of the world's services, on the alias's hosts."
+      },
+      "AliasCreate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "2 to 30 lowercase letters and digits, starting with a letter, and not 10 characters long. Aliases share one namespace across all teams.",
+            "example": "preview"
+          },
+          "world_id": {
+            "type": "string",
+            "minLength": 1,
+            "example": "world_k2v9x0q1m4"
+          }
+        },
+        "required": [
+          "name",
+          "world_id"
+        ],
+        "description": "A new alias, pointing at a world."
+      },
+      "AliasDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Alias"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "changes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AliasChange"
+                },
+                "description": "The alias's changes, newest first, up to 100. Includes changes from before an earlier delete of the same name in this team."
+              }
+            },
+            "required": [
+              "changes"
+            ]
+          }
+        ],
+        "description": "An alias with its change history."
+      },
+      "AliasChange": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "change_r4m8x2c9n5h1j4k8l3m6"
+          },
+          "from_world_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The world the alias pointed at before. null when the change created it."
+          },
+          "to_world_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The world the alias points at after. null when the change deleted it."
+          },
+          "changed_by": {
+            "$ref": "#/components/schemas/AliasChangeActor"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "from_world_id",
+          "to_world_id",
+          "changed_by",
+          "created_at"
+        ],
+        "description": "One change to an alias: created, moved or deleted."
+      },
+      "AliasChangeActor": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "user",
+              "api_key"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "name"
+        ],
+        "description": "Who made the change. null when that user or key no longer exists."
+      },
+      "AliasUpdate": {
+        "type": "object",
+        "properties": {
+          "world_id": {
+            "type": "string",
+            "minLength": 1,
+            "example": "world_k2v9x0q1m4"
+          }
+        },
+        "required": [
+          "world_id"
+        ],
+        "description": "The world to move the alias to."
+      },
       "SlackToken": {
         "type": "object",
         "properties": {
@@ -4715,6 +4934,321 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "An alias points at the world. Move or delete it first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/aliases": {
+      "get": {
+        "tags": [
+          "Aliases"
+        ],
+        "summary": "List aliases",
+        "description": "Aliases in the teams you can see, by name.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Your aliases",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AliasList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Aliases"
+        ],
+        "summary": "Create an alias",
+        "description": "Points a new alias at a world. The alias belongs to the world's team. Alias names are unique across all teams.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AliasCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new alias",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Alias"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid name or world id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No world with that id is visible to you",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The name is taken",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/aliases/{name}": {
+      "get": {
+        "tags": [
+          "Aliases"
+        ],
+        "summary": "Get an alias",
+        "description": "The alias with its change history.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "preview"
+            },
+            "required": true,
+            "name": "name",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The alias",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AliasDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No alias with that name is visible to you",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Aliases"
+        ],
+        "summary": "Move an alias",
+        "description": "Points the alias at another world in its team. Its URLs serve the new world from the next request. State does not move with it: OAuth installs and tokens stay in the old world.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "preview"
+            },
+            "required": true,
+            "name": "name",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AliasUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The moved alias",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Alias"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid world id, or the world is in another team",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No alias with that name, or no world with that id, is visible to you",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Aliases"
+        ],
+        "summary": "Delete an alias",
+        "description": "Its URLs stop working and the name is free for anyone to take. The team keeps the alias's history.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "preview"
+            },
+            "required": true,
+            "name": "name",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No alias with that name is visible to you",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         }
       }
@@ -4727,11 +5261,11 @@
         "servers": [
           {
             "url": "https://{world}-slack.makeworlds.dev",
-            "description": "{world} is the world id without its world_ prefix, as in the world's URLs.",
+            "description": "{world} is the world id without its world_ prefix, as in the world's URLs, or an alias.",
             "variables": {
               "world": {
                 "default": "k2v9x0q1m4",
-                "description": "The world id without its world_ prefix."
+                "description": "The world id without its world_ prefix, or an alias."
               }
             }
           }
@@ -4798,11 +5332,11 @@
         "servers": [
           {
             "url": "https://{world}-slack.makeworlds.dev",
-            "description": "{world} is the world id without its world_ prefix, as in the world's URLs.",
+            "description": "{world} is the world id without its world_ prefix, as in the world's URLs, or an alias.",
             "variables": {
               "world": {
                 "default": "k2v9x0q1m4",
-                "description": "The world id without its world_ prefix."
+                "description": "The world id without its world_ prefix, or an alias."
               }
             }
           }
@@ -4862,11 +5396,11 @@
         "servers": [
           {
             "url": "https://{world}-slack.makeworlds.dev",
-            "description": "{world} is the world id without its world_ prefix, as in the world's URLs.",
+            "description": "{world} is the world id without its world_ prefix, as in the world's URLs, or an alias.",
             "variables": {
               "world": {
                 "default": "k2v9x0q1m4",
-                "description": "The world id without its world_ prefix."
+                "description": "The world id without its world_ prefix, or an alias."
               }
             }
           }
@@ -4933,11 +5467,11 @@
         "servers": [
           {
             "url": "https://{world}-slack.makeworlds.dev",
-            "description": "{world} is the world id without its world_ prefix, as in the world's URLs.",
+            "description": "{world} is the world id without its world_ prefix, as in the world's URLs, or an alias.",
             "variables": {
               "world": {
                 "default": "k2v9x0q1m4",
-                "description": "The world id without its world_ prefix."
+                "description": "The world id without its world_ prefix, or an alias."
               }
             }
           }
@@ -5014,11 +5548,11 @@
         "servers": [
           {
             "url": "https://{world}-slack.makeworlds.dev",
-            "description": "{world} is the world id without its world_ prefix, as in the world's URLs.",
+            "description": "{world} is the world id without its world_ prefix, as in the world's URLs, or an alias.",
             "variables": {
               "world": {
                 "default": "k2v9x0q1m4",
-                "description": "The world id without its world_ prefix."
+                "description": "The world id without its world_ prefix, or an alias."
               }
             }
           }
@@ -5086,11 +5620,11 @@
         "servers": [
           {
             "url": "https://{world}-jira.makeworlds.dev",
-            "description": "{world} is the world id without its world_ prefix, as in the world's URLs.",
+            "description": "{world} is the world id without its world_ prefix, as in the world's URLs, or an alias.",
             "variables": {
               "world": {
                 "default": "k2v9x0q1m4",
-                "description": "The world id without its world_ prefix."
+                "description": "The world id without its world_ prefix, or an alias."
               }
             }
           }
@@ -5137,11 +5671,11 @@
         "servers": [
           {
             "url": "https://{world}-jira.makeworlds.dev",
-            "description": "{world} is the world id without its world_ prefix, as in the world's URLs.",
+            "description": "{world} is the world id without its world_ prefix, as in the world's URLs, or an alias.",
             "variables": {
               "world": {
                 "default": "k2v9x0q1m4",
-                "description": "The world id without its world_ prefix."
+                "description": "The world id without its world_ prefix, or an alias."
               }
             }
           }
@@ -5208,11 +5742,11 @@
         "servers": [
           {
             "url": "https://{world}-jira.makeworlds.dev",
-            "description": "{world} is the world id without its world_ prefix, as in the world's URLs.",
+            "description": "{world} is the world id without its world_ prefix, as in the world's URLs, or an alias.",
             "variables": {
               "world": {
                 "default": "k2v9x0q1m4",
-                "description": "The world id without its world_ prefix."
+                "description": "The world id without its world_ prefix, or an alias."
               }
             }
           }
@@ -5298,11 +5832,11 @@
         "servers": [
           {
             "url": "https://{world}-jira.makeworlds.dev",
-            "description": "{world} is the world id without its world_ prefix, as in the world's URLs.",
+            "description": "{world} is the world id without its world_ prefix, as in the world's URLs, or an alias.",
             "variables": {
               "world": {
                 "default": "k2v9x0q1m4",
-                "description": "The world id without its world_ prefix."
+                "description": "The world id without its world_ prefix, or an alias."
               }
             }
           }
@@ -5385,11 +5919,11 @@
         "servers": [
           {
             "url": "https://{world}-jira.makeworlds.dev",
-            "description": "{world} is the world id without its world_ prefix, as in the world's URLs.",
+            "description": "{world} is the world id without its world_ prefix, as in the world's URLs, or an alias.",
             "variables": {
               "world": {
                 "default": "k2v9x0q1m4",
-                "description": "The world id without its world_ prefix."
+                "description": "The world id without its world_ prefix, or an alias."
               }
             }
           }
@@ -5477,11 +6011,11 @@
         "servers": [
           {
             "url": "https://{world}-linear.makeworlds.dev",
-            "description": "{world} is the world id without its world_ prefix, as in the world's URLs.",
+            "description": "{world} is the world id without its world_ prefix, as in the world's URLs, or an alias.",
             "variables": {
               "world": {
                 "default": "k2v9x0q1m4",
-                "description": "The world id without its world_ prefix."
+                "description": "The world id without its world_ prefix, or an alias."
               }
             }
           }
@@ -5528,11 +6062,11 @@
         "servers": [
           {
             "url": "https://{world}-linear.makeworlds.dev",
-            "description": "{world} is the world id without its world_ prefix, as in the world's URLs.",
+            "description": "{world} is the world id without its world_ prefix, as in the world's URLs, or an alias.",
             "variables": {
               "world": {
                 "default": "k2v9x0q1m4",
-                "description": "The world id without its world_ prefix."
+                "description": "The world id without its world_ prefix, or an alias."
               }
             }
           }
@@ -5599,11 +6133,11 @@
         "servers": [
           {
             "url": "https://{world}-linear.makeworlds.dev",
-            "description": "{world} is the world id without its world_ prefix, as in the world's URLs.",
+            "description": "{world} is the world id without its world_ prefix, as in the world's URLs, or an alias.",
             "variables": {
               "world": {
                 "default": "k2v9x0q1m4",
-                "description": "The world id without its world_ prefix."
+                "description": "The world id without its world_ prefix, or an alias."
               }
             }
           }
@@ -5691,11 +6225,11 @@
         "servers": [
           {
             "url": "https://{world}-linear.makeworlds.dev",
-            "description": "{world} is the world id without its world_ prefix, as in the world's URLs.",
+            "description": "{world} is the world id without its world_ prefix, as in the world's URLs, or an alias.",
             "variables": {
               "world": {
                 "default": "k2v9x0q1m4",
-                "description": "The world id without its world_ prefix."
+                "description": "The world id without its world_ prefix, or an alias."
               }
             }
           }
@@ -5783,11 +6317,11 @@
         "servers": [
           {
             "url": "https://{world}-linear.makeworlds.dev",
-            "description": "{world} is the world id without its world_ prefix, as in the world's URLs.",
+            "description": "{world} is the world id without its world_ prefix, as in the world's URLs, or an alias.",
             "variables": {
               "world": {
                 "default": "k2v9x0q1m4",
-                "description": "The world id without its world_ prefix."
+                "description": "The world id without its world_ prefix, or an alias."
               }
             }
           }
@@ -5847,11 +6381,11 @@
         "servers": [
           {
             "url": "https://{world}-google.makeworlds.dev",
-            "description": "{world} is the world id without its world_ prefix, as in the world's URLs.",
+            "description": "{world} is the world id without its world_ prefix, as in the world's URLs, or an alias.",
             "variables": {
               "world": {
                 "default": "k2v9x0q1m4",
-                "description": "The world id without its world_ prefix."
+                "description": "The world id without its world_ prefix, or an alias."
               }
             }
           }
@@ -5898,11 +6432,11 @@
         "servers": [
           {
             "url": "https://{world}-google.makeworlds.dev",
-            "description": "{world} is the world id without its world_ prefix, as in the world's URLs.",
+            "description": "{world} is the world id without its world_ prefix, as in the world's URLs, or an alias.",
             "variables": {
               "world": {
                 "default": "k2v9x0q1m4",
-                "description": "The world id without its world_ prefix."
+                "description": "The world id without its world_ prefix, or an alias."
               }
             }
           }
@@ -5969,11 +6503,11 @@
         "servers": [
           {
             "url": "https://{world}-google.makeworlds.dev",
-            "description": "{world} is the world id without its world_ prefix, as in the world's URLs.",
+            "description": "{world} is the world id without its world_ prefix, as in the world's URLs, or an alias.",
             "variables": {
               "world": {
                 "default": "k2v9x0q1m4",
-                "description": "The world id without its world_ prefix."
+                "description": "The world id without its world_ prefix, or an alias."
               }
             }
           }

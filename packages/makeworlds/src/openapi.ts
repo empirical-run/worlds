@@ -633,12 +633,288 @@ export interface paths {
                         "application/json": components["schemas"]["ApiError"];
                     };
                 };
+                /** @description An alias points at the world. Move or delete it first. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
             };
         };
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/aliases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List aliases
+         * @description Aliases in the teams you can see, by name.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Your aliases */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AliasList"];
+                    };
+                };
+                /** @description Missing or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Create an alias
+         * @description Points a new alias at a world. The alias belongs to the world's team. Alias names are unique across all teams.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AliasCreate"];
+                };
+            };
+            responses: {
+                /** @description The new alias */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Alias"];
+                    };
+                };
+                /** @description Invalid name or world id */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Missing or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No world with that id is visible to you */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description The name is taken */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/aliases/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get an alias
+         * @description The alias with its change history.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    name: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The alias */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AliasDetail"];
+                    };
+                };
+                /** @description Missing or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No alias with that name is visible to you */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /**
+         * Delete an alias
+         * @description Its URLs stop working and the name is free for anyone to take. The team keeps the alias's history.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    name: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Missing or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No alias with that name is visible to you */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Move an alias
+         * @description Points the alias at another world in its team. Its URLs serve the new world from the next request. State does not move with it: OAuth installs and tokens stay in the old world.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    name: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AliasUpdate"];
+                };
+            };
+            responses: {
+                /** @description The moved alias */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Alias"];
+                    };
+                };
+                /** @description Invalid world id, or the world is in another team */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Missing or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No alias with that name, or no world with that id, is visible to you */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/_worlds/slack/tokens": {
@@ -1845,6 +2121,13 @@ export interface components {
             ui_url: string;
             /** @description The services in this world, each with its UI. */
             services: components["schemas"]["WorldService"][];
+            /**
+             * @description Names of the aliases pointing at this world.
+             * @example [
+             *       "preview"
+             *     ]
+             */
+            aliases: string[];
             slack: components["schemas"]["SlackUrls"];
             jira: components["schemas"]["JiraUrls"];
             linear: components["schemas"]["LinearUrls"];
@@ -2706,6 +2989,76 @@ export interface components {
             linear: components["schemas"]["LinearState"] & (Record<string, never> | null);
             google: components["schemas"]["GoogleState"] & (Record<string, never> | null);
         };
+        /** @description The aliases in the teams you can see. */
+        AliasList: {
+            aliases: components["schemas"]["Alias"][];
+        };
+        /** @description A fixed name for a world's hosts, like https://preview-slack.makeworlds.dev. Move it to another world and the same URLs serve that world. The URLs are those of the world's services, on the alias's hosts. */
+        Alias: {
+            /** @example preview */
+            name: string;
+            /** @example team_k2v9x0q1m4s7d8f3a6b5 */
+            team_id: string;
+            /**
+             * @description The world the alias points at.
+             * @example world_k2v9x0q1m4
+             */
+            world_id: string;
+            /** @description Id of the user who created the alias. null when an API key created it. */
+            created_by: string | null;
+            /** @description The services of the world it points at, each with its UI on the alias's hosts. */
+            services: components["schemas"]["WorldService"][];
+            slack: components["schemas"]["SlackUrls"];
+            jira: components["schemas"]["JiraUrls"];
+            linear: components["schemas"]["LinearUrls"];
+            google: components["schemas"]["GoogleUrls"];
+            /** Format: date-time */
+            created_at: string;
+            /**
+             * Format: date-time
+             * @description When the alias last moved.
+             */
+            updated_at: string;
+        };
+        /** @description A new alias, pointing at a world. */
+        AliasCreate: {
+            /**
+             * @description 2 to 30 lowercase letters and digits, starting with a letter, and not 10 characters long. Aliases share one namespace across all teams.
+             * @example preview
+             */
+            name: string;
+            /** @example world_k2v9x0q1m4 */
+            world_id: string;
+        };
+        /** @description An alias with its change history. */
+        AliasDetail: components["schemas"]["Alias"] & {
+            /** @description The alias's changes, newest first, up to 100. Includes changes from before an earlier delete of the same name in this team. */
+            changes: components["schemas"]["AliasChange"][];
+        };
+        /** @description One change to an alias: created, moved or deleted. */
+        AliasChange: {
+            /** @example change_r4m8x2c9n5h1j4k8l3m6 */
+            id: string;
+            /** @description The world the alias pointed at before. null when the change created it. */
+            from_world_id: string | null;
+            /** @description The world the alias points at after. null when the change deleted it. */
+            to_world_id: string | null;
+            changed_by: components["schemas"]["AliasChangeActor"];
+            /** Format: date-time */
+            created_at: string;
+        };
+        /** @description Who made the change. null when that user or key no longer exists. */
+        AliasChangeActor: {
+            /** @enum {string} */
+            type: "user" | "api_key";
+            id: string;
+            name: string;
+        } | null;
+        /** @description The world to move the alias to. */
+        AliasUpdate: {
+            /** @example world_k2v9x0q1m4 */
+            world_id: string;
+        };
         /** @description A user token, to call the Web API as that user. */
         SlackToken: {
             /** @example U0ALICE00001 */
@@ -3252,6 +3605,13 @@ export type GoogleAppSpec = components['schemas']['GoogleAppSpec'];
 export type GoogleCredentialsSpec = components['schemas']['GoogleCredentialsSpec'];
 export type GoogleFileSpec = components['schemas']['GoogleFileSpec'];
 export type WorldSpec = components['schemas']['WorldSpec'];
+export type AliasList = components['schemas']['AliasList'];
+export type Alias = components['schemas']['Alias'];
+export type AliasCreate = components['schemas']['AliasCreate'];
+export type AliasDetail = components['schemas']['AliasDetail'];
+export type AliasChange = components['schemas']['AliasChange'];
+export type AliasChangeActor = components['schemas']['AliasChangeActor'];
+export type AliasUpdate = components['schemas']['AliasUpdate'];
 export type SlackToken = components['schemas']['SlackToken'];
 export type SlackTokenRequest = components['schemas']['SlackTokenRequest'];
 export type SlackWorldState = components['schemas']['SlackWorldState'];
