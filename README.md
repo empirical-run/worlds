@@ -19,7 +19,7 @@ pnpm dev:api &
 pnpm smoke
 ```
 
-`pnpm smoke` runs each service's `scripts/smoke.mjs`, one at a time. Slack's creates a world through the API from a full spec, checks the spec landed (pinned ids and tokens, seeded threads, preinstalled bot), the world's access rules, installs the app over OAuth, posts an @mention as a user, replies as the bot and checks the signed `app_mention` callback. Jira's installs a Jira app over 3LO, registers a dynamic webhook and checks signed issue and comment deliveries.
+`pnpm smoke` runs the vitest smoke tests in `services/*/smoke/*.test.ts` against the local Workers, one file at a time (`WORLDS_API_URL` and `WORLDS_PORT` point them at other ports). `smoke/kit.ts` holds their shared helpers. Slack's creates a world through the API from a full spec, checks the spec landed (pinned ids and tokens, seeded threads, preinstalled bot), the world's access rules, installs the app over OAuth, posts an @mention as a user, replies as the bot and checks the signed `app_mention` callback. Jira's installs a Jira app over 3LO, registers a dynamic webhook and checks signed issue and comment deliveries.
 
 `services/world` is the `worlds` Worker on `*.makeworlds.dev`. Every world is one `World` Durable Object holding the services it was created with (D1 `worlds.services`; a world has only the services its create body has a spec for). Each service of a world has its own host, `{id}-{service}.makeworlds.dev` with the id minus its `world_` prefix (`https://k2v9x0q1m4-slack.makeworlds.dev`, `http://k2v9x0q1m4-slack.localhost:8787` in dev), so services sit at the root like the real ones; the Worker checks the world exists in D1 and has that service before routing to its Durable Object. `services/slack` is the Slack service module (`SlackService`) and its UI (`ui/`). `wrangler dev` and `wrangler deploy` run `scripts/build-ui.mjs`, which builds every service with a `build:ui` script and copies its `ui/dist` to `dist/ui/<service>`; the world Worker serves a service's UI and `/assets/*` from there on that service's host. A new UI also needs its `ui/src` in `build.watch_dir` in `services/world/wrangler.jsonc`.
 
@@ -43,7 +43,7 @@ An alias is a fixed name for a world's hosts, owned by a team and unique across 
 - The world uses its alias's hosts in everything it returns and sends, including webhook payloads sent from alarms: the API tells the `World` Durable Object its alias (`WorldsControl.setAlias`, the most recently moved alias when several point at one world), which drops its cached service runtimes so origins are rebuilt.
 - State doesn't move with an alias. OAuth installs and tokens stay in the old world; pin app credentials in the spec and reinstall after a move.
 - A world can't be archived while an alias points at it (409 `world_has_alias`).
-- `services/world/scripts/smoke.mjs` covers create, routing, move, history and delete.
+- `services/world/smoke/aliases.test.ts` covers create, routing, move, history and delete.
 
 ## Specs
 
@@ -109,7 +109,7 @@ Each service (Slack, Jira, Linear, Google Drive) is a package in `services/<name
 
 - `src/contract.ts`: zod-openapi schemas for its spec and state, the URLs a world gets, spec checks, a `starter` spec (what the makeworlds.dev create form sends), and the `/_worlds/<name>/*` control routes. A spec requires what a person would choose (a Slack team name, a Jira reporter); the service generates only ids, tokens and credentials, never other defaults. The service serves the same route objects with `OpenAPIHono`, so requests are validated against the published spec.
 - `src/hosting.ts`: its runtime in the world's Durable Object (setup, state, fetch, alarms), its page rules (sign-in gate, UI page and assets), its error shape for requests the world Worker answers itself (an unknown or archived world), and any banner CSS its pages need.
-- `scripts/smoke.mjs`: its end-to-end smoke test against `wrangler dev`.
+- `smoke/<service>.test.ts`: its end-to-end vitest smoke test against `wrangler dev`.
 
 `packages/services` lists them, with an entry point per side:
 

@@ -9,8 +9,7 @@
     "./hosting": "./src/hosting.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "smoke": "node scripts/smoke.mjs"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@hono/zod-openapi": "^1.6.3",

@@ -11,8 +11,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit && tsc --noEmit -p ui",
-    "build:ui": "vite build",
-    "smoke": "node scripts/smoke.mjs"
+    "build:ui": "vite build"
   },
   "dependencies": {
     "@emulators/core": "0.14.0",
