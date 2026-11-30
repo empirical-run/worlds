@@ -7,7 +7,7 @@ settings:
 packageExtensionsChecksum: sha256-CGrIxUxwVsS4NUc5kVffV7wPJyz72rcofMmCW8mlNgo=
 
 patchedDependencies:
-  '@emulators/slack@0.14.0': f09e963d144bf6bd0beb97debd323439635fab7a6c62b9d9082290bd3cca0fbe
+  '@emulators/slack@0.14.0': 7db6a1f113f86c06003711424553c78efe7e297026b37d354e66d9ccb1a08b7e
 
 importers:
 
@@ -285,7 +285,7 @@ importers:
         version: 0.14.0
       '@emulators/slack':
         specifier: 0.14.0
-        version: 0.14.0(patch_hash=f09e963d144bf6bd0beb97debd323439635fab7a6c62b9d9082290bd3cca0fbe)
+        version: 0.14.0(patch_hash=7db6a1f113f86c06003711424553c78efe7e297026b37d354e66d9ccb1a08b7e)
       '@hono/zod-openapi':
         specifier: ^1.6.3
         version: 1.6.3(hono@4.13.22)(zod@4.6.7)
@@ -2946,7 +2946,7 @@ snapshots:
     dependencies:
       jose: 6.2.18
 
-  '@emulators/slack@0.14.0(patch_hash=f09e963d144bf6bd0beb97debd323439635fab7a6c62b9d9082290bd3cca0fbe)':
+  '@emulators/slack@0.14.0(patch_hash=7db6a1f113f86c06003711424553c78efe7e297026b37d354e66d9ccb1a08b7e)':
     dependencies:
       '@emulators/core': 0.14.0
 

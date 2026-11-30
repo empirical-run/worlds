@@ -12,6 +12,8 @@ export const ACTING_METHODS = [
   "chat.postMessage",
   "conversations.create",
   "conversations.invite",
+  "conversations.history",
+  "conversations.replies",
   "reactions.add",
   "reactions.remove",
 ] as const;

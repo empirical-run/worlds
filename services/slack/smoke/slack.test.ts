@@ -272,6 +272,35 @@ describe("slack", () => {
     expect((await unknownActor.json()).error.code).toBe("user_not_found");
   });
 
+  test("act reads a channel's history and a thread as a user", async () => {
+    const general = world.slack.spec.channels.find(
+      (channel: { name: string }) => channel.name === "general",
+    );
+    const history = await (
+      await control("/_worlds/slack/act", {
+        user: "alice",
+        method: "conversations.history",
+        args: { channel: general.id },
+      })
+    ).json();
+    const seeded = history.messages.find(
+      (message: { text: string }) => message.text === "hello from the spec",
+    );
+    expect(seeded, JSON.stringify(history)).toBeDefined();
+    const thread = await (
+      await control("/_worlds/slack/act", {
+        user: "alice",
+        method: "conversations.replies",
+        args: { channel: general.id, ts: seeded.ts },
+      })
+    ).json();
+    expect(thread.ok, JSON.stringify(thread)).toBe(true);
+    expect(thread.messages.map((message: { text: string }) => message.text)).toEqual([
+      "hello from the spec",
+      "a seeded reply",
+    ]);
+  });
+
   test("an unknown world answers world_not_found", async () => {
     const missing = await fetch(`${worldOrigin("world_doesnotexist0", "slack")}/api/auth.test`, {
       method: "POST",
@@ -327,6 +356,12 @@ describe("slack", () => {
     expect(access.access_token).toMatch(/^xoxb-/);
     expect(access.team.id).toBe(world.slack.spec.team.id);
     bot = new WebClient(access.access_token, { slackApiUrl });
+  });
+
+  test("installing an installed app again returns the same bot token, like Slack", async () => {
+    const again = await install();
+    expect(again.access_token).toBe(access.access_token);
+    expect(again.bot_user_id).toBe(access.bot_user_id);
   });
 
   test("redirect_urls accept a * host wildcard and sub-paths, like Slack's matching", async () => {

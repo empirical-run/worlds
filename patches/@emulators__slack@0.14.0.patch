@@ -1,5 +1,5 @@
 diff --git a/dist/index.js b/dist/index.js
-index 9d32ad31d115a281b8ead6a634b6ccf85988f256..c21a7d134ef6993f2b059ef95222440f98ee5927 100644
+index 9d32ad31d115a281b8ead6a634b6ccf85988f256..f4104e514779f2331dd854021b14e85a4ded9708 100644
 --- a/dist/index.js
 +++ b/dist/index.js
 @@ -232,6 +232,7 @@ function formatSlackFile(file) {
@@ -10,7 +10,44 @@ index 9d32ad31d115a281b8ead6a634b6ccf85988f256..c21a7d134ef6993f2b059ef95222440f
      ...file.alt_txt ? { alt_txt: file.alt_txt } : {},
      ...file.initial_comment ? { initial_comment: file.initial_comment } : {},
      ...file.thread_ts ? { thread_ts: file.thread_ts } : {}
-@@ -3346,6 +3347,26 @@ function filesRoutes(ctx) {
+@@ -2886,11 +2887,12 @@ function oauthRoutes({ app, store, tokenMap }) {
+     if (!user) {
+       return c.json({ ok: false, error: "invalid_code" });
+     }
+-    const accessToken = "xoxb-" + randomBytes2(20).toString("base64url");
+     const userAccessToken = "xoxp-" + randomBytes2(20).toString("base64url");
+     const team = ss().teams.all()[0];
+     const teamId = team?.team_id ?? "T000000001";
+     const appId = ensureOAuthAppId(ss(), oauthApp, client_id || pending.clientId);
++    const installedBotToken = ss().tokens.all().find((entry) => entry.token_type === "bot" && entry.app_id === appId && entry.team_id === teamId);
++    const accessToken = installedBotToken?.token ?? "xoxb-" + randomBytes2(20).toString("base64url");
+     const requestedScopes = normalizeScopes(pending.scope, oauthApp?.scopes ?? ["chat:write", "channels:read"]);
+     const userScopes = pending.userScope ? normalizeScopes(pending.userScope, []) : [];
+     const bot = ensureBotForApp(ss(), oauthApp, appId, teamId);
+@@ -2904,7 +2906,7 @@ function oauthRoutes({ app, store, tokenMap }) {
+       scopes: requestedScopes,
+       userScopes
+     });
+-    ss().tokens.insert({
++    const botTokenFields = {
+       token: accessToken,
+       token_type: "bot",
+       team_id: teamId,
+@@ -2916,7 +2918,12 @@ function oauthRoutes({ app, store, tokenMap }) {
+       bot_id: bot.bot.bot_id,
+       bot_user_id: bot.user.user_id,
+       authed_user_id: user.user_id
+-    });
++    };
++    if (installedBotToken) {
++      ss().tokens.update(installedBotToken.id, botTokenFields);
++    } else {
++      ss().tokens.insert(botTokenFields);
++    }
+     if (tokenMap) {
+       tokenMap.set(accessToken, { login: bot.user.user_id, id: bot.user.id, scopes: requestedScopes });
+     }
+@@ -3346,6 +3353,26 @@ function filesRoutes(ctx) {
        files: sharedFiles.map((file) => formatSlackFileForAuth(file, authUser)),
        ...slackMessageTextResponseMetadata(normalizedInitialComment)
      });
@@ -37,7 +74,7 @@ index 9d32ad31d115a281b8ead6a634b6ccf85988f256..c21a7d134ef6993f2b059ef95222440f
      async function shareFiles(channels, files) {
        const updatedFiles = [...files];
        for (const channel of channels) {
-@@ -3387,6 +3408,7 @@ function filesRoutes(ctx) {
+@@ -3387,6 +3414,7 @@ function filesRoutes(ctx) {
            subtype: "file_share",
            channel: channel.channel_id
          });

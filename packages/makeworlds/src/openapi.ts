@@ -1040,7 +1040,7 @@ export interface paths {
         put?: never;
         /**
          * Call a Web API method as a user
-         * @description Calls method as the user, minting their token if needed, and sends the events Slack would, e.g. app_mention for a message that mentions your app.
+         * @description Calls method as the user, minting their token if needed, and sends the events Slack would, e.g. app_mention for a message that mentions your app. conversations.history and conversations.replies read what the user can see, e.g. an app's reply in a thread.
          */
         post: {
             parameters: {
@@ -3161,7 +3161,7 @@ export interface components {
              * @example chat.postMessage
              * @enum {string}
              */
-            method: "chat.postMessage" | "conversations.create" | "conversations.invite" | "reactions.add" | "reactions.remove";
+            method: "chat.postMessage" | "conversations.create" | "conversations.invite" | "conversations.history" | "conversations.replies" | "reactions.add" | "reactions.remove";
             /**
              * @description The method's arguments, as the Web API takes them.
              * @example {
