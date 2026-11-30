@@ -4,7 +4,7 @@ const [specPath] = process.argv.slice(2);
 const apiUrl = process.env.WORLDS_API_URL ?? "https://makeworlds.dev";
 const apiKey = process.env.WORLDS_API_KEY;
 if (!specPath || !apiKey) {
-  console.error("usage: WORLDS_API_KEY=wk_live_… node scripts/create-world.mjs specs/<name>.json");
+  console.error("usage: WORLDS_API_KEY=wk_live_… node scripts/create-world.mjs path/to/spec.json");
   process.exit(1);
 }
 

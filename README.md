@@ -47,15 +47,13 @@ An alias is a fixed name for a world's hosts, owned by a team and unique across 
 
 ## Specs
 
-`specs/*.json` are world specs (the `POST /api/worlds` body, `WorldCreate` in [`makeworlds`](packages/makeworlds), the typed API client on npm). Secrets are `${ENV}` placeholders. Create a world from one with:
+A world spec is the `POST /api/worlds` body (`WorldCreate` in [`makeworlds`](packages/makeworlds), the typed API client on npm). Keep an app's specs in the app's own repo, next to the code that depends on them. To create a world from a JSON spec file, with secrets as `${ENV}` placeholders:
 
 ```bash
-WORLDS_API_KEY=wk_live_… node scripts/create-world.mjs specs/empirical-preview.json
+WORLDS_API_KEY=wk_live_… node scripts/create-world.mjs path/to/spec.json
 ```
 
-`specs/empirical-preview.json` is the world api-preview talks to: the Empirical app with api-preview's credentials (`WORLDS_SLACK_CLIENT_ID`, `WORLDS_SLACK_CLIENT_SECRET`, `WORLDS_SLACK_SIGNING_SECRET`), events to api-preview, and redirect URLs for dashboard previews and localhost.
-
-`services/slack/scripts/preview-mention.mjs` then runs the @mention flow against api-preview: it installs the world's Empirical app on Empirical over OAuth (redirect URI `http://localhost:3000/api/slack/oauth/callback` by default, one of the spec's `redirect_urls`), creates a channel as alice, invites the bot, mentions it and waits for the reply. It needs `WORLDS_API_KEY`, `WORLD_ID` and the `empirical` CLI signed in to staging.
+`services/slack/scripts/preview-mention.mjs` runs an @mention flow against Empirical's api-preview in a world whose spec has the Empirical app: it installs the app on Empirical over OAuth (redirect URI `http://localhost:3000/api/slack/oauth/callback` by default, which must be one of the spec's `redirect_urls`), creates a channel as alice, invites the bot, mentions it and waits for the reply. It needs `WORLDS_API_KEY`, `WORLD_ID` and the `empirical` CLI signed in to staging.
 
 ## Jira
 
