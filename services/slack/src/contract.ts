@@ -259,6 +259,47 @@ const SlackWorldChannelSchema = z
   })
   .openapi("SlackWorldChannel", { description: "A channel in the workspace now." });
 
+const SlackBlockSchema = z
+  .discriminatedUnion("type", [
+    z.object({
+      type: z.literal("section"),
+      text: z.string().openapi({ description: "mrkdwn. Empty when the section has only fields." }),
+      fields: z.array(z.string()).openapi({ description: "mrkdwn, shown in two columns." }),
+    }),
+    z.object({
+      type: z.literal("context"),
+      elements: z.array(z.string()).openapi({ description: "mrkdwn, shown small and muted." }),
+    }),
+    z.object({ type: z.literal("header"), text: z.string() }),
+    z.object({ type: z.literal("divider") }),
+    z.object({
+      type: z.literal("actions"),
+      buttons: z.array(z.object({ text: z.string(), url: z.string().optional() })),
+    }),
+    z.object({
+      type: z.literal("table"),
+      rows: z
+        .array(z.array(z.string()))
+        .openapi({ description: "mrkdwn cells, header row first." }),
+    }),
+  ])
+  .openapi("SlackBlock", {
+    description:
+      "A Block Kit block as the world's Slack UI shows it. Rich text becomes a section; image blocks are in images; other block types are left out.",
+  });
+
+const SlackAttachmentSchema = z
+  .object({
+    color: z
+      .string()
+      .nullable()
+      .openapi({ description: "The bar's CSS color. null for Slack's default grey." }),
+    blocks: z.array(SlackBlockSchema),
+  })
+  .openapi("SlackAttachment", {
+    description: "A secondary attachment: blocks beside a colored bar, as in run notifications.",
+  });
+
 const SlackMessageSchema = z
   .object({
     ts: z.string(),
@@ -272,6 +313,10 @@ const SlackMessageSchema = z
     edited: z.boolean(),
     files: z.array(SlackFileRefSchema),
     images: z.array(SlackImageSchema),
+    blocks: z.array(SlackBlockSchema).openapi({
+      description: "When not empty, Slack shows these instead of text.",
+    }),
+    attachments: z.array(SlackAttachmentSchema),
   })
   .openapi("SlackMessage", { description: "A message as the world's Slack UI shows it." });
 

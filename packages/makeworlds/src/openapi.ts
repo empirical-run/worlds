@@ -3118,6 +3118,9 @@ export interface components {
             edited: boolean;
             files: components["schemas"]["SlackFileRef"][];
             images: components["schemas"]["SlackImage"][];
+            /** @description When not empty, Slack shows these instead of text. */
+            blocks: components["schemas"]["SlackBlock"][];
+            attachments: components["schemas"]["SlackAttachment"][];
         };
         /** @description An emoji reaction on a message. */
         SlackReaction: {
@@ -3142,6 +3145,45 @@ export interface components {
             file_id?: string;
             url?: string;
             alt: string;
+        };
+        /** @description A Block Kit block as the world's Slack UI shows it. Rich text becomes a section; image blocks are in images; other block types are left out. */
+        SlackBlock: {
+            /** @enum {string} */
+            type: "section";
+            /** @description mrkdwn. Empty when the section has only fields. */
+            text: string;
+            /** @description mrkdwn, shown in two columns. */
+            fields: string[];
+        } | {
+            /** @enum {string} */
+            type: "context";
+            /** @description mrkdwn, shown small and muted. */
+            elements: string[];
+        } | {
+            /** @enum {string} */
+            type: "header";
+            text: string;
+        } | {
+            /** @enum {string} */
+            type: "divider";
+        } | {
+            /** @enum {string} */
+            type: "actions";
+            buttons: {
+                text: string;
+                url?: string;
+            }[];
+        } | {
+            /** @enum {string} */
+            type: "table";
+            /** @description mrkdwn cells, header row first. */
+            rows: string[][];
+        };
+        /** @description A secondary attachment: blocks beside a colored bar, as in run notifications. */
+        SlackAttachment: {
+            /** @description The bar's CSS color. null for Slack's default grey. */
+            color: string | null;
+            blocks: components["schemas"]["SlackBlock"][];
         };
         /** @description The Slack Web API's response, as is: ok false with an error is a Slack error, not a failed request. */
         SlackWebApiResponse: {
@@ -3622,6 +3664,8 @@ export type SlackMessage = components['schemas']['SlackMessage'];
 export type SlackReaction = components['schemas']['SlackReaction'];
 export type SlackFileRef = components['schemas']['SlackFileRef'];
 export type SlackImage = components['schemas']['SlackImage'];
+export type SlackBlock = components['schemas']['SlackBlock'];
+export type SlackAttachment = components['schemas']['SlackAttachment'];
 export type SlackWebApiResponse = components['schemas']['SlackWebApiResponse'];
 export type SlackActRequest = components['schemas']['SlackActRequest'];
 export type SlackUploadRequest = components['schemas']['SlackUploadRequest'];

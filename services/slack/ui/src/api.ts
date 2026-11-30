@@ -19,6 +19,8 @@ export type FileRef = Message["files"][number];
 
 export type ImageRef = Message["images"][number];
 
+export type Block = Message["blocks"][number];
+
 export type ActingMethod = z.output<typeof SlackActRequestSchema>["method"];
 
 export class Unauthorized extends Error {}

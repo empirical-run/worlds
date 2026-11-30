@@ -20,6 +20,7 @@ import {
   uploadAs,
   Unauthorized,
   SLACK_BASE,
+  type Block,
   type Channel,
   type FileRef,
   type ImageRef,
@@ -630,8 +631,21 @@ function MessageRow(props: {
             </span>
           </div>
         )}
-        {message.text && <Mrkdwn text={message.text} lookup={props.lookup} />}
+        {message.blocks.length > 0 ? (
+          <Blocks blocks={message.blocks} lookup={props.lookup} />
+        ) : (
+          message.text && <Mrkdwn text={message.text} lookup={props.lookup} />
+        )}
         <Attachments files={message.files} images={message.images} />
+        {message.attachments.map((attachment, index) => (
+          <div
+            key={index}
+            className="bar-attachment"
+            style={attachment.color ? { borderLeftColor: attachment.color } : undefined}
+          >
+            <Blocks blocks={attachment.blocks} lookup={props.lookup} />
+          </div>
+        ))}
         {message.edited && <span className="edited">(edited)</span>}
         {message.reactions.length > 0 && (
           <div className="reactions">
@@ -756,6 +770,90 @@ function FileChip({ file }: { file: FileRef }) {
         </span>
       </span>
     </button>
+  );
+}
+
+function BlockView({ block, lookup }: { block: Block; lookup: Lookup }) {
+  switch (block.type) {
+    case "section":
+      return (
+        <div className="block-section">
+          {block.text && <Mrkdwn text={block.text} lookup={lookup} />}
+          {block.fields.length > 0 && (
+            <div className="block-fields">
+              {block.fields.map((field, index) => (
+                <Mrkdwn key={index} text={field} lookup={lookup} />
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    case "context":
+      return (
+        <div className="block-context">
+          {block.elements.map((element, index) => (
+            <Mrkdwn key={index} text={element} lookup={lookup} />
+          ))}
+        </div>
+      );
+    case "header":
+      return <div className="block-header">{block.text}</div>;
+    case "divider":
+      return <hr className="block-divider" />;
+    case "actions":
+      return (
+        <div className="block-actions">
+          {block.buttons.map((button, index) =>
+            button.url ? (
+              <a
+                key={index}
+                className="block-button"
+                href={button.url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {button.text}
+              </a>
+            ) : (
+              <span key={index} className="block-button" aria-disabled="true">
+                {button.text}
+              </span>
+            ),
+          )}
+        </div>
+      );
+    case "table":
+      return (
+        <table className="block-table">
+          <tbody>
+            {block.rows.map((row, rowIndex) => (
+              <tr key={rowIndex}>
+                {row.map((cell, cellIndex) =>
+                  rowIndex === 0 ? (
+                    <th key={cellIndex}>
+                      <Mrkdwn text={cell} lookup={lookup} />
+                    </th>
+                  ) : (
+                    <td key={cellIndex}>
+                      <Mrkdwn text={cell} lookup={lookup} />
+                    </td>
+                  ),
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      );
+  }
+}
+
+function Blocks({ blocks, lookup }: { blocks: Block[]; lookup: Lookup }) {
+  return (
+    <div className="blocks">
+      {blocks.map((block, index) => (
+        <BlockView key={index} block={block} lookup={lookup} />
+      ))}
+    </div>
   );
 }
 

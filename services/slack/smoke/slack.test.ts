@@ -394,6 +394,48 @@ describe("slack", () => {
     expect(thread.messages?.at(-1)?.text).toBe("On it");
   });
 
+  test("state shows a message's blocks and its colored attachments", async () => {
+    const posted = await bot.chat.postMessage({
+      channel: channelId,
+      thread_ts: mentionTs,
+      text: "Run finished",
+      blocks: [
+        { type: "section", text: { type: "mrkdwn", text: "Run *finished*" } },
+        {
+          type: "context",
+          elements: [{ type: "mrkdwn", text: "<https://example.com/sessions/1|session #1>" }],
+        },
+      ],
+      attachments: [
+        {
+          color: "#e01e5a",
+          blocks: [
+            {
+              type: "section",
+              text: { type: "mrkdwn", text: "<https://example.com/r/1|Open report>" },
+            },
+          ],
+        },
+      ],
+    });
+    const state = await (
+      await fetch(`${base}/_worlds/slack/state?channel=${channelId}`, {
+        headers: { authorization: `Bearer ${apiKey}` },
+      })
+    ).json();
+    const shown = state.messages.find((message: { ts: string }) => message.ts === posted.ts);
+    expect(shown.blocks).toEqual([
+      { type: "section", text: "Run *finished*", fields: [] },
+      { type: "context", elements: ["<https://example.com/sessions/1|session #1>"] },
+    ]);
+    expect(shown.attachments).toEqual([
+      {
+        color: "#e01e5a",
+        blocks: [{ type: "section", text: "<https://example.com/r/1|Open report>", fields: [] }],
+      },
+    ]);
+  });
+
   test("agents.sessions.setStatus succeeds", async () => {
     const status = await bot.apiCall("agents.sessions.setStatus", {
       channel_id: channelId,

@@ -51,6 +51,135 @@ function blockImages(blocks: SlackMessage["blocks"]): UiImage[] {
   });
 }
 
+type UiBlock = UiMessage["blocks"][number];
+
+type UiAttachment = UiMessage["attachments"][number];
+
+type Loose = Record<string, unknown>;
+
+const NAMED_COLORS: Record<string, string> = {
+  good: "#2eb67d",
+  warning: "#ecb22e",
+  danger: "#e01e5a",
+};
+
+function isLoose(value: unknown): value is Loose {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function looseList(value: unknown): Loose[] {
+  return Array.isArray(value) ? value.filter(isLoose) : [];
+}
+
+function textOf(value: unknown): string {
+  if (typeof value === "string") {
+    return value;
+  }
+  return isLoose(value) && typeof value.text === "string" ? value.text : "";
+}
+
+function richTextElement(element: Loose): string {
+  switch (element.type) {
+    case "link":
+      return typeof element.text === "string"
+        ? `<${String(element.url)}|${element.text}>`
+        : `<${String(element.url)}>`;
+    case "user":
+      return `<@${String(element.user_id)}>`;
+    case "channel":
+      return `<#${String(element.channel_id)}>`;
+    case "emoji":
+      return `:${String(element.name)}:`;
+    default:
+      return textOf(element);
+  }
+}
+
+function richText(block: Loose): string {
+  return looseList(block.elements)
+    .map((section) => looseList(section.elements).map(richTextElement).join(""))
+    .join("\n");
+}
+
+function tableCell(cell: Loose): string {
+  return cell.type === "rich_text" ? richText(cell) : textOf(cell);
+}
+
+function toUiBlock(block: Loose): UiBlock[] {
+  switch (block.type) {
+    case "section": {
+      const text = textOf(block.text);
+      const fields = looseList(block.fields).map(textOf);
+      return text || fields.length ? [{ type: "section", text, fields }] : [];
+    }
+    case "rich_text": {
+      const text = richText(block);
+      return text ? [{ type: "section", text, fields: [] }] : [];
+    }
+    case "context": {
+      const elements = looseList(block.elements).map(textOf).filter(Boolean);
+      return elements.length ? [{ type: "context", elements }] : [];
+    }
+    case "header":
+      return [{ type: "header", text: textOf(block.text) }];
+    case "divider":
+      return [{ type: "divider" }];
+    case "actions":
+      return [
+        {
+          type: "actions",
+          buttons: looseList(block.elements)
+            .filter((element) => element.type === "button")
+            .map((button) => ({
+              text: textOf(button.text),
+              url: typeof button.url === "string" ? button.url : undefined,
+            })),
+        },
+      ];
+    case "table":
+      return [
+        {
+          type: "table",
+          rows: (Array.isArray(block.rows) ? block.rows : []).map((row) =>
+            looseList(row).map(tableCell),
+          ),
+        },
+      ];
+    default:
+      return [];
+  }
+}
+
+function toUiBlocks(blocks: unknown): UiBlock[] {
+  return looseList(blocks).flatMap(toUiBlock);
+}
+
+function barColor(color: unknown): string | null {
+  if (typeof color !== "string") {
+    return null;
+  }
+  if (NAMED_COLORS[color]) {
+    return NAMED_COLORS[color];
+  }
+  const hex = color.replace(/^#/, "");
+  return /^[0-9a-f]{6}$/i.test(hex) ? `#${hex}` : null;
+}
+
+function legacyAttachmentBlocks(attachment: Loose): UiBlock[] {
+  const text = [attachment.pretext, attachment.title, attachment.text]
+    .filter((part): part is string => typeof part === "string" && part.length > 0)
+    .join("\n");
+  const fields = looseList(attachment.fields).map(
+    (field) => `*${textOf(field.title)}*\n${textOf(field.value)}`,
+  );
+  return text || fields.length ? [{ type: "section", text, fields }] : [];
+}
+
+function toUiAttachment(attachment: Loose): UiAttachment[] {
+  const blocks = [...legacyAttachmentBlocks(attachment), ...toUiBlocks(attachment.blocks)];
+  return blocks.length ? [{ color: barColor(attachment.color), blocks }] : [];
+}
+
 function toUiMessage(message: SlackMessage): UiMessage {
   return {
     ts: message.ts,
@@ -64,6 +193,8 @@ function toUiMessage(message: SlackMessage): UiMessage {
     edited: Boolean(message.edited),
     files: (message.files ?? []).map(toUiFile),
     images: blockImages(message.blocks),
+    blocks: toUiBlocks(message.blocks),
+    attachments: looseList(message.attachments).flatMap(toUiAttachment),
   };
 }
 

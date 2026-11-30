@@ -3127,6 +3127,19 @@
             "items": {
               "$ref": "#/components/schemas/SlackImage"
             }
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlackBlock"
+            },
+            "description": "When not empty, Slack shows these instead of text."
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlackAttachment"
+            }
           }
         },
         "required": [
@@ -3138,7 +3151,9 @@
           "reactions",
           "edited",
           "files",
-          "images"
+          "images",
+          "blocks",
+          "attachments"
         ],
         "description": "A message as the world's Slack UI shows it."
       },
@@ -3209,6 +3224,172 @@
           "alt"
         ],
         "description": "An image in a message, from a file or a block."
+      },
+      "SlackBlock": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "section"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "description": "mrkdwn. Empty when the section has only fields."
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "mrkdwn, shown in two columns."
+              }
+            },
+            "required": [
+              "type",
+              "text",
+              "fields"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "context"
+                ]
+              },
+              "elements": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "mrkdwn, shown small and muted."
+              }
+            },
+            "required": [
+              "type",
+              "elements"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "header"
+                ]
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "divider"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "actions"
+                ]
+              },
+              "buttons": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type",
+              "buttons"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "table"
+                ]
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "description": "mrkdwn cells, header row first."
+              }
+            },
+            "required": [
+              "type",
+              "rows"
+            ]
+          }
+        ],
+        "description": "A Block Kit block as the world's Slack UI shows it. Rich text becomes a section; image blocks are in images; other block types are left out."
+      },
+      "SlackAttachment": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The bar's CSS color. null for Slack's default grey."
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlackBlock"
+            }
+          }
+        },
+        "required": [
+          "color",
+          "blocks"
+        ],
+        "description": "A secondary attachment: blocks beside a colored bar, as in run notifications."
       },
       "SlackWebApiResponse": {
         "type": "object",
