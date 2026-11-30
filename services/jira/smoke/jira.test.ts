@@ -144,9 +144,11 @@ describe("jira", () => {
   test("a Jira spec that names an unknown project is refused", async () => {
     const invalid = await api("POST", "/api/worlds", {
       name: "Invalid",
-      jira: {
-        ...spec,
-        issues: [{ project: "NOPE", summary: "x", status: "To Do", reporter: "alice" }],
+      services: {
+        jira: {
+          ...spec,
+          issues: [{ project: "NOPE", summary: "x", status: "To Do", reporter: "alice" }],
+        },
       },
     });
     expect(invalid.status).toBe(400);
@@ -154,29 +156,32 @@ describe("jira", () => {
   });
 
   test("POST /api/worlds seeds a Jira site with a random cloud id", async () => {
-    const created = await api("POST", "/api/worlds", { name: "Jira smoke", jira: spec });
+    const created = await api("POST", "/api/worlds", {
+      name: "Jira smoke",
+      services: { jira: spec },
+    });
     world = created.body;
     worldId = world?.id;
     expect(created.status, JSON.stringify(created.body)).toBe(201);
     site = worldOrigin(world.id, "jira");
     auth = worldOrigin(world.id, "jira-auth");
     jiraApi = worldOrigin(world.id, "jira-api");
-    cloudId = world.jira.spec.site.cloud_id;
+    cloudId = world.services.jira.spec.site.cloud_id;
     rest = `${jiraApi}/ex/jira/${cloudId}/rest/api/3`;
-    aliceId = world.jira.spec.users[0].account_id;
+    aliceId = world.services.jira.spec.users[0].account_id;
     expect(cloudId).toMatch(/^[0-9a-f-]{36}$/);
-    expect(world.jira.spec.site.url).toBe(site);
+    expect(world.services.jira.spec.site.url).toBe(site);
   });
 
   test("the effective Jira spec has seeded issue keys and pinned credentials", () => {
-    expect(world.jira.spec.issues[0].key).toBe("WRLD-1");
-    expect(world.jira.spec.apps[0].credentials.client_id).toBe(credentials.client_id);
+    expect(world.services.jira.spec.issues[0].key).toBe("WRLD-1");
+    expect(world.services.jira.spec.apps[0].credentials.client_id).toBe(credentials.client_id);
   });
 
   test("a world created with only a Jira spec has no Slack, and its UI is the Jira site", () => {
-    expect(world.slack).toBeNull();
-    expect(world.services.map((service: { name: string }) => service.name)).toEqual(["jira"]);
-    expect(world.ui_url).toBe(world.jira.site_url);
+    expect(Object.keys(world.services)).toEqual(["jira"]);
+    expect(world.services.jira.title).toBe("Jira");
+    expect(world.services.jira.ui_url).toBe(world.services.jira.site_url);
   });
 
   test("the Slack host of a world without Slack answers world_not_found", async () => {
@@ -189,7 +194,7 @@ describe("jira", () => {
 
   test("GET /api/worlds/{id}/spec includes the Jira spec", async () => {
     const exported = await api("GET", `/api/worlds/${world.id}/spec`);
-    expect(exported.body.jira.site.cloud_id).toBe(cloudId);
+    expect(exported.body.services.jira.site.cloud_id).toBe(cloudId);
   });
 
   test("authorize refuses a redirect_uri that isn't a callback URL", async () => {
@@ -312,11 +317,11 @@ describe("jira", () => {
     ).json();
     const bob = await (
       await fetch(
-        `${rest}/user?accountId=${world.jira.spec.users[1].account_id}`,
+        `${rest}/user?accountId=${world.services.jira.spec.users[1].account_id}`,
         bearer(tokens.access_token),
       )
     ).json();
-    expect(alice.emailAddress).toBe(world.jira.spec.users[0].email);
+    expect(alice.emailAddress).toBe(world.services.jira.spec.users[0].email);
     expect(bob.displayName).toBe("Bob Tester");
     expect(bob).not.toHaveProperty("emailAddress");
   });

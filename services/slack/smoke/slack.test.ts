@@ -153,7 +153,7 @@ async function install() {
 }
 
 function authorizeWith(uri: string): Promise<number> {
-  const wildcardClient = world.slack.spec.apps[2].credentials.client_id;
+  const wildcardClient = world.services.slack.spec.apps[2].credentials.client_id;
   return fetch(
     `${base}/oauth/v2/authorize?client_id=${wildcardClient}&scope=chat:write&redirect_uri=${encodeURIComponent(uri)}`,
   ).then((response) => response.status);
@@ -183,7 +183,7 @@ beforeAll(async () => {
     }
     response.end("ok");
   });
-  const created = await api("POST", "/api/worlds", { name: "Smoke", slack: spec });
+  const created = await api("POST", "/api/worlds", { name: "Smoke", services: { slack: spec } });
   createdStatus = created.status;
   world = created.body;
   worldId = world?.id ?? "";
@@ -203,7 +203,7 @@ describe("slack", () => {
   test("a spec that names an unknown user is refused", async () => {
     const invalid = await api("POST", "/api/worlds", {
       name: "Invalid",
-      slack: { ...spec, channels: [{ name: "general", members: ["nobody"] }] },
+      services: { slack: { ...spec, channels: [{ name: "general", members: ["nobody"] }] } },
     });
     expect(invalid.status).toBe(400);
     expect(invalid.body.error.message).toContain("unknown user nobody");
@@ -212,39 +212,42 @@ describe("slack", () => {
   test("a Slack spec without a team is refused", async () => {
     const noTeam = await api("POST", "/api/worlds", {
       name: "No team",
-      slack: { ...spec, team: undefined },
+      services: { slack: { ...spec, team: undefined } },
     });
     expect(noTeam.status).toBe(400);
-    expect(noTeam.body.error.message).toMatch(/^slack\.team/);
+    expect(noTeam.body.error.message).toMatch(/^services\.slack\.team/);
   });
 
   test("a spec that pins one app id twice is refused", async () => {
     const twice = await api("POST", "/api/worlds", {
       name: "Twice",
-      slack: { ...spec, apps: [spec.apps[0], { ...spec.apps[1], app_id: "A0SMOKE00001" }] },
+      services: {
+        slack: { ...spec, apps: [spec.apps[0], { ...spec.apps[1], app_id: "A0SMOKE00001" }] },
+      },
     });
     expect(twice.status).toBe(400);
     expect(twice.body.error.message).toContain("duplicate app_id A0SMOKE00001");
   });
 
   test("a world without a name is refused", async () => {
-    expect((await api("POST", "/api/worlds", { slack: spec })).status).toBe(400);
+    expect((await api("POST", "/api/worlds", { services: { slack: spec } })).status).toBe(400);
   });
 
   test("a world without any service spec is refused", async () => {
     expect((await api("POST", "/api/worlds", { name: "Nothing" })).status).toBe(400);
+    expect((await api("POST", "/api/worlds", { name: "Nothing", services: {} })).status).toBe(400);
   });
 
   test("POST /api/worlds seeds the world from its spec, with a generated team id", () => {
     expect(createdStatus, JSON.stringify(world)).toBe(201);
-    expect(world.slack.spec.team.id).toMatch(/^T[0-9A-Z]{10}$/);
+    expect(world.services.slack.spec.team.id).toMatch(/^T[0-9A-Z]{10}$/);
   });
 
   test("GET /api/worlds/{id}/spec returns the effective spec", async () => {
     const exported = (await api("GET", `/api/worlds/${worldId}/spec`)).body;
-    expect(exported.slack.team.id).toBe(world.slack.spec.team.id);
-    expect(exported.slack.apps[0].credentials.client_id).toBe(clientId);
-    expect(exported.slack.users[0].token).toBe(userToken);
+    expect(exported.services.slack.team.id).toBe(world.services.slack.spec.team.id);
+    expect(exported.services.slack.apps[0].credentials.client_id).toBe(clientId);
+    expect(exported.services.slack.users[0].token).toBe(userToken);
   });
 
   test("control routes refuse requests without the team's key, in the API's error shape", async () => {
@@ -282,7 +285,7 @@ describe("slack", () => {
   });
 
   test("act reads a channel's history and a thread as a user", async () => {
-    const general = world.slack.spec.channels.find(
+    const general = world.services.slack.spec.channels.find(
       (channel: { name: string }) => channel.name === "general",
     );
     const history = await (
@@ -322,7 +325,7 @@ describe("slack", () => {
   });
 
   test("seeded messages and replies are in the channel", async () => {
-    const general = world.slack.spec.channels.find(
+    const general = world.services.slack.spec.channels.find(
       (channel: { name: string }) => channel.name === "general",
     );
     const history = await human.conversations.history({ channel: general.id });
@@ -336,7 +339,7 @@ describe("slack", () => {
   });
 
   test("the preinstalled bot is in its channels", async () => {
-    const general = world.slack.spec.channels.find(
+    const general = world.services.slack.spec.channels.find(
       (channel: { name: string }) => channel.name === "general",
     );
     const members = await human.conversations.members({ channel: general.id });
@@ -354,7 +357,7 @@ describe("slack", () => {
   test("apps.manifest.export returns the manifest", async () => {
     const config = new WebClient(apiKey, { slackApiUrl });
     const exportedManifest: any = await config.apiCall("apps.manifest.export", {
-      app_id: world.slack.spec.apps[0].app_id,
+      app_id: world.services.slack.spec.apps[0].app_id,
     });
     expect(exportedManifest.manifest.display_information.name).toBe("Smoke");
   });
@@ -363,7 +366,7 @@ describe("slack", () => {
     access = await install();
     expect(access.ok).toBe(true);
     expect(access.access_token).toMatch(/^xoxb-/);
-    expect(access.team.id).toBe(world.slack.spec.team.id);
+    expect(access.team.id).toBe(world.services.slack.spec.team.id);
     expect(access.app_id).toBe("A0SMOKE00001");
     bot = new WebClient(access.access_token, { slackApiUrl });
   });

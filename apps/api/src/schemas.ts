@@ -1,12 +1,10 @@
 import { z } from "@hono/zod-openapi";
 import { aliasNameProblem, API_KEY_NAME_MAX, TEAM_NAME_MAX, WORLD_NAME_MAX } from "@worlds/db";
 import {
-  createdShape,
-  specShape,
-  stateShape,
-  urlsShape,
-  worldUiDescription,
-  WorldServiceSchema,
+  WorldServicesCreatedSchema,
+  WorldServiceSpecsSchema,
+  WorldServicesSchema,
+  WorldServiceStatesSchema,
 } from "@worlds/services";
 
 const Role = z.enum(["owner", "member"]);
@@ -97,18 +95,11 @@ export const WorldSchema = z
     created_by: z.string().nullable().openapi({
       description: "Id of the user who created the world. null when an API key created it.",
     }),
-    ui_url: z.url().openapi({
-      description: worldUiDescription,
-      example: "https://k2v9x0q1m4-slack.makeworlds.dev/",
-    }),
-    services: z.array(WorldServiceSchema).openapi({
-      description: "The services in this world, each with its UI.",
-    }),
     aliases: z.array(z.string()).openapi({
       description: "Names of the aliases pointing at this world.",
       example: ["preview"],
     }),
-    ...urlsShape,
+    services: WorldServicesSchema,
     created_at: z.iso.datetime(),
     updated_at: z.iso.datetime(),
   })
@@ -120,18 +111,22 @@ export const WorldListSchema = z
   .object({ worlds: z.array(WorldSchema) })
   .openapi("WorldList", { description: "The worlds you can see." });
 
-export const WorldCreatedSchema = WorldSchema.extend(createdShape).openapi("WorldCreated", {
+export const WorldCreatedSchema = WorldSchema.extend({
+  services: WorldServicesCreatedSchema,
+}).openapi("WorldCreated", {
   description: "A new world, with each service's URLs and effective spec.",
 });
 
-export const WorldSpecSchema = z.object(stateShape).openapi("WorldSpec", {
-  description: "Each service's spec, or null for a service the world was created without.",
-});
+export const WorldSpecSchema = z
+  .object({ services: WorldServiceStatesSchema })
+  .openapi("WorldSpec", {
+    description: "The spec of each service the world has. Add a name and it is a WorldCreate.",
+  });
 
 export const WorldCreateSchema = z
   .object({
     name: name(WORLD_NAME_MAX).openapi({ example: "Thread routing eval" }),
-    ...specShape,
+    services: WorldServiceSpecsSchema,
   })
   .openapi("WorldCreate", {
     description: "A new world. Give a spec for each service it should have.",
@@ -164,10 +159,9 @@ export const AliasSchema = z
     created_by: z.string().nullable().openapi({
       description: "Id of the user who created the alias. null when an API key created it.",
     }),
-    services: z.array(WorldServiceSchema).openapi({
-      description: "The services of the world it points at, each with its UI on the alias's hosts.",
+    services: WorldServicesSchema.openapi({
+      description: "The services of the world it points at, with their URLs on the alias's hosts.",
     }),
-    ...urlsShape,
     created_at: z.iso.datetime(),
     updated_at: z.iso.datetime().openapi({ description: "When the alias last moved." }),
   })

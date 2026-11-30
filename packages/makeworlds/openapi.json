@@ -354,19 +354,6 @@
             ],
             "description": "Id of the user who created the world. null when an API key created it."
           },
-          "ui_url": {
-            "type": "string",
-            "format": "uri",
-            "description": "The world's main page: the UI of its first service. Each service's own URLs are under its name.",
-            "example": "https://k2v9x0q1m4-slack.makeworlds.dev/"
-          },
-          "services": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WorldService"
-            },
-            "description": "The services in this world, each with its UI."
-          },
           "aliases": {
             "type": "array",
             "items": {
@@ -377,17 +364,8 @@
               "preview"
             ]
           },
-          "slack": {
-            "$ref": "#/components/schemas/SlackUrls"
-          },
-          "jira": {
-            "$ref": "#/components/schemas/JiraUrls"
-          },
-          "linear": {
-            "$ref": "#/components/schemas/LinearUrls"
-          },
-          "google": {
-            "$ref": "#/components/schemas/GoogleUrls"
+          "services": {
+            "$ref": "#/components/schemas/WorldServices"
           },
           "created_at": {
             "type": "string",
@@ -403,52 +381,58 @@
           "name",
           "team_id",
           "created_by",
-          "ui_url",
-          "services",
           "aliases",
-          "slack",
-          "jira",
-          "linear",
-          "google",
+          "services",
           "created_at",
           "updated_at"
         ],
         "description": "A world: private copies of the services your app talks to, with their URLs."
       },
-      "WorldService": {
+      "WorldServices": {
         "type": "object",
         "properties": {
-          "name": {
-            "type": "string",
-            "enum": [
-              "slack",
-              "jira",
-              "linear",
-              "google"
-            ]
+          "slack": {
+            "$ref": "#/components/schemas/SlackService"
           },
-          "title": {
-            "type": "string",
-            "example": "Slack"
+          "jira": {
+            "$ref": "#/components/schemas/JiraService"
           },
-          "ui_url": {
-            "type": "string",
-            "format": "uri",
-            "description": "The service's UI in this world."
+          "linear": {
+            "$ref": "#/components/schemas/LinearService"
+          },
+          "google": {
+            "$ref": "#/components/schemas/GoogleDriveService"
           }
         },
-        "required": [
-          "name",
-          "title",
-          "ui_url"
+        "description": "The world's services by name. A service the world doesn't have is left out."
+      },
+      "SlackService": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SlackUrls"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ui_url": {
+                "type": "string",
+                "format": "uri",
+                "description": "The world's Slack UI."
+              },
+              "title": {
+                "type": "string",
+                "example": "Slack"
+              }
+            },
+            "required": [
+              "title"
+            ]
+          }
         ],
-        "description": "A service in a world."
+        "description": "Slack in a world: its UI and the URLs your app talks to."
       },
       "SlackUrls": {
-        "type": [
-          "object",
-          "null"
-        ],
+        "type": "object",
         "properties": {
           "api_url": {
             "type": "string",
@@ -474,13 +458,36 @@
           "oauth_authorize_url",
           "ui_url"
         ],
-        "description": "null when the world has no Slack."
+        "description": "The world's Slack URLs."
+      },
+      "JiraService": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/JiraUrls"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "example": "Jira"
+              },
+              "ui_url": {
+                "type": "string",
+                "format": "uri",
+                "description": "The world's Jira UI."
+              }
+            },
+            "required": [
+              "title",
+              "ui_url"
+            ]
+          }
+        ],
+        "description": "Jira in a world: its UI and the URLs your app talks to."
       },
       "JiraUrls": {
-        "type": [
-          "object",
-          "null"
-        ],
+        "type": "object",
         "properties": {
           "site_url": {
             "type": "string",
@@ -506,13 +513,36 @@
           "auth_url",
           "api_url"
         ],
-        "description": "null when the world has no Jira."
+        "description": "The world's Jira URLs, one per Atlassian host."
+      },
+      "LinearService": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/LinearUrls"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "example": "Linear"
+              },
+              "ui_url": {
+                "type": "string",
+                "format": "uri",
+                "description": "The world's Linear UI."
+              }
+            },
+            "required": [
+              "title",
+              "ui_url"
+            ]
+          }
+        ],
+        "description": "Linear in a world: its UI and the URLs your app talks to."
       },
       "LinearUrls": {
-        "type": [
-          "object",
-          "null"
-        ],
+        "type": "object",
         "properties": {
           "app_url": {
             "type": "string",
@@ -531,13 +561,36 @@
           "app_url",
           "api_url"
         ],
-        "description": "null when the world has no Linear."
+        "description": "The world's Linear URLs, one per Linear host."
+      },
+      "GoogleDriveService": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/GoogleUrls"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "example": "Google Drive"
+              },
+              "ui_url": {
+                "type": "string",
+                "format": "uri",
+                "description": "The world's Google Drive UI."
+              }
+            },
+            "required": [
+              "title",
+              "ui_url"
+            ]
+          }
+        ],
+        "description": "Google Drive in a world: its UI and the URLs your app talks to."
       },
       "GoogleUrls": {
-        "type": [
-          "object",
-          "null"
-        ],
+        "type": "object",
         "properties": {
           "accounts_url": {
             "type": "string",
@@ -556,7 +609,7 @@
           "accounts_url",
           "api_url"
         ],
-        "description": "null when the world has no Google Drive."
+        "description": "The world's Google URLs, one for the browser and one for APIs."
       },
       "WorldCreated": {
         "allOf": [
@@ -566,22 +619,31 @@
           {
             "type": "object",
             "properties": {
-              "slack": {
-                "$ref": "#/components/schemas/SlackCreated"
-              },
-              "jira": {
-                "$ref": "#/components/schemas/JiraCreated"
-              },
-              "linear": {
-                "$ref": "#/components/schemas/LinearCreated"
-              },
-              "google": {
-                "$ref": "#/components/schemas/Google DriveCreated"
+              "services": {
+                "$ref": "#/components/schemas/WorldServicesCreated"
               }
             }
           }
         ],
         "description": "A new world, with each service's URLs and effective spec."
+      },
+      "WorldServicesCreated": {
+        "type": "object",
+        "properties": {
+          "slack": {
+            "$ref": "#/components/schemas/SlackCreated"
+          },
+          "jira": {
+            "$ref": "#/components/schemas/JiraCreated"
+          },
+          "linear": {
+            "$ref": "#/components/schemas/LinearCreated"
+          },
+          "google": {
+            "$ref": "#/components/schemas/GoogleDriveCreated"
+          }
+        },
+        "description": "The new world's services by name, each with its effective spec."
       },
       "SlackCreated": {
         "allOf": [
@@ -589,21 +651,28 @@
             "$ref": "#/components/schemas/SlackUrls"
           },
           {
-            "type": [
-              "object",
-              "null"
-            ],
+            "type": "object",
             "properties": {
+              "ui_url": {
+                "type": "string",
+                "format": "uri",
+                "description": "The world's Slack UI."
+              },
+              "title": {
+                "type": "string",
+                "example": "Slack"
+              },
               "spec": {
                 "$ref": "#/components/schemas/SlackState"
               }
             },
             "required": [
+              "title",
               "spec"
             ]
           }
         ],
-        "description": "null when the world has no Slack."
+        "description": "Slack in a new world: its URLs and effective spec."
       },
       "SlackState": {
         "type": "object",
@@ -1035,21 +1104,29 @@
             "$ref": "#/components/schemas/JiraUrls"
           },
           {
-            "type": [
-              "object",
-              "null"
-            ],
+            "type": "object",
             "properties": {
+              "title": {
+                "type": "string",
+                "example": "Jira"
+              },
+              "ui_url": {
+                "type": "string",
+                "format": "uri",
+                "description": "The world's Jira UI."
+              },
               "spec": {
                 "$ref": "#/components/schemas/JiraState"
               }
             },
             "required": [
+              "title",
+              "ui_url",
               "spec"
             ]
           }
         ],
-        "description": "null when the world has no Jira."
+        "description": "Jira in a new world: its URLs and effective spec."
       },
       "JiraState": {
         "type": "object",
@@ -1326,21 +1403,29 @@
             "$ref": "#/components/schemas/LinearUrls"
           },
           {
-            "type": [
-              "object",
-              "null"
-            ],
+            "type": "object",
             "properties": {
+              "title": {
+                "type": "string",
+                "example": "Linear"
+              },
+              "ui_url": {
+                "type": "string",
+                "format": "uri",
+                "description": "The world's Linear UI."
+              },
               "spec": {
                 "$ref": "#/components/schemas/LinearState"
               }
             },
             "required": [
+              "title",
+              "ui_url",
               "spec"
             ]
           }
         ],
-        "description": "null when the world has no Linear."
+        "description": "Linear in a new world: its URLs and effective spec."
       },
       "LinearState": {
         "type": "object",
@@ -1621,27 +1706,35 @@
         ],
         "description": "The app's OAuth client credentials and webhook signing secret."
       },
-      "Google DriveCreated": {
+      "GoogleDriveCreated": {
         "allOf": [
           {
             "$ref": "#/components/schemas/GoogleUrls"
           },
           {
-            "type": [
-              "object",
-              "null"
-            ],
+            "type": "object",
             "properties": {
+              "title": {
+                "type": "string",
+                "example": "Google Drive"
+              },
+              "ui_url": {
+                "type": "string",
+                "format": "uri",
+                "description": "The world's Google Drive UI."
+              },
               "spec": {
                 "$ref": "#/components/schemas/GoogleState"
               }
             },
             "required": [
+              "title",
+              "ui_url",
               "spec"
             ]
           }
         ],
-        "description": "null when the world has no Google Drive."
+        "description": "Google Drive in a new world: its URLs and effective spec."
       },
       "GoogleState": {
         "type": "object",
@@ -1865,6 +1958,19 @@
             "maxLength": 80,
             "example": "Thread routing eval"
           },
+          "services": {
+            "$ref": "#/components/schemas/WorldServiceSpecs"
+          }
+        },
+        "required": [
+          "name",
+          "services"
+        ],
+        "description": "A new world. Give a spec for each service it should have."
+      },
+      "WorldServiceSpecs": {
+        "type": "object",
+        "properties": {
           "slack": {
             "$ref": "#/components/schemas/SlackSpec"
           },
@@ -1878,10 +1984,7 @@
             "$ref": "#/components/schemas/GoogleSpec"
           }
         },
-        "required": [
-          "name"
-        ],
-        "description": "A new world. Give a spec for each service it should have."
+        "description": "A spec for each service the world should have. Give at least one."
       },
       "SlackSpec": {
         "type": "object",
@@ -2677,66 +2780,32 @@
       "WorldSpec": {
         "type": "object",
         "properties": {
-          "slack": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SlackState"
-              },
-              {
-                "type": [
-                  "object",
-                  "null"
-                ]
-              }
-            ]
-          },
-          "jira": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/JiraState"
-              },
-              {
-                "type": [
-                  "object",
-                  "null"
-                ]
-              }
-            ]
-          },
-          "linear": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LinearState"
-              },
-              {
-                "type": [
-                  "object",
-                  "null"
-                ]
-              }
-            ]
-          },
-          "google": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/GoogleState"
-              },
-              {
-                "type": [
-                  "object",
-                  "null"
-                ]
-              }
-            ]
+          "services": {
+            "$ref": "#/components/schemas/WorldServiceStates"
           }
         },
         "required": [
-          "slack",
-          "jira",
-          "linear",
-          "google"
+          "services"
         ],
-        "description": "Each service's spec, or null for a service the world was created without."
+        "description": "The spec of each service the world has. Add a name and it is a WorldCreate."
+      },
+      "WorldServiceStates": {
+        "type": "object",
+        "properties": {
+          "slack": {
+            "$ref": "#/components/schemas/SlackState"
+          },
+          "jira": {
+            "$ref": "#/components/schemas/JiraState"
+          },
+          "linear": {
+            "$ref": "#/components/schemas/LinearState"
+          },
+          "google": {
+            "$ref": "#/components/schemas/GoogleState"
+          }
+        },
+        "description": "Each service's spec with generated ids, credentials and tokens filled in. A service the world doesn't have is left out."
       },
       "AliasList": {
         "type": "object",
@@ -2777,23 +2846,14 @@
             "description": "Id of the user who created the alias. null when an API key created it."
           },
           "services": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WorldService"
-            },
-            "description": "The services of the world it points at, each with its UI on the alias's hosts."
-          },
-          "slack": {
-            "$ref": "#/components/schemas/SlackUrls"
-          },
-          "jira": {
-            "$ref": "#/components/schemas/JiraUrls"
-          },
-          "linear": {
-            "$ref": "#/components/schemas/LinearUrls"
-          },
-          "google": {
-            "$ref": "#/components/schemas/GoogleUrls"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorldServices"
+              },
+              {
+                "description": "The services of the world it points at, with their URLs on the alias's hosts."
+              }
+            ]
           },
           "created_at": {
             "type": "string",
@@ -2811,10 +2871,6 @@
           "world_id",
           "created_by",
           "services",
-          "slack",
-          "jira",
-          "linear",
-          "google",
           "created_at",
           "updated_at"
         ],

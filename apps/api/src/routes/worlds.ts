@@ -10,12 +10,12 @@ import {
   type World,
 } from "@worlds/db";
 import {
+  presentStates,
   serviceTitles,
   specifiedServices,
   specProblems,
   withSpecs,
   worldServices,
-  worldUrls,
 } from "@worlds/services";
 
 import type { AppEnv } from "../context";
@@ -111,20 +111,13 @@ const archiveWorldRoute = createRoute({
 });
 
 function worldJson(world: World, domain: string, aliases: string[]) {
-  const services = worldServices(origins(world, domain), world.services);
-  const [mainUi] = services;
-  if (!mainUi) {
-    throw new Error(`world ${world.id} has no services`);
-  }
   return {
     id: world.id,
     name: world.name,
     team_id: world.teamId,
     created_by: world.createdBy,
-    ui_url: mainUi.ui_url,
-    services,
     aliases,
-    ...worldUrls(origins(world, domain), world.services),
+    services: worldServices(origins(world, domain), world.services),
     created_at: world.createdAt.toISOString(),
     updated_at: world.updatedAt.toISOString(),
   };
@@ -165,7 +158,7 @@ export const worlds = new OpenAPIHono<AppEnv>()
     if (!target) {
       return c.json(apiError("not_found", "You are not in any team."), 404);
     }
-    const { name, ...specs } = body;
+    const { name, services: specs } = body;
     const services = specifiedServices(specs);
     if (!services.length) {
       return c.json(apiError("invalid_request", NO_SERVICE), 400);
@@ -177,11 +170,8 @@ export const worlds = new OpenAPIHono<AppEnv>()
     const createdBy = caller.kind === "user" ? caller.user.id : null;
     const world = await createWorld(db, target.team.id, createdBy, name, services);
     const states = await c.env.WORLDS.setup(world.id, specs);
-    const urls = worldUrls(origins(world, c.env.WORLDS_DOMAIN), world.services);
-    return c.json(
-      { ...worldJson(world, c.env.WORLDS_DOMAIN, []), ...withSpecs(urls, states) },
-      201,
-    );
+    const created = worldJson(world, c.env.WORLDS_DOMAIN, []);
+    return c.json({ ...created, services: withSpecs(created.services, states) }, 201);
   })
   .openapi(getWorldRoute, async (c) => {
     const world = await visibleWorld(c, c.req.valid("param").worldId);
@@ -197,7 +187,7 @@ export const worlds = new OpenAPIHono<AppEnv>()
     if (!states || Object.values(states).every((state) => state === null)) {
       return c.json(apiError("not_found", NOT_VISIBLE), 404);
     }
-    return c.json(states, 200);
+    return c.json({ services: presentStates(states) }, 200);
   })
   .openapi(archiveWorldRoute, async (c) => {
     const world = await visibleWorld(c, c.req.valid("param").worldId);

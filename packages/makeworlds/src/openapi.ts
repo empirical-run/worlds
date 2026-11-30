@@ -2114,42 +2114,36 @@ export interface components {
             /** @description Id of the user who created the world. null when an API key created it. */
             created_by: string | null;
             /**
-             * Format: uri
-             * @description The world's main page: the UI of its first service. Each service's own URLs are under its name.
-             * @example https://k2v9x0q1m4-slack.makeworlds.dev/
-             */
-            ui_url: string;
-            /** @description The services in this world, each with its UI. */
-            services: components["schemas"]["WorldService"][];
-            /**
              * @description Names of the aliases pointing at this world.
              * @example [
              *       "preview"
              *     ]
              */
             aliases: string[];
-            slack: components["schemas"]["SlackUrls"];
-            jira: components["schemas"]["JiraUrls"];
-            linear: components["schemas"]["LinearUrls"];
-            google: components["schemas"]["GoogleUrls"];
+            services: components["schemas"]["WorldServices"];
             /** Format: date-time */
             created_at: string;
             /** Format: date-time */
             updated_at: string;
         };
-        /** @description A service in a world. */
-        WorldService: {
-            /** @enum {string} */
-            name: "slack" | "jira" | "linear" | "google";
-            /** @example Slack */
-            title: string;
+        /** @description The world's services by name. A service the world doesn't have is left out. */
+        WorldServices: {
+            slack?: components["schemas"]["SlackService"];
+            jira?: components["schemas"]["JiraService"];
+            linear?: components["schemas"]["LinearService"];
+            google?: components["schemas"]["GoogleDriveService"];
+        };
+        /** @description Slack in a world: its UI and the URLs your app talks to. */
+        SlackService: components["schemas"]["SlackUrls"] & {
             /**
              * Format: uri
-             * @description The service's UI in this world.
+             * @description The world's Slack UI.
              */
-            ui_url: string;
+            ui_url?: string;
+            /** @example Slack */
+            title: string;
         };
-        /** @description null when the world has no Slack. */
+        /** @description The world's Slack URLs. */
         SlackUrls: {
             /**
              * Format: uri
@@ -2169,8 +2163,18 @@ export interface components {
              * @example https://k2v9x0q1m4-slack.makeworlds.dev/
              */
             ui_url: string;
-        } | null;
-        /** @description null when the world has no Jira. */
+        };
+        /** @description Jira in a world: its UI and the URLs your app talks to. */
+        JiraService: components["schemas"]["JiraUrls"] & {
+            /** @example Jira */
+            title: string;
+            /**
+             * Format: uri
+             * @description The world's Jira UI.
+             */
+            ui_url: string;
+        };
+        /** @description The world's Jira URLs, one per Atlassian host. */
         JiraUrls: {
             /**
              * Format: uri
@@ -2190,8 +2194,18 @@ export interface components {
              * @example https://k2v9x0q1m4-jira-api.makeworlds.dev
              */
             api_url: string;
-        } | null;
-        /** @description null when the world has no Linear. */
+        };
+        /** @description Linear in a world: its UI and the URLs your app talks to. */
+        LinearService: components["schemas"]["LinearUrls"] & {
+            /** @example Linear */
+            title: string;
+            /**
+             * Format: uri
+             * @description The world's Linear UI.
+             */
+            ui_url: string;
+        };
+        /** @description The world's Linear URLs, one per Linear host. */
         LinearUrls: {
             /**
              * Format: uri
@@ -2205,8 +2219,18 @@ export interface components {
              * @example https://k2v9x0q1m4-linear-api.makeworlds.dev
              */
             api_url: string;
-        } | null;
-        /** @description null when the world has no Google Drive. */
+        };
+        /** @description Google Drive in a world: its UI and the URLs your app talks to. */
+        GoogleDriveService: components["schemas"]["GoogleUrls"] & {
+            /** @example Google Drive */
+            title: string;
+            /**
+             * Format: uri
+             * @description The world's Google Drive UI.
+             */
+            ui_url: string;
+        };
+        /** @description The world's Google URLs, one for the browser and one for APIs. */
         GoogleUrls: {
             /**
              * Format: uri
@@ -2220,18 +2244,29 @@ export interface components {
              * @example https://k2v9x0q1m4-google-api.makeworlds.dev
              */
             api_url: string;
-        } | null;
+        };
         /** @description A new world, with each service's URLs and effective spec. */
         WorldCreated: components["schemas"]["World"] & {
+            services?: components["schemas"]["WorldServicesCreated"];
+        };
+        /** @description The new world's services by name, each with its effective spec. */
+        WorldServicesCreated: {
             slack?: components["schemas"]["SlackCreated"];
             jira?: components["schemas"]["JiraCreated"];
             linear?: components["schemas"]["LinearCreated"];
-            google?: components["schemas"]["Google DriveCreated"];
+            google?: components["schemas"]["GoogleDriveCreated"];
         };
-        /** @description null when the world has no Slack. */
-        SlackCreated: components["schemas"]["SlackUrls"] & ({
+        /** @description Slack in a new world: its URLs and effective spec. */
+        SlackCreated: components["schemas"]["SlackUrls"] & {
+            /**
+             * Format: uri
+             * @description The world's Slack UI.
+             */
+            ui_url?: string;
+            /** @example Slack */
+            title: string;
             spec: components["schemas"]["SlackState"];
-        } | null);
+        };
         /** @description The world's spec with every generated id, credential and token filled in. Create a world from it to get an identical one. */
         SlackState: {
             team: components["schemas"]["SlackTeamState"];
@@ -2408,10 +2443,17 @@ export interface components {
             /** @description Channel names the bot is a member of. */
             channels: string[];
         } | null;
-        /** @description null when the world has no Jira. */
-        JiraCreated: components["schemas"]["JiraUrls"] & ({
+        /** @description Jira in a new world: its URLs and effective spec. */
+        JiraCreated: components["schemas"]["JiraUrls"] & {
+            /** @example Jira */
+            title: string;
+            /**
+             * Format: uri
+             * @description The world's Jira UI.
+             */
+            ui_url: string;
             spec: components["schemas"]["JiraState"];
-        } | null);
+        };
         /** @description The world's Jira spec with every generated id and credential filled in. */
         JiraState: {
             site: components["schemas"]["JiraSiteState"];
@@ -2488,10 +2530,17 @@ export interface components {
             client_id: string;
             client_secret: string;
         };
-        /** @description null when the world has no Linear. */
-        LinearCreated: components["schemas"]["LinearUrls"] & ({
+        /** @description Linear in a new world: its URLs and effective spec. */
+        LinearCreated: components["schemas"]["LinearUrls"] & {
+            /** @example Linear */
+            title: string;
+            /**
+             * Format: uri
+             * @description The world's Linear UI.
+             */
+            ui_url: string;
             spec: components["schemas"]["LinearState"];
-        } | null);
+        };
         /** @description The world's Linear spec with every generated id and credential filled in. */
         LinearState: {
             workspace: components["schemas"]["LinearWorkspaceState"];
@@ -2576,10 +2625,17 @@ export interface components {
             client_secret: string;
             webhook_secret: string;
         };
-        /** @description null when the world has no Google Drive. */
-        "Google DriveCreated": components["schemas"]["GoogleUrls"] & ({
+        /** @description Google Drive in a new world: its URLs and effective spec. */
+        GoogleDriveCreated: components["schemas"]["GoogleUrls"] & {
+            /** @example Google Drive */
+            title: string;
+            /**
+             * Format: uri
+             * @description The world's Google Drive UI.
+             */
+            ui_url: string;
             spec: components["schemas"]["GoogleState"];
-        } | null);
+        };
         /** @description The world's Google spec with every generated id and credential filled in. */
         GoogleState: {
             users: components["schemas"]["GoogleUserState"][];
@@ -2664,6 +2720,10 @@ export interface components {
         WorldCreate: {
             /** @example Thread routing eval */
             name: string;
+            services: components["schemas"]["WorldServiceSpecs"];
+        };
+        /** @description A spec for each service the world should have. Give at least one. */
+        WorldServiceSpecs: {
             slack?: components["schemas"]["SlackSpec"];
             jira?: components["schemas"]["JiraSpec"];
             linear?: components["schemas"]["LinearSpec"];
@@ -2987,12 +3047,16 @@ export interface components {
             content?: string;
             shared_with?: components["schemas"]["GoogleShareSpec"][];
         };
-        /** @description Each service's spec, or null for a service the world was created without. */
+        /** @description The spec of each service the world has. Add a name and it is a WorldCreate. */
         WorldSpec: {
-            slack: components["schemas"]["SlackState"] & (Record<string, never> | null);
-            jira: components["schemas"]["JiraState"] & (Record<string, never> | null);
-            linear: components["schemas"]["LinearState"] & (Record<string, never> | null);
-            google: components["schemas"]["GoogleState"] & (Record<string, never> | null);
+            services: components["schemas"]["WorldServiceStates"];
+        };
+        /** @description Each service's spec with generated ids, credentials and tokens filled in. A service the world doesn't have is left out. */
+        WorldServiceStates: {
+            slack?: components["schemas"]["SlackState"];
+            jira?: components["schemas"]["JiraState"];
+            linear?: components["schemas"]["LinearState"];
+            google?: components["schemas"]["GoogleState"];
         };
         /** @description The aliases in the teams you can see. */
         AliasList: {
@@ -3011,12 +3075,7 @@ export interface components {
             world_id: string;
             /** @description Id of the user who created the alias. null when an API key created it. */
             created_by: string | null;
-            /** @description The services of the world it points at, each with its UI on the alias's hosts. */
-            services: components["schemas"]["WorldService"][];
-            slack: components["schemas"]["SlackUrls"];
-            jira: components["schemas"]["JiraUrls"];
-            linear: components["schemas"]["LinearUrls"];
-            google: components["schemas"]["GoogleUrls"];
+            services: components["schemas"]["WorldServices"] & unknown;
             /** Format: date-time */
             created_at: string;
             /**
@@ -3573,12 +3632,17 @@ export type ApiKeyCreated = components['schemas']['ApiKeyCreated'];
 export type ApiKeyCreate = components['schemas']['ApiKeyCreate'];
 export type WorldList = components['schemas']['WorldList'];
 export type World = components['schemas']['World'];
-export type WorldService = components['schemas']['WorldService'];
+export type WorldServices = components['schemas']['WorldServices'];
+export type SlackService = components['schemas']['SlackService'];
 export type SlackUrls = components['schemas']['SlackUrls'];
+export type JiraService = components['schemas']['JiraService'];
 export type JiraUrls = components['schemas']['JiraUrls'];
+export type LinearService = components['schemas']['LinearService'];
 export type LinearUrls = components['schemas']['LinearUrls'];
+export type GoogleDriveService = components['schemas']['GoogleDriveService'];
 export type GoogleUrls = components['schemas']['GoogleUrls'];
 export type WorldCreated = components['schemas']['WorldCreated'];
+export type WorldServicesCreated = components['schemas']['WorldServicesCreated'];
 export type SlackCreated = components['schemas']['SlackCreated'];
 export type SlackState = components['schemas']['SlackState'];
 export type SlackTeamState = components['schemas']['SlackTeamState'];
@@ -3618,7 +3682,7 @@ export type LinearCommentSpec = components['schemas']['LinearCommentSpec'];
 export type LinearIssueSpec = components['schemas']['LinearIssueSpec'];
 export type LinearAppState = components['schemas']['LinearAppState'];
 export type LinearCredentials = components['schemas']['LinearCredentials'];
-export type GoogleDriveCreated = components['schemas']['Google DriveCreated'];
+export type GoogleDriveCreated = components['schemas']['GoogleDriveCreated'];
 export type GoogleState = components['schemas']['GoogleState'];
 export type GoogleUserState = components['schemas']['GoogleUserState'];
 export type GoogleAppState = components['schemas']['GoogleAppState'];
@@ -3627,6 +3691,7 @@ export type GoogleFileState = components['schemas']['GoogleFileState'];
 export type GoogleShareSpec = components['schemas']['GoogleShareSpec'];
 export type GoogleGrantSpec = components['schemas']['GoogleGrantSpec'];
 export type WorldCreate = components['schemas']['WorldCreate'];
+export type WorldServiceSpecs = components['schemas']['WorldServiceSpecs'];
 export type SlackSpec = components['schemas']['SlackSpec'];
 export type SlackTeamSpec = components['schemas']['SlackTeamSpec'];
 export type SlackUserSpec = components['schemas']['SlackUserSpec'];
@@ -3652,6 +3717,7 @@ export type GoogleAppSpec = components['schemas']['GoogleAppSpec'];
 export type GoogleCredentialsSpec = components['schemas']['GoogleCredentialsSpec'];
 export type GoogleFileSpec = components['schemas']['GoogleFileSpec'];
 export type WorldSpec = components['schemas']['WorldSpec'];
+export type WorldServiceStates = components['schemas']['WorldServiceStates'];
 export type AliasList = components['schemas']['AliasList'];
 export type Alias = components['schemas']['Alias'];
 export type AliasCreate = components['schemas']['AliasCreate'];

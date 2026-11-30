@@ -186,12 +186,15 @@ function fileIds(files: DriveFile[]): string[] {
 }
 
 beforeAll(async () => {
-  const created = await api("POST", "/api/worlds", { name: "Google smoke", google: spec });
+  const created = await api("POST", "/api/worlds", {
+    name: "Google smoke",
+    services: { google: spec },
+  });
   expect(created.status, JSON.stringify(created.body)).toBe(201);
   world = created.body;
   accounts = worldOrigin(world.id, "google");
   googleApi = worldOrigin(world.id, "google-api");
-  alice = world.google.spec.users[0];
+  alice = world.services.google.spec.users[0];
 });
 
 afterAll(async () => {
@@ -204,9 +207,11 @@ describe("google", () => {
   test("a Google spec that grants an unknown file is refused", async () => {
     const invalid = await api("POST", "/api/worlds", {
       name: "Invalid",
-      google: {
-        ...spec,
-        grants: [{ app: "Probe", user: "alice@smoke.test", file: "1doesNotExist0000000" }],
+      services: {
+        google: {
+          ...spec,
+          grants: [{ app: "Probe", user: "alice@smoke.test", file: "1doesNotExist0000000" }],
+        },
       },
     });
     expect(invalid.status).toBe(400);
@@ -215,10 +220,10 @@ describe("google", () => {
 
   test("POST /api/worlds creates Google accounts, ids and both hosts", () => {
     const short = world.id.slice("world_".length);
-    expect(world.google.accounts_url).toContain(`${short}-google.`);
-    expect(world.google.api_url).toContain(`${short}-google-api.`);
+    expect(world.services.google.accounts_url).toContain(`${short}-google.`);
+    expect(world.services.google.api_url).toContain(`${short}-google-api.`);
     expect(alice.root_folder_id).toMatch(/^0A/);
-    expect(world.google.spec.apps[0].credentials.api_key).toBe(credentials.api_key);
+    expect(world.services.google.spec.apps[0].credentials.api_key).toBe(credentials.api_key);
   });
 
   test("authorize refuses an unregistered redirect_uri with redirect_uri_mismatch", async () => {
@@ -476,7 +481,7 @@ describe("google", () => {
   });
 
   test("uploading into someone else's My Drive is notFound", async () => {
-    expect((await upload(world.google.spec.users[1].root_folder_id)).status).toBe(404);
+    expect((await upload(world.services.google.spec.users[1].root_folder_id)).status).toBe(404);
   });
 
   test("the app sees the file it created", async () => {

@@ -20,7 +20,7 @@ function slackSpec(team: string, token: string) {
 }
 
 async function createWorld(name: string, specs: Record<string, unknown>): Promise<World> {
-  const created = await api("POST", "/api/worlds", { name, ...specs });
+  const created = await api("POST", "/api/worlds", { name, services: specs });
   expect(created.status, JSON.stringify(created.body)).toBe(201);
   return created.body;
 }
@@ -80,13 +80,12 @@ describe("aliases", () => {
     expect(created.status, JSON.stringify(created.body)).toBe(201);
     expect(created.body).toMatchObject({
       world_id: alpha.id,
-      slack: { api_url: `https://${alias}-slack.makeworlds.dev/api/` },
-      jira: { site_url: `https://${alias}-jira.makeworlds.dev` },
+      services: {
+        slack: { api_url: `https://${alias}-slack.makeworlds.dev/api/` },
+        jira: { site_url: `https://${alias}-jira.makeworlds.dev` },
+      },
     });
-    expect(created.body.services.map((service: { name: string }) => service.name)).toEqual([
-      "slack",
-      "jira",
-    ]);
+    expect(Object.keys(created.body.services)).toEqual(["slack", "jira"]);
   });
 
   test("alias names are unique", async () => {
@@ -116,7 +115,8 @@ describe("aliases", () => {
   test("PATCH /api/aliases/{name} moves the alias to another world", async () => {
     const moved = await api("PATCH", `/api/aliases/${alias}`, { world_id: beta.id });
     expect(moved.status, JSON.stringify(moved.body)).toBe(200);
-    expect(moved.body).toMatchObject({ world_id: beta.id, jira: null });
+    expect(moved.body.world_id).toBe(beta.id);
+    expect(Object.keys(moved.body.services)).toEqual(["slack"]);
     expect(await (await slack(alias, "auth.test", betaToken)).json()).toMatchObject({
       team: "Beta",
     });

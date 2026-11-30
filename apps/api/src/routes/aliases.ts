@@ -15,7 +15,7 @@ import {
   type AliasWithWorld,
   type World,
 } from "@worlds/db";
-import { worldServices, worldUrls } from "@worlds/services";
+import { worldServices } from "@worlds/services";
 
 import type { AppEnv, Caller } from "../context";
 import {
@@ -223,7 +223,6 @@ function aliasJson(alias: Alias, world: World, domain: string) {
     world_id: alias.worldId,
     created_by: alias.createdBy,
     services: worldServices(origin, world.services),
-    ...worldUrls(origin, world.services),
     created_at: alias.createdAt.toISOString(),
     updated_at: alias.updatedAt.toISOString(),
   };

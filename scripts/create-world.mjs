@@ -32,12 +32,9 @@ if (!response.ok) {
   process.exit(1);
 }
 console.log(`world: ${world.id}`);
-console.log(`ui:    ${world.ui_url}`);
-for (const [name, service] of Object.entries(world)) {
-  if (typeof service !== "object" || service === null || !("spec" in service)) {
-    continue;
-  }
-  const { spec, ...urls } = service;
+for (const [name, service] of Object.entries(world.services)) {
+  const { spec, title, ...urls } = service;
+  console.log(`${title}:`);
   for (const [key, url] of Object.entries(urls)) {
     console.log(`${name} ${key}: ${url}`);
   }

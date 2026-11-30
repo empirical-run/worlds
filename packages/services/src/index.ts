@@ -22,7 +22,14 @@ export type WorldSpecs = { [Name in ServiceName]?: ServiceSpec<Name> };
 
 export type WorldStates = { [Name in ServiceName]: ServiceState<Name> | null };
 
-type WorldUrls = { [Name in ServiceName]: z.output<Contract<Name>["urls"]> | null };
+type ServiceUrls<Name extends ServiceName> = z.output<Contract<Name>["urls"]> & {
+  title: string;
+  ui_url: string;
+};
+
+export type WorldServices = { [Name in ServiceName]?: ServiceUrls<Name> };
+
+type PresentStates = { [Name in ServiceName]?: ServiceState<Name> };
 
 export const SERVICE_NAMES = SERVICES.map((service) => service.name) as [
   ServiceName,
@@ -67,25 +74,30 @@ function byService<Shape extends Record<ServiceName, unknown>>(
   return Object.fromEntries(SERVICES.map((service) => [service.name, build(service)])) as Shape;
 }
 
-export function worldUrls(
+export function worldServices(
   origin: (host: ServiceHost) => string,
   services: readonly string[],
-): WorldUrls {
-  return byService<WorldUrls>((service) =>
-    services.includes(service.name) ? service.urlsFor(origin) : null,
+): WorldServices {
+  return Object.fromEntries(
+    SERVICES.filter((service) => services.includes(service.name)).map((service) => [
+      service.name,
+      { ...service.urlsFor(origin), title: service.title, ui_url: service.uiUrl(origin) },
+    ]),
   );
 }
 
-export function worldServices(origin: (host: ServiceHost) => string, services: readonly string[]) {
-  return SERVICES.filter((service) => services.includes(service.name)).map((service) => ({
-    name: service.name,
-    title: service.title,
-    ui_url: service.uiUrl(origin),
-  }));
+export function withSpecs(services: WorldServices, states: WorldStates) {
+  return Object.fromEntries(
+    Object.entries(services).map(([name, service]) => [
+      name,
+      { ...service, spec: states[name as ServiceName] },
+    ]),
+  );
 }
 
-export const worldUiDescription =
-  "The world's main page: the UI of its first service. Each service's own URLs are under its name.";
+export function presentStates(states: WorldStates): PresentStates {
+  return Object.fromEntries(Object.entries(states).filter(([, state]) => state !== null));
+}
 
 export function serviceTitles(conjunction: "and" | "or"): string {
   const titles = SERVICES.map((service) => service.title);
@@ -97,45 +109,69 @@ export function specProblems(specs: WorldSpecs): string[] {
   return SERVICES.flatMap((service) =>
     specs[service.name] === undefined
       ? []
-      : service.problems(specs[service.name]).map((problem) => `${service.name}.${problem}`),
+      : service
+          .problems(specs[service.name])
+          .map((problem) => `services.${service.name}.${problem}`),
   );
 }
 
-export const urlsShape = byService<{
-  [Name in ServiceName]: z.ZodNullable<Contract<Name>["urls"]>;
-}>((service) =>
-  service.urls.nullable().openapi({ description: `null when the world has no ${service.title}.` }),
-);
-
-export const WorldServiceSchema = z
-  .object({
-    name: z.enum(SERVICE_NAMES),
-    title: z.string().openapi({ example: SERVICES[0].title }),
-    ui_url: z.url().openapi({ description: "The service's UI in this world." }),
-  })
-  .openapi("WorldService", { description: "A service in a world." });
-
-export const specShape = byService<{
-  [Name in ServiceName]: z.ZodOptional<Contract<Name>["spec"]>;
-}>((service) => service.spec.optional());
-
-export const stateShape = byService<{
-  [Name in ServiceName]: z.ZodNullable<Contract<Name>["state"]>;
-}>((service) => service.state.nullable());
-
-export const createdShape = byService<Record<ServiceName, z.ZodType>>((service) =>
-  service.urls
-    .extend({ spec: service.state })
-    .openapi(`${service.title}Created`, {
-      description: `The world's ${service.title} URLs and effective spec.`,
-    })
-    .nullable()
-    .openapi({ description: `null when the world has no ${service.title}.` }),
-);
-
-export function withSpecs(urls: WorldUrls, states: WorldStates) {
-  return byService<Record<ServiceName, Record<string, unknown> | null>>((service) => {
-    const serviceUrls = urls[service.name];
-    return serviceUrls ? { ...serviceUrls, spec: states[service.name] } : null;
+function serviceSchema(service: ServiceContract) {
+  return service.urls.extend({
+    title: z.string().openapi({ example: service.title }),
+    ui_url: z.url().openapi({ description: `The world's ${service.title} UI.` }),
   });
 }
+
+function schemaName(service: ServiceContract, suffix: string): string {
+  return `${service.title.replaceAll(" ", "")}${suffix}`;
+}
+
+export const WorldServicesSchema = z
+  .object(
+    byService<{ [Name in ServiceName]: z.ZodOptional<z.ZodType<ServiceUrls<Name>>> }>((service) =>
+      serviceSchema(service)
+        .openapi(schemaName(service, "Service"), {
+          description: `${service.title} in a world: its UI and the URLs your app talks to.`,
+        })
+        .optional(),
+    ),
+  )
+  .openapi("WorldServices", {
+    description: "The world's services by name. A service the world doesn't have is left out.",
+  });
+
+export const WorldServicesCreatedSchema = z
+  .object(
+    byService<Record<ServiceName, z.ZodOptional<z.ZodType>>>((service) =>
+      serviceSchema(service)
+        .extend({ spec: service.state })
+        .openapi(schemaName(service, "Created"), {
+          description: `${service.title} in a new world: its URLs and effective spec.`,
+        })
+        .optional(),
+    ),
+  )
+  .openapi("WorldServicesCreated", {
+    description: "The new world's services by name, each with its effective spec.",
+  });
+
+export const WorldServiceSpecsSchema = z
+  .object(
+    byService<{
+      [Name in ServiceName]: z.ZodOptional<Contract<Name>["spec"]>;
+    }>((service) => service.spec.optional()),
+  )
+  .openapi("WorldServiceSpecs", {
+    description: "A spec for each service the world should have. Give at least one.",
+  });
+
+export const WorldServiceStatesSchema = z
+  .object(
+    byService<{
+      [Name in ServiceName]: z.ZodOptional<Contract<Name>["state"]>;
+    }>((service) => service.state.optional()),
+  )
+  .openapi("WorldServiceStates", {
+    description:
+      "Each service's spec with generated ids, credentials and tokens filled in. A service the world doesn't have is left out.",
+  });

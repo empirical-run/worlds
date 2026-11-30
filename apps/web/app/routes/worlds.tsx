@@ -27,7 +27,7 @@ export async function action({ request, context }: Route.ActionArgs) {
     const name = formText(form, "name");
     const services = form.getAll("service").filter((value) => typeof value === "string");
     const result = await api(context, request).POST("/api/worlds", {
-      body: { name, ...starterSpecs(services) },
+      body: { name, services: starterSpecs(services) },
     });
     return actionData(intent, result, (world) => ({ createdWorld: world.id }));
   }
@@ -94,7 +94,7 @@ function WorldTable({ worlds }: { worlds: World[] }) {
       {worlds.map((world) => (
         <tr key={world.id}>
           <td>
-            <a href={world.ui_url}>{world.name}</a>
+            <a href={Object.values(world.services)[0]?.ui_url}>{world.name}</a>
             {world.aliases.map((alias) => (
               <a key={alias} className="alias-tag" href="/aliases">
                 {alias}
@@ -103,8 +103,8 @@ function WorldTable({ worlds }: { worlds: World[] }) {
           </td>
           <td>
             <ul className="world-services">
-              {world.services.map((service) => (
-                <li key={service.name}>
+              {Object.entries(world.services).map(([name, service]) => (
+                <li key={name}>
                   <a href={service.ui_url}>{service.title}</a>
                 </li>
               ))}

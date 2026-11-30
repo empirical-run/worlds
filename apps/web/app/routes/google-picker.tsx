@@ -55,11 +55,11 @@ const worldExample = `curl -X POST https://makeworlds.dev/api/worlds \\
     }
   }'`;
 
-const configExample = `const app = world.google.spec.apps[0];
+const configExample = `const app = world.services.google.spec.apps[0];
 
 const google = {
-  accountsUrl: world.google.accounts_url, // accounts.google.com, apis.google.com
-  apiUrl: world.google.api_url, // oauth2.googleapis.com, www.googleapis.com
+  accountsUrl: world.services.google.accounts_url, // accounts.google.com, apis.google.com
+  apiUrl: world.services.google.api_url, // oauth2.googleapis.com, www.googleapis.com
   clientId: app.credentials.client_id,
   clientSecret: app.credentials.client_secret,
   apiKey: app.credentials.api_key, // the Picker's developer key

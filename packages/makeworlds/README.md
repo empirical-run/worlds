@@ -42,14 +42,14 @@ const slack: SlackSpec = {
 };
 
 const { data: world, error } = await worlds.POST("/api/worlds", {
-  body: { name: "Thread routing eval", slack },
+  body: { name: "Thread routing eval", services: { slack } },
 });
 if (error) {
   throw new Error(error.error.message);
 }
 
-world.slack?.api_url;
-world.slack?.spec.apps[0]?.install?.bot_token;
+world.services.slack?.api_url;
+world.services.slack?.spec.apps[0]?.install?.bot_token;
 
 await worlds.POST("/api/worlds/{worldId}/archive", { params: { path: { worldId: world.id } } });
 ```
@@ -60,20 +60,21 @@ await worlds.POST("/api/worlds/{worldId}/archive", { params: { path: { worldId: 
 
 The `/_worlds/*` routes act inside a world, on its own hosts: post as a Slack user, share files, create and change Jira issues. Point a client at the world's host:
 
-A world has only the services it was created with; the others are `null` on the world.
+A world has only the services it was created with, under `services`.
 
 ```ts
-if (!world.slack || !world.jira) {
+const { slack: slackService, jira: jiraService } = world.services;
+if (!slackService || !jiraService) {
   throw new Error("This world needs Slack and Jira.");
 }
 
-const slack = createClient({ apiKey: process.env.WORLDS_API_KEY, baseUrl: world.slack.ui_url });
-const general = world.slack.spec.channels[0].id;
+const slack = createClient({ apiKey: process.env.WORLDS_API_KEY, baseUrl: slackService.ui_url });
+const general = slackService.spec.channels[0].id;
 await slack.POST("/_worlds/slack/act", {
   body: { user: "alice", method: "chat.postMessage", args: { channel: general, text: "hi" } },
 });
 
-const jira = createClient({ apiKey: process.env.WORLDS_API_KEY, baseUrl: world.jira.site_url });
+const jira = createClient({ apiKey: process.env.WORLDS_API_KEY, baseUrl: jiraService.site_url });
 await jira.POST("/_worlds/jira/issues", {
   body: { user: "alice", project: "ACME", summary: "Checkout fails", status: "To Do" },
 });

@@ -41,28 +41,30 @@ const createExample = `curl -X POST https://makeworlds.dev/api/worlds \\
   -H "content-type: application/json" \\
   -d '{
     "name": "My first world",
-    "slack": {
-      "team": { "name": "Acme", "domain": "acme" },
-      "users": [{ "name": "alice", "real_name": "Alice Tester", "email": "alice@acme.test" }],
-      "channels": [{ "name": "general", "members": ["alice"] }],
-      "apps": [{
-        "manifest": {
-          "display_information": { "name": "My app" },
-          "oauth_config": { "scopes": { "bot": ["app_mentions:read", "chat:write"] } },
-          "settings": {
-            "event_subscriptions": {
-              "request_url": "https://example.com/slack/events",
-              "bot_events": ["app_mention"]
+    "services": {
+      "slack": {
+        "team": { "name": "Acme", "domain": "acme" },
+        "users": [{ "name": "alice", "real_name": "Alice Tester", "email": "alice@acme.test" }],
+        "channels": [{ "name": "general", "members": ["alice"] }],
+        "apps": [{
+          "manifest": {
+            "display_information": { "name": "My app" },
+            "oauth_config": { "scopes": { "bot": ["app_mentions:read", "chat:write"] } },
+            "settings": {
+              "event_subscriptions": {
+                "request_url": "https://example.com/slack/events",
+                "bot_events": ["app_mention"]
+              }
             }
-          }
-        },
-        "install": { "installer": "alice", "channels": ["general"] }
-      }]
+          },
+          "install": { "installer": "alice", "channels": ["general"] }
+        }]
+      }
     }
   }'`;
 
 const webClientExample = `const client = new WebClient(token, {
-  slackApiUrl: world.slack.api_url,
+  slackApiUrl: world.services.slack.api_url,
 });`;
 
 const curlExample = `curl https://makeworlds.dev/api/teams \\
@@ -82,16 +84,16 @@ const slack: SlackSpec = {
 };
 
 const { data: world, error } = await worlds.POST("/api/worlds", {
-  body: { name: "My first world", slack },
+  body: { name: "My first world", services: { slack } },
 });`;
 
-const controlExample = `if (!world.jira) {
+const controlExample = `if (!world.services.jira) {
   throw new Error("This world has no Jira.");
 }
 
 const jira = createClient({
   apiKey: process.env.WORLDS_API_KEY,
-  baseUrl: world.jira.site_url,
+  baseUrl: world.services.jira.site_url,
 });
 
 await jira.POST("/_worlds/jira/issues", {
@@ -136,18 +138,18 @@ export default function Docs({ loaderData: { examples } }: Route.ComponentProps)
         </p>
         <CodeBlock lines={examples.create} />
         <p>
-          A world has the services you give a spec for, and at least one. The <code>slack</code>{" "}
-          spec describes everything in the workspace: the team (its name and domain are required),
-          users, channels with their members and messages, and apps defined by standard Slack app
-          manifests. Ids, credentials and tokens you leave out are generated; pin them (a team id, a
-          user token, an app's client secret or a bot token) to match what your app already stores.
-          Nothing else is filled in for you: a world without a <code>slack</code> spec has no Slack,
-          and its Slack URLs are <code>null</code>.
+          A world has the services you give a spec for under <code>services</code>, and at least
+          one. The <code>slack</code> spec describes everything in the workspace: the team (its name
+          and domain are required), users, channels with their members and messages, and apps
+          defined by standard Slack app manifests. Ids, credentials and tokens you leave out are
+          generated; pin them (a team id, a user token, an app's client secret or a bot token) to
+          match what your app already stores. Nothing else is filled in for you: a world without a{" "}
+          <code>slack</code> spec has no Slack, and no <code>services.slack</code>.
         </p>
         <p>
-          The response has the world's Slack URLs (<code>slack.api_url</code>,{" "}
-          <code>slack.oauth_authorize_url</code>, <code>slack.ui_url</code>) and{" "}
-          <code>slack.spec</code>: the spec with everything generated filled in, also at{" "}
+          The response has the world's Slack under <code>services.slack</code>: its URLs (
+          <code>api_url</code>, <code>oauth_authorize_url</code>, <code>ui_url</code>) and{" "}
+          <code>spec</code>: the spec with everything generated filled in, also at{" "}
           <code>GET /api/worlds/:id/spec</code>. A world never changes its spec; to change it,
           create a new world. Worlds are cheap.
         </p>
@@ -156,7 +158,7 @@ export default function Docs({ loaderData: { examples } }: Route.ComponentProps)
       <section className="section" id="base-url">
         <h2>Point your app at a world</h2>
         <p>
-          Use the world's <code>slack.api_url</code> as your Slack base URL. With{" "}
+          Use the world's <code>services.slack.api_url</code> as your Slack base URL. With{" "}
           <code>@slack/web-api</code>:
         </p>
         <CodeBlock lines={examples.webClient} />
@@ -185,11 +187,11 @@ export default function Docs({ loaderData: { examples } }: Route.ComponentProps)
         <h2>Install your app</h2>
         <p>
           Apps with an <code>install</code> (naming the <code>installer</code>) are installed
-          already. Otherwise send users to the world's <code>slack.oauth_authorize_url</code>{" "}
-          instead of slack.com. Redirect URIs match the manifest's <code>redirect_urls</code> the
-          way Slack matches them (same scheme, host and port; the path equal or below). Worlds also
-          accepts a <code>*</code> in the host, such as{" "}
-          <code>https://*-preview.example.com/oauth/callback</code>, for preview deployments.{" "}
+          already. Otherwise send users to the world's{" "}
+          <code>services.slack.oauth_authorize_url</code> instead of slack.com. Redirect URIs match
+          the manifest's <code>redirect_urls</code> the way Slack matches them (same scheme, host
+          and port; the path equal or below). Worlds also accepts a <code>*</code> in the host, such
+          as <code>https://*-preview.example.com/oauth/callback</code>, for preview deployments.{" "}
           <code>oauth.v2.access</code> exchanges the code for a bot token as usual.
         </p>
         <p>

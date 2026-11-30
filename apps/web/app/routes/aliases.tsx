@@ -156,8 +156,8 @@ function AliasTable({
           </td>
           <td>
             <ul className="world-services">
-              {alias.services.map((service) => (
-                <li key={service.name}>
+              {Object.entries(alias.services).map(([name, service]) => (
+                <li key={name}>
                   <a href={service.ui_url}>{service.title}</a>
                 </li>
               ))}

@@ -134,14 +134,17 @@ function attachment(subtitle: string) {
 }
 
 beforeAll(async () => {
-  const created = await api("POST", "/api/worlds", { name: "Linear smoke", linear: spec });
+  const created = await api("POST", "/api/worlds", {
+    name: "Linear smoke",
+    services: { linear: spec },
+  });
   expect(created.status, JSON.stringify(created.body)).toBe(201);
   world = created.body;
   worldId = world.id;
   app = worldOrigin(world.id, "linear");
   linearApi = worldOrigin(world.id, "linear-api");
-  organizationId = world.linear.spec.workspace.id;
-  aliceId = world.linear.spec.users[0].id;
+  organizationId = world.services.linear.spec.workspace.id;
+  aliceId = world.services.linear.spec.users[0].id;
 });
 
 afterAll(async () => {
@@ -155,7 +158,12 @@ describe("linear", () => {
   test("a Linear spec that names an unknown team is refused", async () => {
     const invalid = await api("POST", "/api/worlds", {
       name: "Invalid",
-      linear: { ...spec, issues: [{ team: "NOPE", title: "x", state: "Todo", creator: "alice" }] },
+      services: {
+        linear: {
+          ...spec,
+          issues: [{ team: "NOPE", title: "x", state: "Todo", creator: "alice" }],
+        },
+      },
     });
     expect(invalid.status).toBe(400);
     expect(invalid.body.error.message).toContain("unknown team NOPE");
@@ -163,13 +171,15 @@ describe("linear", () => {
 
   test("POST /api/worlds creates a Linear workspace with an organization id and both hosts", () => {
     expect(organizationId).toMatch(/^[0-9a-f-]{36}$/);
-    expect(world.linear.spec.workspace.url).toBe(`${app}/smoke`);
-    expect(world.linear.api_url).toContain("-linear-api.");
+    expect(world.services.linear.spec.workspace.url).toBe(`${app}/smoke`);
+    expect(world.services.linear.api_url).toContain("-linear-api.");
   });
 
   test("the effective spec has seeded identifiers and pinned credentials", () => {
-    expect(world.linear.spec.issues[0].identifier).toBe("ENG-1");
-    expect(world.linear.spec.apps[0].credentials.webhook_secret).toBe(credentials.webhook_secret);
+    expect(world.services.linear.spec.issues[0].identifier).toBe("ENG-1");
+    expect(world.services.linear.spec.apps[0].credentials.webhook_secret).toBe(
+      credentials.webhook_secret,
+    );
   });
 
   test("GraphQL without a token answers 401 AUTHENTICATION_ERROR, like api.linear.app", async () => {
