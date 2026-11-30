@@ -2725,6 +2725,11 @@ export interface components {
         };
         /** @description A Slack app, defined by its manifest. */
         SlackAppSpec: {
+            /**
+             * @description Pin the app id, e.g. to match one your app already stored. Generated if left out.
+             * @example A0EMPIRICAL1
+             */
+            app_id?: string;
             manifest: components["schemas"]["SlackManifest"];
             credentials?: components["schemas"]["SlackCredentialsSpec"];
             install?: components["schemas"]["SlackInstallSpec"];

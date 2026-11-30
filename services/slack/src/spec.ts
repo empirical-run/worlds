@@ -38,6 +38,10 @@ export function slackSpecProblems(spec: SlackSpec): string[] {
   if (clientId) {
     problems.push(`apps: duplicate client_id ${clientId}`);
   }
+  const appId = duplicate((spec.apps ?? []).flatMap((app) => (app.app_id ? [app.app_id] : [])));
+  if (appId) {
+    problems.push(`apps: duplicate app_id ${appId}`);
+  }
   const names = new Set(
     (spec.users ?? []).flatMap((user) => [user.name, ...(user.id ? [user.id] : [])]),
   );

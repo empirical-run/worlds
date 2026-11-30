@@ -29,9 +29,10 @@ export function createApp(
   store: Store,
   manifest: SlackManifest,
   pinned?: Partial<SlackCredentials>,
+  pinnedAppId?: string,
 ): SlackApp {
   const app: SlackApp = {
-    app_id: `A${randomCode(10)}`,
+    app_id: pinnedAppId ?? `A${randomCode(10)}`,
     manifest,
     credentials: {
       client_id: pinned?.client_id ?? `${randomDigits(13)}.${randomDigits(13)}`,

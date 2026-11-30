@@ -2028,6 +2028,12 @@
       "SlackAppSpec": {
         "type": "object",
         "properties": {
+          "app_id": {
+            "type": "string",
+            "pattern": "^A[0-9A-Z]{2,20}$",
+            "example": "A0EMPIRICAL1",
+            "description": "Pin the app id, e.g. to match one your app already stored. Generated if left out."
+          },
           "manifest": {
             "$ref": "#/components/schemas/SlackManifest"
           },

@@ -52,7 +52,7 @@ const spec = {
     },
   ],
   apps: [
-    { manifest, credentials },
+    { app_id: "A0SMOKE00001", manifest, credentials },
     {
       manifest: {
         display_information: { name: "Pinned" },
@@ -218,6 +218,15 @@ describe("slack", () => {
     expect(noTeam.body.error.message).toMatch(/^slack\.team/);
   });
 
+  test("a spec that pins one app id twice is refused", async () => {
+    const twice = await api("POST", "/api/worlds", {
+      name: "Twice",
+      slack: { ...spec, apps: [spec.apps[0], { ...spec.apps[1], app_id: "A0SMOKE00001" }] },
+    });
+    expect(twice.status).toBe(400);
+    expect(twice.body.error.message).toContain("duplicate app_id A0SMOKE00001");
+  });
+
   test("a world without a name is refused", async () => {
     expect((await api("POST", "/api/worlds", { slack: spec })).status).toBe(400);
   });
@@ -355,6 +364,7 @@ describe("slack", () => {
     expect(access.ok).toBe(true);
     expect(access.access_token).toMatch(/^xoxb-/);
     expect(access.team.id).toBe(world.slack.spec.team.id);
+    expect(access.app_id).toBe("A0SMOKE00001");
     bot = new WebClient(access.access_token, { slackApiUrl });
   });
 

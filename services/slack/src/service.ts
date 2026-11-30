@@ -310,7 +310,7 @@ async function seed(slack: SlackServer, spec: SlackSpec, baseUrl: string): Promi
   }
   const apps: SlackAppState[] = [];
   for (const appSpec of spec.apps ?? []) {
-    const app = createApp(slack.store, appSpec.manifest, appSpec.credentials);
+    const app = createApp(slack.store, appSpec.manifest, appSpec.credentials, appSpec.app_id);
     const installSpec = appSpec.install;
     let install: SlackAppState["install"] = null;
     if (installSpec) {

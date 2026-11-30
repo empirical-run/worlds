@@ -95,6 +95,10 @@ const SlackInstallSpecSchema = z
 
 const SlackAppSpecSchema = z
   .object({
+    app_id: slackId("A", "A0EMPIRICAL1").optional().openapi({
+      description:
+        "Pin the app id, e.g. to match one your app already stored. Generated if left out.",
+    }),
     manifest: SlackManifestSchema,
     credentials: SlackCredentialsSchema.partial()
       .openapi("SlackCredentialsSpec", {
