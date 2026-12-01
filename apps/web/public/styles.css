@@ -345,13 +345,13 @@ pre {
 }
 .rail-foot {
   display: grid;
-  gap: 6px;
-  font-size: 12px;
+  gap: 8px;
+  font-size: 14px;
   color: var(--ink-3);
 }
 .rail-foot a {
   color: var(--accent);
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
 }
 .rail-foot a:hover {
