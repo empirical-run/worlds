@@ -503,6 +503,7 @@ li strong {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 10px;
   flex-shrink: 0;
   height: 40px;
   padding: 0 18px;
@@ -554,9 +555,6 @@ li strong {
   grid-template-columns: minmax(max-content, 280px);
   gap: 10px;
 }
-.sign-in-providers .button {
-  gap: 10px;
-}
 .provider-mark {
   width: 18px;
   height: 18px;
@@ -583,43 +581,32 @@ li strong {
 
 .services {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-top: 24px;
   border-top: 1px solid var(--rule);
   border-left: 1px solid var(--rule);
 }
 
-.service {
-  padding: 16px;
+main a.service {
+  padding: 14px 16px;
   border-right: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
+  color: var(--ink);
   font-size: 14px;
   font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+main a.service:hover {
+  background: var(--surface-2);
 }
 
 .service span {
   display: block;
-  margin-top: 4px;
-  font-size: 12px;
+  margin-top: 2px;
+  font-size: 13px;
   font-weight: 400;
   color: var(--ink-3);
-}
-.service.live {
-  background: var(--accent-wash);
-}
-.service.live span {
-  color: var(--accent);
-  font-weight: 500;
-}
-.service.live span::before {
-  content: "";
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-right: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  vertical-align: 1px;
 }
 
 pre {
