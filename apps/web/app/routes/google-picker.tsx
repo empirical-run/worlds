@@ -176,16 +176,16 @@ const grantExample = `curl -X POST "https://{world}-google.makeworlds.dev/_world
 
 export async function loader() {
   const [world, config, signIn, script, picker, file, doc, folder, csp, grant] = await Promise.all([
-    highlight(worldExample, "bash"),
+    highlight(worldExample, "curl"),
     highlight(configExample, "ts"),
     highlight(signInExample, "ts"),
     highlight(scriptExample, "ts"),
     highlight(pickerExample, "ts"),
-    highlight(fileCallback, "ts"),
-    highlight(docCallback, "ts"),
-    highlight(folderCallback, "ts"),
+    highlight(fileCallback, "json"),
+    highlight(docCallback, "json"),
+    highlight(folderCallback, "json"),
     highlight(cspExample, "bash"),
-    highlight(grantExample, "bash"),
+    highlight(grantExample, "curl"),
   ]);
   return { examples: { world, config, signIn, script, picker, file, doc, folder, csp, grant } };
 }

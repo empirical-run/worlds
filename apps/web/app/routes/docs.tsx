@@ -111,9 +111,9 @@ await jira.POST("/_worlds/jira/issues", {
 
 export async function loader() {
   const [create, webClient, alias, curl, install, client, control] = await Promise.all([
-    highlight(createExample, "bash"),
+    highlight(createExample, "curl"),
     highlight(webClientExample, "ts"),
-    highlight(aliasExample, "bash"),
+    highlight(aliasExample, "curl"),
     highlight(curlExample, "bash"),
     highlight("npm install makeworlds", "bash"),
     highlight(clientExample, "ts"),
