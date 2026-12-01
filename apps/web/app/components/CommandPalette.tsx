@@ -9,6 +9,7 @@ import {
 } from "react";
 import { Link, useNavigate } from "react-router";
 
+import { DOCS_NAV } from "../docs-nav";
 import {
   DOCS_SEARCH_INDEX_PATH,
   type DocsSearchEntry,
@@ -41,10 +42,13 @@ function navigationItems(account: RootData["account"]): PaletteItem[] {
   );
   return [
     ...teamItems,
-    { title: "Getting started", hint: "Docs", href: "/docs" },
-    { title: "API reference", hint: "Docs", href: "/docs/api" },
-    { title: "Types", hint: "Docs", href: "/docs/types" },
-    { title: "Google Picker", hint: "Docs", href: "/docs/google-picker" },
+    ...DOCS_NAV.flatMap(({ heading, links }) =>
+      links.map(({ to, label }) => ({
+        title: label,
+        hint: heading ? `Docs · ${heading}` : "Docs",
+        href: to,
+      })),
+    ),
     { title: "Home", href: "/" },
     ...(account
       ? [

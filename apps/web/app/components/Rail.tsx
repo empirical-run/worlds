@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useMatches } from "react-router";
 
+import { DOCS_NAV } from "../docs-nav";
 import type { RootData } from "../root";
 import { teamPath } from "../teams";
 import { CommandPalette } from "./CommandPalette";
@@ -12,26 +13,6 @@ export type RailHandle = {
   railIndex?: (data: unknown) => RailIndexGroup[];
   numberedRailIndex?: boolean;
 };
-
-const DOCS_NAV: { heading?: string; links: { to: string; label: string }[] }[] = [
-  { links: [{ to: "/docs", label: "Get started" }] },
-  {
-    heading: "Reference",
-    links: [
-      { to: "/docs/api", label: "API" },
-      { to: "/docs/types", label: "Types" },
-    ],
-  },
-  {
-    heading: "Services",
-    links: [
-      { to: "/docs/slack", label: "Slack" },
-      { to: "/docs/jira", label: "Jira" },
-      { to: "/docs/linear", label: "Linear" },
-      { to: "/docs/google-picker", label: "Google Picker" },
-    ],
-  },
-];
 
 export function Rail({ account }: { account: RootData["account"] }) {
   const matches = useMatches();
