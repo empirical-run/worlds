@@ -109,14 +109,12 @@ function isTypingTarget(target: EventTarget | null): boolean {
   );
 }
 
-function useShortcutLabel() {
-  const [label, setLabel] = useState("⌘K");
+function useIsApple() {
+  const [apple, setApple] = useState(true);
   useEffect(() => {
-    if (!/Mac|iPhone|iPad/.test(navigator.userAgent)) {
-      setLabel("Ctrl K");
-    }
+    setApple(/Mac|iPhone|iPad/.test(navigator.userAgent));
   }, []);
-  return label;
+  return apple;
 }
 
 export function useCommandPalette(account: RootData["account"]) {
@@ -127,7 +125,7 @@ export function useCommandPalette(account: RootData["account"]) {
   const { state: index, load } = useDocsSearchIndex();
   const navigate = useNavigate();
   const listId = useId();
-  const shortcut = useShortcutLabel();
+  const apple = useIsApple();
   const terms = useMemo(() => queryTerms(query), [query]);
 
   const groups = useMemo(() => {
@@ -304,7 +302,7 @@ export function useCommandPalette(account: RootData["account"]) {
       </div>
     </dialog>
   );
-  return { open, load, shortcut, dialog: dialogElement };
+  return { open, load, apple, dialog: dialogElement };
 }
 
 export type CommandPalette = ReturnType<typeof useCommandPalette>;
@@ -322,8 +320,8 @@ export function SearchField({ palette }: { palette: CommandPalette }) {
       onFocus={palette.load}
     >
       <SearchIcon />
-      <span className="search-field-label">Search docs</span>
-      <kbd>{palette.shortcut}</kbd>
+      <span className="search-field-label">Search</span>
+      <kbd>{palette.apple ? <span className="kbd-command">⌘</span> : "Ctrl "}K</kbd>
     </button>
   );
 }

@@ -1282,6 +1282,10 @@ kbd {
   text-align: center;
   color: var(--ink-3);
 }
+.kbd-command {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+}
 
 .palette {
   width: min(640px, calc(100vw - 24px));
