@@ -1,7 +1,8 @@
 import { ButtonLink } from "../components/Button";
-import { CodeBlock } from "../components/CodeBlock";
+import { CodeBlock, CodeTokens, type CodeLine } from "../components/CodeBlock";
 import { GitHubMark } from "../components/ProviderMarks";
 import { type RailHandle } from "../components/Rail";
+import { GoogleDriveMark, JiraMark, LinearMark, SlackMark } from "../components/ServiceMarks";
 import { highlight } from "../highlight.server";
 import type { Route } from "./+types/home";
 
@@ -23,10 +24,20 @@ export const handle: RailHandle = {
 const REPO_URL = "https://github.com/empirical-run/worlds";
 
 const SERVICES = [
-  { name: "Slack", href: "/docs/slack", detail: "Workspaces, apps, events" },
-  { name: "Jira", href: "/docs/jira", detail: "Cloud sites, 3LO, webhooks" },
-  { name: "Linear", href: "/docs/linear", detail: "OAuth apps, GraphQL, webhooks" },
-  { name: "Google Drive", href: "/docs/google-picker", detail: "My Drive and the Picker" },
+  { name: "Slack", Mark: SlackMark, href: "/docs/slack", detail: "Workspaces, apps, events" },
+  { name: "Jira", Mark: JiraMark, href: "/docs/jira", detail: "Cloud sites, 3LO, webhooks" },
+  {
+    name: "Linear",
+    Mark: LinearMark,
+    href: "/docs/linear",
+    detail: "OAuth apps, GraphQL, webhooks",
+  },
+  {
+    name: "Google Drive",
+    Mark: GoogleDriveMark,
+    href: "/docs/google-picker",
+    detail: "My Drive and the Picker",
+  },
 ];
 
 const createExample = `const { data: world } = await worlds.POST("/api/worlds", {
@@ -45,17 +56,54 @@ const driveExample = `await slack.POST("/_worlds/slack/act", {
   },
 });`;
 
+const specExample = `{
+  team: { name: "Acme", domain: "acme" },
+  users: [{ name: "alice", real_name: "Alice", email: "alice@acme.test" }],
+  channels: [{ name: "general", members: ["alice"] }],
+  apps: [{ manifest, install: { installer: "alice" } }],
+}`;
+
+const worldExample = `{
+  id: "world_k2v9x0q1m4",
+  name: "Mention test",
+  services: {
+    slack: {
+      api_url: "https://k2v9x0q1m4-slack.makeworlds.dev/api/",
+      ui_url: "https://k2v9x0q1m4-slack.makeworlds.dev/",
+      spec,
+    },
+  },
+}`;
+
+const clientExample = `const slack = createClient({
+  apiKey: process.env.WORLDS_API_KEY,
+  baseUrl: world.services.slack.ui_url,
+});`;
+
 export async function loader() {
-  const [create, point, drive] = await Promise.all([
+  const [create, point, drive, spec, world, apiUrl, client, bot] = await Promise.all([
     highlight(createExample, "ts"),
     highlight(pointExample, "ts"),
     highlight(driveExample, "ts"),
+    highlight(specExample, "ts"),
+    highlight(worldExample, "ts"),
+    highlight(`"https://k2v9x0q1m4-slack.makeworlds.dev/api/"`, "ts"),
+    highlight(clientExample, "ts"),
+    highlight("world.services.slack.spec.apps[0].install.bot_user_id", "ts"),
   ]);
-  return { examples: { create, point, drive } };
+  return { examples: { create, point, drive }, hintCode: { spec, world, apiUrl, client, bot } };
+}
+
+function HintCode({ lines }: { lines: CodeLine[] }) {
+  return (
+    <code className="hover-card-code">
+      <CodeTokens lines={lines} />
+    </code>
+  );
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { examples } = loaderData;
+  const { examples, hintCode } = loaderData;
   return (
     <>
       <section className="section hero">
@@ -76,28 +124,98 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       </section>
 
       <section className="section" id="how">
-        <span className="section-num">01</span>
-        <h2>How it works</h2>
+        <h2>
+          <span className="section-num">01</span>
+          How it works
+        </h2>
         <h3>Create a world</h3>
         <p>
           A spec sets the scene: users, channels, messages, and your app already installed. Keep it
           in your repo next to the code that depends on it.
         </p>
-        <CodeBlock lines={examples.create} />
+        <CodeBlock
+          lines={examples.create}
+          hints={{
+            spec: {
+              title: "spec: SlackSpec",
+              body: (
+                <>
+                  What the world starts with. Ids and tokens you leave out are generated.
+                  <HintCode lines={hintCode.spec} />
+                </>
+              ),
+            },
+            world: {
+              title: "world: World",
+              body: (
+                <>
+                  The new world, with each service&apos;s URLs and its spec with generated values
+                  filled in.
+                  <HintCode lines={hintCode.world} />
+                </>
+              ),
+            },
+          }}
+        />
         <h3>Point your app at it</h3>
         <p>Your SDK stays. Only its base URL changes.</p>
-        <CodeBlock lines={examples.point} />
+        <CodeBlock
+          lines={examples.point}
+          hints={{
+            api_url: {
+              title: "api_url",
+              body: (
+                <>
+                  This world&apos;s Slack Web API. Every world answers on its own host.
+                  <HintCode lines={hintCode.apiUrl} />
+                </>
+              ),
+            },
+          }}
+        />
         <h3>Drive it from your tests</h3>
         <p>
           Act as any user with <a href="/docs/client">makeworlds</a>. Your app gets the signed{" "}
           <code>app_mention</code> event, and replies the way it would on Slack.
         </p>
-        <CodeBlock lines={examples.drive} />
+        <CodeBlock
+          lines={examples.drive}
+          hints={{
+            slack: {
+              title: "slack: makeworlds client",
+              body: (
+                <>
+                  A typed client for the world&apos;s Slack controls.
+                  <HintCode lines={hintCode.client} />
+                </>
+              ),
+            },
+            '"/_worlds/slack/act"': {
+              title: "Act as a user",
+              body: "Calls a Slack Web API method as a user in the world. Your app gets the events as if they did it.",
+            },
+            '"alice"': {
+              title: "user",
+              body: "A user from the spec, by name or id.",
+            },
+            bot: {
+              title: "bot",
+              body: (
+                <>
+                  Your app&apos;s bot user id, generated or pinned in the spec.
+                  <HintCode lines={hintCode.bot} />
+                </>
+              ),
+            },
+          }}
+        />
       </section>
 
       <section className="section" id="open-source">
-        <span className="section-num">02</span>
-        <h2>Open source</h2>
+        <h2>
+          <span className="section-num">02</span>
+          Open source
+        </h2>
         <p>
           Worlds is Apache 2.0. Read how each service behaves, fork it, or run every service on your
           own machine.
@@ -122,18 +240,22 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             <GitHubMark />
             Star on GitHub
           </ButtonLink>
-          <ButtonLink href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}>Add a service</ButtonLink>
         </div>
       </section>
 
       <section className="section" id="services">
-        <span className="section-num">03</span>
-        <h2>Services</h2>
+        <h2>
+          <span className="section-num">03</span>
+          Services
+        </h2>
         <div className="services">
           {SERVICES.map((service) => (
             <a className="service" key={service.name} href={service.href}>
-              {service.name}
-              <span>{service.detail}</span>
+              <service.Mark />
+              <span className="service-text">
+                {service.name}
+                <span>{service.detail}</span>
+              </span>
             </a>
           ))}
         </div>

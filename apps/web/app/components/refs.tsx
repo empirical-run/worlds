@@ -3,6 +3,7 @@ import { useId } from "react";
 
 import { useTeamPath } from "../teams";
 import { dateFormat } from "./forms";
+import { HoverCard } from "./HoverCard";
 
 export type WorldCard = Pick<World, "id" | "name" | "aliases" | "services" | "created_at">;
 
@@ -21,12 +22,11 @@ export function WorldRef({ id, world }: { id: string; world?: WorldCard }) {
     );
   }
   return (
-    <span className="world-ref">
+    <span className="hover-anchor">
       <a className="world-id" href={path(`/worlds/${id}`)} aria-describedby={cardId}>
         {id}
       </a>
-      <span className="hover-card" id={cardId} role="tooltip">
-        <strong className="hover-card-title">{world.name}</strong>
+      <HoverCard id={cardId} title={world.name}>
         <dl>
           <dt>Services</dt>
           <dd>{serviceTitles(world) || "None"}</dd>
@@ -39,7 +39,7 @@ export function WorldRef({ id, world }: { id: string; world?: WorldCard }) {
           <dt>Created</dt>
           <dd>{dateFormat.format(new Date(world.created_at))}</dd>
         </dl>
-      </span>
+      </HoverCard>
     </span>
   );
 }
