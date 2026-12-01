@@ -25,7 +25,7 @@ export const meta = ({ params }: Route.MetaArgs) => [
 
 export async function loader({ request, context, params: { teamId, worldId } }: Route.LoaderArgs) {
   requireTeam(context, request, teamId);
-  const client = api(context, request);
+  const client = api(context, request, teamId);
   const path = { params: { path: { worldId } } };
   const [world, spec] = await Promise.all([
     client.GET("/api/worlds/{worldId}", path).then(orThrow),
@@ -39,7 +39,7 @@ export async function loader({ request, context, params: { teamId, worldId } }: 
 
 export async function action({ request, context, params: { teamId, worldId } }: Route.ActionArgs) {
   requireTeam(context, request, teamId);
-  const result = await api(context, request).POST("/api/worlds/{worldId}/archive", {
+  const result = await api(context, request, teamId).POST("/api/worlds/{worldId}/archive", {
     params: { path: { worldId } },
   });
   return result.error ? actionData("archive-world", result) : redirect(teamPath(teamId, "/worlds"));

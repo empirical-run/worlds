@@ -15,7 +15,7 @@ export const meta = () => [{ title: "Worlds · Worlds" }, { name: "robots", cont
 
 export async function loader({ request, context, params: { teamId } }: Route.LoaderArgs) {
   requireTeam(context, request, teamId);
-  const { worlds } = orThrow(await api(context, request).GET("/api/worlds"));
+  const { worlds } = orThrow(await api(context, request, teamId).GET("/api/worlds"));
   return { worlds: worlds.filter((world) => world.team_id === teamId) };
 }
 
@@ -24,8 +24,7 @@ export async function action({ request, context, params: { teamId } }: Route.Act
   const form = await request.formData();
   const intent = formText(form, "intent");
   if (intent === "create-world") {
-    const result = await api(context, request).POST("/api/worlds", {
-      params: { header: { "x-team-id": teamId } },
+    const result = await api(context, request, teamId).POST("/api/worlds", {
       body: {
         name: formText(form, "name"),
         services: starterSpecs(SERVICES.map((service) => service.name)),

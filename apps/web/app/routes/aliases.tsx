@@ -13,7 +13,7 @@ export const meta = () => [{ title: "Aliases · Worlds" }, { name: "robots", con
 
 export async function loader({ request, context, params: { teamId } }: Route.LoaderArgs) {
   requireTeam(context, request, teamId);
-  const client = api(context, request);
+  const client = api(context, request, teamId);
   const [{ aliases }, { worlds }] = await Promise.all([
     client.GET("/api/aliases").then(orThrow),
     client.GET("/api/worlds").then(orThrow),
@@ -38,7 +38,7 @@ export async function action({ request, context, params: { teamId } }: Route.Act
   if (intent === "create-alias") {
     return actionData(
       intent,
-      await api(context, request).POST("/api/aliases", {
+      await api(context, request, teamId).POST("/api/aliases", {
         body: { name: formText(form, "name"), world_id: formText(form, "worldId") },
       }),
       (alias) => ({ createdAlias: alias.name }),

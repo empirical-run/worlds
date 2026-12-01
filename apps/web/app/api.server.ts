@@ -8,14 +8,18 @@ type ApiResult<T> =
   | { data: T; error?: never; response: Response }
   | { data?: never; error: ApiError; response: Response };
 
-export function api(context: Readonly<RouterContextProvider>, request: Request) {
+export function api(context: Readonly<RouterContextProvider>, request: Request, teamId?: string) {
   const { env } = context.get(workerContext);
   const { origin } = new URL(request.url);
   const cookie = request.headers.get("cookie");
   return createClient({
     baseUrl: origin,
     fetch: (input) => env.API.fetch(input),
-    headers: { origin, ...(cookie ? { cookie } : {}) },
+    headers: {
+      origin,
+      ...(cookie ? { cookie } : {}),
+      ...(teamId ? { "x-team-id": teamId } : {}),
+    },
   });
 }
 

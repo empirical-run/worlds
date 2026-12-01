@@ -18,7 +18,7 @@ export const meta = ({ params }: Route.MetaArgs) => [
 
 export async function loader({ request, context, params: { teamId, name } }: Route.LoaderArgs) {
   requireTeam(context, request, teamId);
-  const client = api(context, request);
+  const client = api(context, request, teamId);
   const [alias, { worlds }] = await Promise.all([
     client.GET("/api/aliases/{name}", { params: { path: { name } } }).then(orThrow),
     client.GET("/api/worlds").then(orThrow),
@@ -36,7 +36,7 @@ export async function action({ request, context, params: { teamId, name } }: Rou
   requireTeam(context, request, teamId);
   const form = await request.formData();
   const intent = formText(form, "intent");
-  const client = api(context, request);
+  const client = api(context, request, teamId);
   const path = { params: { path: { name } } };
   if (intent === "move-alias") {
     return actionData(

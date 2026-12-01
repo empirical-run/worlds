@@ -14,7 +14,7 @@ export const meta = () => [{ title: "Settings · Worlds" }, { name: "robots", co
 
 export async function loader({ request, context, params: { teamId } }: Route.LoaderArgs) {
   const { team, role } = requireTeam(context, request, teamId);
-  const client = api(context, request);
+  const client = api(context, request, teamId);
   const params = { path: { teamId } };
   const [keysResult, teamResult] = await Promise.all([
     client.GET("/api/teams/{teamId}/api-keys", { params }),
@@ -34,7 +34,7 @@ export async function action({ request, context, params: { teamId } }: Route.Act
   requireTeam(context, request, teamId);
   const form = await request.formData();
   const intent = formText(form, "intent");
-  const client = api(context, request);
+  const client = api(context, request, teamId);
   if (intent === "rename-team") {
     const result = await client.PATCH("/api/teams/{teamId}", {
       params: { path: { teamId } },
