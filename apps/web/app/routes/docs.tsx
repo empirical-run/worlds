@@ -67,7 +67,7 @@ const webClientExample = `const client = new WebClient(token, {
   slackApiUrl: world.services.slack.api_url,
 });`;
 
-const curlExample = `curl https://makeworlds.dev/api/teams \\
+const curlExample = `curl https://makeworlds.dev/api/team \\
   -H "Authorization: Bearer $WORLDS_API_KEY"`;
 
 const clientExample = `import { createClient, type SlackSpec } from "makeworlds";
@@ -293,7 +293,8 @@ export default function Docs({ loaderData: { examples } }: Route.ComponentProps)
         <h2>Worlds API</h2>
         <p>
           Create an API key in <a href="/settings">Settings</a> and send it as{" "}
-          <code>Authorization: Bearer &lt;key&gt;</code>.
+          <code>Authorization: Bearer &lt;key&gt;</code>. A key belongs to one team, and every
+          request with it acts in that team.
         </p>
         <CodeBlock lines={examples.curl} />
         <p>

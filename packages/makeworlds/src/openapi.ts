@@ -106,7 +106,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/teams/{teamId}": {
+    "/api/team": {
         parameters: {
             query?: never;
             header?: never;
@@ -124,9 +124,7 @@ export interface paths {
                     /** @description The team the request acts in. Required when signed in. An API key acts in its own team, so it can leave this out; if sent, it must be the key's team. */
                     "x-team-id"?: string;
                 };
-                path: {
-                    teamId: string;
-                };
+                path?: never;
                 cookie?: never;
             };
             requestBody?: never;
@@ -176,9 +174,7 @@ export interface paths {
                     /** @description The team the request acts in. Required when signed in. An API key acts in its own team, so it can leave this out; if sent, it must be the key's team. */
                     "x-team-id"?: string;
                 };
-                path: {
-                    teamId: string;
-                };
+                path?: never;
                 cookie?: never;
             };
             requestBody: {
@@ -236,7 +232,7 @@ export interface paths {
         };
         trace?: never;
     };
-    "/api/teams/{teamId}/api-keys": {
+    "/api/team/api-keys": {
         parameters: {
             query?: never;
             header?: never;
@@ -254,9 +250,7 @@ export interface paths {
                     /** @description The team the request acts in. Required when signed in. An API key acts in its own team, so it can leave this out; if sent, it must be the key's team. */
                     "x-team-id"?: string;
                 };
-                path: {
-                    teamId: string;
-                };
+                path?: never;
                 cookie?: never;
             };
             requestBody?: never;
@@ -302,9 +296,7 @@ export interface paths {
                     /** @description The team the request acts in. Required when signed in. An API key acts in its own team, so it can leave this out; if sent, it must be the key's team. */
                     "x-team-id"?: string;
                 };
-                path: {
-                    teamId: string;
-                };
+                path?: never;
                 cookie?: never;
             };
             requestBody: {
@@ -366,7 +358,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/teams/{teamId}/api-keys/{keyId}": {
+    "/api/team/api-keys/{keyId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -388,7 +380,6 @@ export interface paths {
                     "x-team-id"?: string;
                 };
                 path: {
-                    teamId: string;
                     keyId: string;
                 };
                 cookie?: never;

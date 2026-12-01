@@ -7,12 +7,11 @@ import {
   TeamCreateSchema,
   TeamDetailSchema,
   TeamListSchema,
-  TeamParamsSchema,
   TeamSchema,
   TeamUpdateSchema,
   TeamHeaderSchema,
 } from "../schemas";
-import { accessibleTeams, teamInPath, teamJson } from "../teams";
+import { accessibleTeams, teamJson } from "../teams";
 
 const listTeams = createRoute({
   method: "get",
@@ -47,12 +46,12 @@ const createTeamRoute = createRoute({
 
 const getTeam = createRoute({
   method: "get",
-  path: "/api/teams/{teamId}",
+  path: "/api/team",
   tags: ["Teams"],
   summary: "Get a team",
   description: "One team and its members.",
   security,
-  request: { headers: TeamHeaderSchema, params: TeamParamsSchema },
+  request: { headers: TeamHeaderSchema },
   responses: {
     200: jsonResponse("The team", TeamDetailSchema),
     401: errorResponse("Missing or invalid credentials"),
@@ -62,14 +61,13 @@ const getTeam = createRoute({
 
 const updateTeam = createRoute({
   method: "patch",
-  path: "/api/teams/{teamId}",
+  path: "/api/team",
   tags: ["Teams"],
   summary: "Rename a team",
   description: "Team owners only, signed in. API keys cannot change teams.",
   security,
   request: {
     headers: TeamHeaderSchema,
-    params: TeamParamsSchema,
     body: { required: true, content: { "application/json": { schema: TeamUpdateSchema } } },
   },
   responses: {
@@ -94,10 +92,7 @@ export const teams = new OpenAPIHono<AppEnv>()
     return c.json(teamJson({ team, role: "owner" }), 201);
   })
   .openapi(getTeam, async (c) => {
-    const access = teamInPath(c.var.team, c.req.valid("param").teamId);
-    if (!access) {
-      return c.json(apiError("not_found", "No team with that id is visible to you."), 404);
-    }
+    const access = c.var.team;
     const members = await membersOf(c.var.db, access.team.id);
     return c.json(
       {
@@ -113,10 +108,7 @@ export const teams = new OpenAPIHono<AppEnv>()
     );
   })
   .openapi(updateTeam, async (c) => {
-    const access = teamInPath(c.var.team, c.req.valid("param").teamId);
-    if (!access) {
-      return c.json(apiError("not_found", "No team with that id is visible to you."), 404);
-    }
+    const access = c.var.team;
     if (c.var.caller.kind === "key") {
       return c.json(
         apiError("forbidden", "API keys cannot change teams. Sign in as a team owner."),

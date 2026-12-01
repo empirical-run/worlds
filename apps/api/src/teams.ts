@@ -10,10 +10,6 @@ export async function accessibleTeams(db: Db, caller: Caller): Promise<TeamAcces
   return team ? [{ team, role: null }] : [];
 }
 
-export function teamInPath(access: TeamAccess, teamId: string): TeamAccess | null {
-  return access.team.id === teamId ? access : null;
-}
-
 export function teamJson({ team, role }: TeamAccess) {
   return {
     id: team.id,

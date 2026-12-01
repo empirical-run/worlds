@@ -8,19 +8,17 @@ import {
   ApiKeyCreateSchema,
   ApiKeyListSchema,
   ApiKeyParamsSchema,
-  TeamParamsSchema,
   TeamHeaderSchema,
 } from "../schemas";
-import { teamInPath } from "../teams";
 
 const listApiKeys = createRoute({
   method: "get",
-  path: "/api/teams/{teamId}/api-keys",
+  path: "/api/team/api-keys",
   tags: ["API keys"],
   summary: "List API keys",
   description: "Active keys of a team, newest first. Secrets are never returned.",
   security,
-  request: { headers: TeamHeaderSchema, params: TeamParamsSchema },
+  request: { headers: TeamHeaderSchema },
   responses: {
     200: jsonResponse("The team's keys", ApiKeyListSchema),
     401: errorResponse("Missing or invalid credentials"),
@@ -30,14 +28,13 @@ const listApiKeys = createRoute({
 
 const createApiKey = createRoute({
   method: "post",
-  path: "/api/teams/{teamId}/api-keys",
+  path: "/api/team/api-keys",
   tags: ["API keys"],
   summary: "Create an API key",
   description: "Team members only, signed in. The response is the only time the secret is shown.",
   security,
   request: {
     headers: TeamHeaderSchema,
-    params: TeamParamsSchema,
     body: { required: true, content: { "application/json": { schema: ApiKeyCreateSchema } } },
   },
   responses: {
@@ -51,7 +48,7 @@ const createApiKey = createRoute({
 
 const revokeApiKey = createRoute({
   method: "delete",
-  path: "/api/teams/{teamId}/api-keys/{keyId}",
+  path: "/api/team/api-keys/{keyId}",
   tags: ["API keys"],
   summary: "Revoke an API key",
   description: "Team members only, signed in. The key stops working immediately.",
@@ -82,19 +79,13 @@ const KEYS_NEED_SESSION =
 
 export const apiKeys = new OpenAPIHono<AppEnv>()
   .openapi(listApiKeys, async (c) => {
-    const access = teamInPath(c.var.team, c.req.valid("param").teamId);
-    if (!access) {
-      return c.json(apiError("not_found", "No team with that id is visible to you."), 404);
-    }
+    const access = c.var.team;
     const keys = await listKeys(c.var.db, access.team.id);
     return c.json({ api_keys: keys.map(apiKeyJson) }, 200);
   })
   .openapi(createApiKey, async (c) => {
     const { caller } = c.var;
-    const access = teamInPath(c.var.team, c.req.valid("param").teamId);
-    if (!access) {
-      return c.json(apiError("not_found", "No team with that id is visible to you."), 404);
-    }
+    const access = c.var.team;
     if (caller.kind === "key") {
       return c.json(apiError("forbidden", KEYS_NEED_SESSION), 403);
     }
@@ -107,11 +98,8 @@ export const apiKeys = new OpenAPIHono<AppEnv>()
     return c.json({ ...apiKeyJson(apiKey), secret }, 201);
   })
   .openapi(revokeApiKey, async (c) => {
-    const { teamId, keyId } = c.req.valid("param");
-    const access = teamInPath(c.var.team, teamId);
-    if (!access) {
-      return c.json(apiError("not_found", "No team with that id is visible to you."), 404);
-    }
+    const { keyId } = c.req.valid("param");
+    const access = c.var.team;
     if (c.var.caller.kind === "key") {
       return c.json(apiError("forbidden", KEYS_NEED_SESSION), 403);
     }

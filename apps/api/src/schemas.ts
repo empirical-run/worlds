@@ -241,13 +241,7 @@ export const TeamHeaderSchema = z.object({
     }),
 });
 
-export const TeamParamsSchema = z.object({
-  teamId: z
-    .string()
-    .openapi({ param: { name: "teamId", in: "path" }, example: "team_k2v9x0q1m4s7d8f3a6b5" }),
-});
-
-export const ApiKeyParamsSchema = TeamParamsSchema.extend({
+export const ApiKeyParamsSchema = z.object({
   keyId: z
     .string()
     .openapi({ param: { name: "keyId", in: "path" }, example: "key_w2rh3pmnhl1pe2wjxgqs" }),

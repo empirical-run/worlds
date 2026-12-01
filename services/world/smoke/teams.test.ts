@@ -91,6 +91,18 @@ describe("the team a request acts in", () => {
     expect(created.status).toBe(404);
   });
 
+  test("/api/team is the request's team", async () => {
+    const fromKey = await api("GET", "/api/team");
+    expect(fromKey.status).toBe(200);
+    expect(fromKey.body.id).toBe(keyTeam);
+    const fromSession = await api("GET", "/api/team", undefined, { ...session, team: otherTeam });
+    expect(fromSession.status).toBe(200);
+    expect(fromSession.body.id).toBe(otherTeam);
+    expect(fromSession.body.members.map((member: any) => member.email)).toContain(
+      "smoke@example.test",
+    );
+  });
+
   test("listing teams needs no header", async () => {
     const listed = await api("GET", "/api/teams", undefined, session);
     expect(listed.status).toBe(200);

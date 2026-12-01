@@ -15,10 +15,9 @@ export const meta = () => [{ title: "Settings · Worlds" }, { name: "robots", co
 export async function loader({ request, context, params: { teamId } }: Route.LoaderArgs) {
   const { team, role } = requireTeam(context, request, teamId);
   const client = api(context, request, teamId);
-  const params = { path: { teamId } };
   const [keysResult, teamResult] = await Promise.all([
-    client.GET("/api/teams/{teamId}/api-keys", { params }),
-    client.GET("/api/teams/{teamId}", { params }),
+    client.GET("/api/team/api-keys"),
+    client.GET("/api/team"),
   ]);
   const { api_keys: keys } = orThrow(keysResult);
   const { members } = orThrow(teamResult);
@@ -36,15 +35,13 @@ export async function action({ request, context, params: { teamId } }: Route.Act
   const intent = formText(form, "intent");
   const client = api(context, request, teamId);
   if (intent === "rename-team") {
-    const result = await client.PATCH("/api/teams/{teamId}", {
-      params: { path: { teamId } },
+    const result = await client.PATCH("/api/team", {
       body: { name: formText(form, "name") },
     });
     return actionData(intent, result);
   }
   if (intent === "create-key") {
-    const result = await client.POST("/api/teams/{teamId}/api-keys", {
-      params: { path: { teamId } },
+    const result = await client.POST("/api/team/api-keys", {
       body: { name: formText(form, "name") },
     });
     return actionData(intent, result, (key) => ({ secret: key.secret }));
@@ -53,8 +50,8 @@ export async function action({ request, context, params: { teamId } }: Route.Act
     const keyId = formText(form, "keyId");
     return actionData(
       intent,
-      await client.DELETE("/api/teams/{teamId}/api-keys/{keyId}", {
-        params: { path: { teamId, keyId } },
+      await client.DELETE("/api/team/api-keys/{keyId}", {
+        params: { path: { keyId } },
       }),
     );
   }
