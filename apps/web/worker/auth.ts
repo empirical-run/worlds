@@ -6,7 +6,7 @@ import {
   SESSION_TTL_SECONDS,
   sha256,
   signIn,
-  teamForUser,
+  teamsForUser,
   userForSession,
   type Db,
   type Provider,
@@ -48,8 +48,7 @@ export async function accountFor(request: Request, db: Db): Promise<Account | nu
   if (!user) {
     return null;
   }
-  const { team, role } = await teamForUser(db, user.id);
-  return { user, team, role };
+  return { user, teams: await teamsForUser(db, user.id) };
 }
 
 async function startLogin(env: Env, url: URL, provider: Provider): Promise<Response> {

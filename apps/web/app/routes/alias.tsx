@@ -1,13 +1,14 @@
 import { Fragment } from "react";
 import { redirect } from "react-router";
 
-import { requireAccount } from "../account.server";
+import { requireTeam } from "../account.server";
 import { actionData, api, formText, orThrow } from "../api.server";
 import { actorLabel, ChangeSummary, timeFormat, type WorldCards } from "../components/AliasChange";
 import { DataTable } from "../components/DataTable";
 import { Field, FormDialog } from "../components/FormDialog";
 import { worldCard, WorldRef, WorldSelect } from "../components/refs";
 import { ServiceUrls } from "../components/ServiceUrls";
+import { teamPath, useTeamPath } from "../teams";
 import type { Route } from "./+types/alias";
 
 export const meta = ({ params }: Route.MetaArgs) => [
@@ -15,24 +16,24 @@ export const meta = ({ params }: Route.MetaArgs) => [
   { name: "robots", content: "noindex" },
 ];
 
-export async function loader({ request, context, params: { name } }: Route.LoaderArgs) {
-  const account = requireAccount(context, request);
+export async function loader({ request, context, params: { teamId, name } }: Route.LoaderArgs) {
+  requireTeam(context, request, teamId);
   const client = api(context, request);
   const [alias, { worlds }] = await Promise.all([
     client.GET("/api/aliases/{name}", { params: { path: { name } } }).then(orThrow),
     client.GET("/api/worlds").then(orThrow),
   ]);
-  if (alias.team_id !== account.team.id) {
+  if (alias.team_id !== teamId) {
     throw new Response("No alias with that name is visible to you.", { status: 404 });
   }
   return {
     alias,
-    worlds: worlds.filter((world) => world.team_id === account.team.id).map(worldCard),
+    worlds: worlds.filter((world) => world.team_id === teamId).map(worldCard),
   };
 }
 
-export async function action({ request, context, params: { name } }: Route.ActionArgs) {
-  requireAccount(context, request);
+export async function action({ request, context, params: { teamId, name } }: Route.ActionArgs) {
+  requireTeam(context, request, teamId);
   const form = await request.formData();
   const intent = formText(form, "intent");
   const client = api(context, request);
@@ -48,7 +49,7 @@ export async function action({ request, context, params: { name } }: Route.Actio
   }
   if (intent === "delete-alias") {
     const result = await client.DELETE("/api/aliases/{name}", path);
-    return result.error ? actionData(intent, result) : redirect("/aliases");
+    return result.error ? actionData(intent, result) : redirect(teamPath(teamId, "/aliases"));
   }
   throw new Response("Unknown action.", { status: 400 });
 }
@@ -60,11 +61,12 @@ export default function AliasPage({
   const worldCards: WorldCards = new Map(worlds.map((world) => [world.id, world]));
   const others = worlds.filter((world) => world.id !== alias.world_id);
   const services = Object.values(alias.services);
+  const path = useTeamPath();
   return (
     <article>
       <header className="section hero">
         <p className="eyebrow">
-          <a href="/aliases">Aliases</a>
+          <a href={path("/aliases")}>Aliases</a>
         </p>
         <h1 className="world-title">{alias.name}</h1>
         <p className="lede">

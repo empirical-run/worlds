@@ -1,7 +1,7 @@
 import { API_KEY_NAME_MAX, TEAM_NAME_MAX } from "@worlds/db";
 import type { ApiKey, Member } from "makeworlds";
 
-import { requireAccount } from "../account.server";
+import { requireTeam } from "../account.server";
 import { actionData, api, formText, orThrow } from "../api.server";
 import { CopyButton } from "../components/CopyButton";
 import { DataTable } from "../components/DataTable";
@@ -12,9 +12,8 @@ import type { Route } from "./+types/settings";
 
 export const meta = () => [{ title: "Settings · Worlds" }, { name: "robots", content: "noindex" }];
 
-export async function loader({ request, context }: Route.LoaderArgs) {
-  const account = requireAccount(context, request);
-  const teamId = account.team.id;
+export async function loader({ request, context, params: { teamId } }: Route.LoaderArgs) {
+  const { team, role } = requireTeam(context, request, teamId);
   const client = api(context, request);
   const params = { path: { teamId } };
   const [keysResult, teamResult] = await Promise.all([
@@ -24,19 +23,18 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const { api_keys: keys } = orThrow(keysResult);
   const { members } = orThrow(teamResult);
   return {
-    team: { id: account.team.id, name: account.team.name },
-    role: account.role,
+    team: { id: team.id, name: team.name },
+    role,
     keys,
     members,
   };
 }
 
-export async function action({ request, context }: Route.ActionArgs) {
-  const account = requireAccount(context, request);
+export async function action({ request, context, params: { teamId } }: Route.ActionArgs) {
+  requireTeam(context, request, teamId);
   const form = await request.formData();
   const intent = formText(form, "intent");
   const client = api(context, request);
-  const teamId = account.team.id;
   if (intent === "rename-team") {
     const result = await client.PATCH("/api/teams/{teamId}", {
       params: { path: { teamId } },

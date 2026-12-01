@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useMatches } from "react-router";
 
 import type { RootData } from "../root";
+import { teamPath } from "../teams";
 import { Logo } from "./Logo";
 
 export type RailIndexLink = { id: string; label: string };
@@ -54,17 +55,24 @@ export function Rail({ account }: { account: RootData["account"] }) {
       <nav aria-label="Main">
         {account && (
           <>
-            <p className="rail-heading rail-team-heading" title={account.team.name}>
-              {account.team.name}
-            </p>
-            <NavLink className="rail-link" to="/worlds">
-              Worlds
-            </NavLink>
-            <NavLink className="rail-link" to="/aliases">
-              Aliases
-            </NavLink>
-            <NavLink className="rail-link" to="/settings">
-              Settings
+            {account.teams.map((team) => (
+              <div className="rail-team" key={team.id}>
+                <p className="rail-heading rail-team-heading" title={team.name}>
+                  {team.name}
+                </p>
+                <NavLink className="rail-link" to={teamPath(team.id, "/worlds")}>
+                  Worlds
+                </NavLink>
+                <NavLink className="rail-link" to={teamPath(team.id, "/aliases")}>
+                  Aliases
+                </NavLink>
+                <NavLink className="rail-link" to={teamPath(team.id, "/settings")}>
+                  Settings
+                </NavLink>
+              </div>
+            ))}
+            <NavLink className="rail-link rail-new-team" to="/teams/new">
+              New team
             </NavLink>
           </>
         )}

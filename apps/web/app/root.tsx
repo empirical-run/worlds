@@ -32,7 +32,7 @@ export async function loader({ context }: Route.LoaderArgs) {
   return {
     account: account && {
       user: { name: account.user.name, email: account.user.email, picture: account.user.picture },
-      team: { name: account.team.name },
+      teams: account.teams.map(({ team }) => ({ id: team.id, name: team.name })),
     },
   };
 }

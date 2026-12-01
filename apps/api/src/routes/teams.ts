@@ -1,9 +1,10 @@
 import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
 import { apiError, errorResponse, jsonResponse, security } from "@worlds/contract";
-import { membersOf, renameTeam } from "@worlds/db";
+import { createTeam, membersOf, renameTeam } from "@worlds/db";
 
 import type { AppEnv } from "../context";
 import {
+  TeamCreateSchema,
   TeamDetailSchema,
   TeamListSchema,
   TeamParamsSchema,
@@ -22,6 +23,24 @@ const listTeams = createRoute({
   responses: {
     200: jsonResponse("Your teams", TeamListSchema),
     401: errorResponse("Missing or invalid credentials"),
+  },
+});
+
+const createTeamRoute = createRoute({
+  method: "post",
+  path: "/api/teams",
+  tags: ["Teams"],
+  summary: "Create a team",
+  description: "A new team with you as its owner. Signed in only. API keys cannot create teams.",
+  security,
+  request: {
+    body: { required: true, content: { "application/json": { schema: TeamCreateSchema } } },
+  },
+  responses: {
+    201: jsonResponse("The new team", TeamSchema),
+    400: errorResponse("Invalid name"),
+    401: errorResponse("Missing or invalid credentials"),
+    403: errorResponse("Called with an API key"),
   },
 });
 
@@ -64,6 +83,13 @@ export const teams = new OpenAPIHono<AppEnv>()
   .openapi(listTeams, async (c) => {
     const visible = await accessibleTeams(c.var.db, c.var.caller);
     return c.json({ teams: visible.map(teamJson) }, 200);
+  })
+  .openapi(createTeamRoute, async (c) => {
+    if (c.var.caller.kind === "key") {
+      return c.json(apiError("forbidden", "API keys cannot create teams. Sign in."), 403);
+    }
+    const team = await createTeam(c.var.db, c.var.caller.user.id, c.req.valid("json").name);
+    return c.json(teamJson({ team, role: "owner" }), 201);
   })
   .openapi(getTeam, async (c) => {
     const access = await accessibleTeam(c.var.db, c.var.caller, c.req.valid("param").teamId);

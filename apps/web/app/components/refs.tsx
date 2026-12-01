@@ -1,6 +1,7 @@
 import type { World } from "makeworlds";
 import { useId } from "react";
 
+import { useTeamPath } from "../teams";
 import { dateFormat } from "./forms";
 
 export type WorldCard = Pick<World, "id" | "name" | "aliases" | "services" | "created_at">;
@@ -11,6 +12,7 @@ export function worldCard({ id, name, aliases, services, created_at }: World): W
 
 export function WorldRef({ id, world }: { id: string; world?: WorldCard }) {
   const cardId = useId();
+  const path = useTeamPath();
   if (!world) {
     return (
       <code className="world-id archived" title="Archived">
@@ -20,7 +22,7 @@ export function WorldRef({ id, world }: { id: string; world?: WorldCard }) {
   }
   return (
     <span className="world-ref">
-      <a className="world-id" href={`/worlds/${id}`} aria-describedby={cardId}>
+      <a className="world-id" href={path(`/worlds/${id}`)} aria-describedby={cardId}>
         {id}
       </a>
       <span className="hover-card" id={cardId} role="tooltip">
@@ -43,8 +45,9 @@ export function WorldRef({ id, world }: { id: string; world?: WorldCard }) {
 }
 
 export function AliasTag({ name, link = true }: { name: string; link?: boolean }) {
+  const path = useTeamPath();
   return link ? (
-    <a className="alias-tag" href={`/aliases/${name}`} title={`Alias ${name}`}>
+    <a className="alias-tag" href={path(`/aliases/${name}`)} title={`Alias ${name}`}>
       {name}
     </a>
   ) : (

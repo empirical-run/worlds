@@ -45,7 +45,61 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        /**
+         * Create a team
+         * @description A new team with you as its owner. Signed in only. API keys cannot create teams.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TeamCreate"];
+                };
+            };
+            responses: {
+                /** @description The new team */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Team"];
+                    };
+                };
+                /** @description Invalid name */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Missing or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Called with an API key */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -415,7 +469,10 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description The team to create in. Required when you are signed in and in several teams. An API key uses its own team. */
+                    "x-team-id"?: string;
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -434,7 +491,7 @@ export interface paths {
                         "application/json": components["schemas"]["WorldCreated"];
                     };
                 };
-                /** @description Invalid name, no service spec, or an invalid Slack, Jira, Linear or Google Drive spec */
+                /** @description Invalid name, no service spec, an invalid Slack, Jira, Linear or Google Drive spec, or no x-team-id while in several teams */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -452,7 +509,7 @@ export interface paths {
                         "application/json": components["schemas"]["ApiError"];
                     };
                 };
-                /** @description You are not in any team */
+                /** @description You are not in any team, or not in the x-team-id team */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -2043,6 +2100,11 @@ export interface components {
              */
             message: string;
         };
+        /** @description A new team. You are its owner. */
+        TeamCreate: {
+            /** @example Empirical */
+            name: string;
+        };
         /** @description A team with its members. */
         TeamDetail: components["schemas"]["Team"] & {
             members: components["schemas"]["Member"][];
@@ -3623,6 +3685,7 @@ export type TeamList = components['schemas']['TeamList'];
 export type Team = components['schemas']['Team'];
 export type ApiError = components['schemas']['ApiError'];
 export type ApiErrorDetail = components['schemas']['ApiErrorDetail'];
+export type TeamCreate = components['schemas']['TeamCreate'];
 export type TeamDetail = components['schemas']['TeamDetail'];
 export type Member = components['schemas']['Member'];
 export type TeamUpdate = components['schemas']['TeamUpdate'];

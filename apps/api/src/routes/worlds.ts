@@ -21,6 +21,7 @@ import {
 import type { AppEnv } from "../context";
 import {
   WorldCreatedSchema,
+  TeamHeaderSchema,
   WorldCreateSchema,
   WorldListSchema,
   WorldParamsSchema,
@@ -50,6 +51,7 @@ const createWorldRoute = createRoute({
   description: `A new world with a spec for each service it should have (${serviceTitles("and")}). Point your app at the returned URLs.`,
   security,
   request: {
+    headers: TeamHeaderSchema,
     body: { required: true, content: { "application/json": { schema: WorldCreateSchema } } },
   },
   responses: {
@@ -57,9 +59,11 @@ const createWorldRoute = createRoute({
       "The new world, with each service's effective spec (generated ids, credentials and tokens filled in)",
       WorldCreatedSchema,
     ),
-    400: errorResponse(`Invalid name, no service spec, or an invalid ${serviceTitles("or")} spec`),
+    400: errorResponse(
+      `Invalid name, no service spec, an invalid ${serviceTitles("or")} spec, or no x-team-id while in several teams`,
+    ),
     401: errorResponse("Missing or invalid credentials"),
-    404: errorResponse("You are not in any team"),
+    404: errorResponse("You are not in any team, or not in the x-team-id team"),
   },
 });
 
@@ -154,11 +158,28 @@ export const worlds = new OpenAPIHono<AppEnv>()
   .openapi(createWorldRoute, async (c) => {
     const { caller, db } = c.var;
     const body = c.req.valid("json");
-    const [target] = await accessibleTeams(db, caller);
-    if (!target) {
-      return c.json(apiError("not_found", "You are not in any team."), 404);
-    }
     const { name, services: specs } = body;
+    const teamId = c.req.valid("header")["x-team-id"];
+    const teams = await accessibleTeams(db, caller);
+    if (!teamId && teams.length > 1) {
+      return c.json(
+        apiError(
+          "invalid_request",
+          "You are in several teams. Send the world's team as an x-team-id header.",
+        ),
+        400,
+      );
+    }
+    const target = teamId ? teams.find(({ team }) => team.id === teamId) : teams[0];
+    if (!target) {
+      return c.json(
+        apiError(
+          "not_found",
+          teamId ? "No team with that id is visible to you." : "You are not in any team.",
+        ),
+        404,
+      );
+    }
     const services = specifiedServices(specs);
     if (!services.length) {
       return c.json(apiError("invalid_request", NO_SERVICE), 400);

@@ -151,18 +151,16 @@ export async function providersFor(db: Db, userId: string): Promise<Provider[]> 
   return rows.map((row) => row.provider);
 }
 
-export async function teamForUser(db: Db, userId: string): Promise<TeamMembership> {
-  const [row] = await db
-    .select({ team: teams, role: memberships.role })
-    .from(memberships)
-    .innerJoin(teams, eq(teams.id, memberships.teamId))
-    .where(eq(memberships.userId, userId))
-    .orderBy(asc(memberships.createdAt))
-    .limit(1);
-  if (!row) {
-    throw new Error(`user ${userId} has no team`);
+export async function createTeam(db: Db, userId: string, name: string): Promise<Team> {
+  const teamId = newId("team");
+  const [[team]] = await db.batch([
+    db.insert(teams).values({ id: teamId, name }).returning(),
+    db.insert(memberships).values({ teamId, userId, role: "owner" }),
+  ]);
+  if (!team) {
+    throw new Error("team insert returned no row");
   }
-  return row;
+  return team;
 }
 
 export async function renameTeam(db: Db, teamId: string, name: string): Promise<Team> {

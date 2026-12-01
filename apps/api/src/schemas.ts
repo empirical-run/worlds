@@ -48,6 +48,10 @@ export const TeamListSchema = z
   .object({ teams: z.array(TeamSchema) })
   .openapi("TeamList", { description: "The teams you can see." });
 
+export const TeamCreateSchema = z
+  .object({ name: name(TEAM_NAME_MAX).openapi({ example: "Empirical" }) })
+  .openapi("TeamCreate", { description: "A new team. You are its owner." });
+
 export const TeamUpdateSchema = z
   .object({ name: name(TEAM_NAME_MAX).openapi({ example: "Empirical" }) })
   .openapi("TeamUpdate", { description: "New values for a team." });
@@ -220,6 +224,21 @@ export const WorldParamsSchema = z.object({
   worldId: z
     .string()
     .openapi({ param: { name: "worldId", in: "path" }, example: "world_k2v9x0q1m4" }),
+});
+
+export const TeamHeaderSchema = z.object({
+  "x-team-id": z
+    .string()
+    .optional()
+    .openapi({
+      param: {
+        name: "x-team-id",
+        in: "header",
+        description:
+          "The team to create in. Required when you are signed in and in several teams. An API key uses its own team.",
+      },
+      example: "team_k2v9x0q1m4s7d8f3a6b5",
+    }),
 });
 
 export const TeamParamsSchema = z.object({

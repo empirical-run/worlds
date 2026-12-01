@@ -8,13 +8,14 @@ import type {
 } from "makeworlds";
 import { redirect } from "react-router";
 
-import { requireAccount } from "../account.server";
+import { requireTeam } from "../account.server";
 import { actionData, api, orThrow } from "../api.server";
 import { ButtonLink } from "../components/Button";
 import { FormDialog } from "../components/FormDialog";
 import { dateFormat } from "../components/forms";
 import { AliasTag } from "../components/refs";
 import { ServiceUrls } from "../components/ServiceUrls";
+import { teamPath, useTeamPath } from "../teams";
 import type { Route } from "./+types/world";
 
 export const meta = ({ params }: Route.MetaArgs) => [
@@ -22,26 +23,26 @@ export const meta = ({ params }: Route.MetaArgs) => [
   { name: "robots", content: "noindex" },
 ];
 
-export async function loader({ request, context, params: { worldId } }: Route.LoaderArgs) {
-  const account = requireAccount(context, request);
+export async function loader({ request, context, params: { teamId, worldId } }: Route.LoaderArgs) {
+  requireTeam(context, request, teamId);
   const client = api(context, request);
   const path = { params: { path: { worldId } } };
   const [world, spec] = await Promise.all([
     client.GET("/api/worlds/{worldId}", path).then(orThrow),
     client.GET("/api/worlds/{worldId}/spec", path),
   ]);
-  if (world.team_id !== account.team.id) {
+  if (world.team_id !== teamId) {
     throw new Response("No world with that id is visible to you.", { status: 404 });
   }
   return { world, states: spec.data?.services ?? null };
 }
 
-export async function action({ request, context, params: { worldId } }: Route.ActionArgs) {
-  requireAccount(context, request);
+export async function action({ request, context, params: { teamId, worldId } }: Route.ActionArgs) {
+  requireTeam(context, request, teamId);
   const result = await api(context, request).POST("/api/worlds/{worldId}/archive", {
     params: { path: { worldId } },
   });
-  return result.error ? actionData("archive-world", result) : redirect("/worlds");
+  return result.error ? actionData("archive-world", result) : redirect(teamPath(teamId, "/worlds"));
 }
 
 type ServiceName = keyof WorldServices;
@@ -54,11 +55,12 @@ export default function WorldPage({
     ServiceName,
     NonNullable<WorldServices[ServiceName]>,
   ][];
+  const path = useTeamPath();
   return (
     <article>
       <header className="section hero">
         <p className="eyebrow">
-          <a href="/worlds">Worlds</a>
+          <a href={path("/worlds")}>Worlds</a>
         </p>
         <h1 className="world-title">{world.id}</h1>
         <p className="lede">{world.name}</p>
@@ -78,7 +80,7 @@ export default function WorldPage({
                 </span>
               ) : (
                 <>
-                  None. <a href="/aliases">Point an alias</a> at it.
+                  None. <a href={path("/aliases")}>Point an alias</a> at it.
                 </>
               )}
             </dd>

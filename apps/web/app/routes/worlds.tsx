@@ -2,28 +2,30 @@ import { WORLD_NAME_MAX } from "@worlds/db";
 import { SERVICES, starterSpecs } from "@worlds/services";
 import type { World } from "makeworlds";
 
-import { requireAccount } from "../account.server";
+import { requireTeam } from "../account.server";
 import { actionData, api, formText, orThrow } from "../api.server";
 import { DataTable } from "../components/DataTable";
 import { Field, FormDialog } from "../components/FormDialog";
 import { dateFormat } from "../components/forms";
 import { AliasTag, serviceTitles } from "../components/refs";
+import { useTeamPath } from "../teams";
 import type { Route } from "./+types/worlds";
 
 export const meta = () => [{ title: "Worlds · Worlds" }, { name: "robots", content: "noindex" }];
 
-export async function loader({ request, context }: Route.LoaderArgs) {
-  const account = requireAccount(context, request);
+export async function loader({ request, context, params: { teamId } }: Route.LoaderArgs) {
+  requireTeam(context, request, teamId);
   const { worlds } = orThrow(await api(context, request).GET("/api/worlds"));
-  return { worlds: worlds.filter((world) => world.team_id === account.team.id) };
+  return { worlds: worlds.filter((world) => world.team_id === teamId) };
 }
 
-export async function action({ request, context }: Route.ActionArgs) {
-  requireAccount(context, request);
+export async function action({ request, context, params: { teamId } }: Route.ActionArgs) {
+  requireTeam(context, request, teamId);
   const form = await request.formData();
   const intent = formText(form, "intent");
   if (intent === "create-world") {
     const result = await api(context, request).POST("/api/worlds", {
+      params: { header: { "x-team-id": teamId } },
       body: {
         name: formText(form, "name"),
         services: starterSpecs(SERVICES.map((service) => service.name)),
@@ -82,12 +84,13 @@ export default function Worlds({ loaderData: { worlds }, actionData }: Route.Com
 }
 
 function WorldTable({ worlds }: { worlds: World[] }) {
+  const path = useTeamPath();
   return (
     <DataTable columns={["Id", "Name", "Aliases", "Services", "Created"]} actions={false}>
       {worlds.map((world) => (
         <tr key={world.id}>
           <td>
-            <a className="world-id" href={`/worlds/${world.id}`}>
+            <a className="world-id" href={path(`/worlds/${world.id}`)}>
               {world.id}
             </a>
           </td>

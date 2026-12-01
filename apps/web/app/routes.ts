@@ -1,4 +1,4 @@
-import { index, route, type RouteConfig } from "@react-router/dev/routes";
+import { index, prefix, route, type RouteConfig } from "@react-router/dev/routes";
 
 export default [
   index("routes/home.tsx"),
@@ -8,10 +8,18 @@ export default [
   route("docs/google-picker", "routes/google-picker.tsx"),
   route("privacy", "routes/privacy.tsx"),
   route("account", "routes/account.tsx"),
-  route("worlds", "routes/worlds.tsx"),
-  route("worlds/:worldId", "routes/world.tsx"),
-  route("aliases", "routes/aliases.tsx"),
-  route("aliases/:name", "routes/alias.tsx"),
-  route("settings", "routes/settings.tsx"),
+  route("teams/new", "routes/new-team.tsx"),
+  ...prefix("teams/:teamId", [
+    route("worlds", "routes/worlds.tsx"),
+    route("worlds/:worldId", "routes/world.tsx"),
+    route("aliases", "routes/aliases.tsx"),
+    route("aliases/:name", "routes/alias.tsx"),
+    route("settings", "routes/settings.tsx"),
+  ]),
+  route("worlds", "routes/team-redirect.tsx", { id: "redirect-worlds" }),
+  route("worlds/:worldId", "routes/team-redirect.tsx", { id: "redirect-world" }),
+  route("aliases", "routes/team-redirect.tsx", { id: "redirect-aliases" }),
+  route("aliases/:name", "routes/team-redirect.tsx", { id: "redirect-alias" }),
+  route("settings", "routes/team-redirect.tsx", { id: "redirect-settings" }),
   route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;

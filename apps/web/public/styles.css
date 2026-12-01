@@ -262,7 +262,19 @@ pre {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.rail-team-heading ~ .rail-home {
+.rail-team {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rail-team + .rail-team {
+  margin-top: 12px;
+}
+.rail-new-team {
+  margin-top: 2px;
+  color: var(--ink-3);
+}
+.rail-new-team ~ .rail-home {
   margin-top: 22px;
 }
 .rail-user {
@@ -1170,4 +1182,11 @@ button:disabled {
   transition:
     width 200ms ease-out,
     opacity 300ms ease 200ms;
+}
+
+.new-team-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 420px;
 }

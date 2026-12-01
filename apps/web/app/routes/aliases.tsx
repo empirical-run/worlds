@@ -1,17 +1,18 @@
 import type { AliasChange, AliasDetail } from "makeworlds";
 
-import { requireAccount } from "../account.server";
+import { requireTeam } from "../account.server";
 import { actionData, api, formText, orThrow } from "../api.server";
 import { actorLabel, timeFormat, type WorldCards } from "../components/AliasChange";
 import { DataTable } from "../components/DataTable";
 import { Field, FormDialog } from "../components/FormDialog";
 import { AliasTag, worldCard, WorldRef, WorldSelect } from "../components/refs";
+import { useTeamPath } from "../teams";
 import type { Route } from "./+types/aliases";
 
 export const meta = () => [{ title: "Aliases · Worlds" }, { name: "robots", content: "noindex" }];
 
-export async function loader({ request, context }: Route.LoaderArgs) {
-  const account = requireAccount(context, request);
+export async function loader({ request, context, params: { teamId } }: Route.LoaderArgs) {
+  requireTeam(context, request, teamId);
   const client = api(context, request);
   const [{ aliases }, { worlds }] = await Promise.all([
     client.GET("/api/aliases").then(orThrow),
@@ -19,19 +20,19 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   ]);
   const details = await Promise.all(
     aliases
-      .filter((alias) => alias.team_id === account.team.id)
+      .filter((alias) => alias.team_id === teamId)
       .map((alias) =>
         client.GET("/api/aliases/{name}", { params: { path: { name: alias.name } } }).then(orThrow),
       ),
   );
   return {
     aliases: details,
-    worlds: worlds.filter((world) => world.team_id === account.team.id).map(worldCard),
+    worlds: worlds.filter((world) => world.team_id === teamId).map(worldCard),
   };
 }
 
-export async function action({ request, context }: Route.ActionArgs) {
-  requireAccount(context, request);
+export async function action({ request, context, params: { teamId } }: Route.ActionArgs) {
+  requireTeam(context, request, teamId);
   const form = await request.formData();
   const intent = formText(form, "intent");
   if (intent === "create-alias") {
@@ -51,6 +52,7 @@ export default function Aliases({
   actionData,
 }: Route.ComponentProps) {
   const worldCards: WorldCards = new Map(worlds.map((world) => [world.id, world]));
+  const path = useTeamPath();
   return (
     <article>
       <header className="section hero">
@@ -102,7 +104,7 @@ export default function Aliases({
         </div>
         {!worlds.length && !aliases.length ? (
           <p className="empty">
-            Create a <a href="/worlds">world</a> first, then point an alias at it.
+            Create a <a href={path("/worlds")}>world</a> first, then point an alias at it.
           </p>
         ) : aliases.length ? (
           <AliasTable aliases={aliases} worlds={worldCards} />
