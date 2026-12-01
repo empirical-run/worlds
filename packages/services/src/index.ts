@@ -25,6 +25,7 @@ export type WorldStates = { [Name in ServiceName]: ServiceState<Name> | null };
 type ServiceUrls<Name extends ServiceName> = z.output<Contract<Name>["urls"]> & {
   title: string;
   ui_url: string;
+  control_url: string;
 };
 
 export type WorldServices = { [Name in ServiceName]?: ServiceUrls<Name> };
@@ -81,7 +82,12 @@ export function worldServices(
   return Object.fromEntries(
     SERVICES.filter((service) => services.includes(service.name)).map((service) => [
       service.name,
-      { ...service.urlsFor(origin), title: service.title, ui_url: service.uiUrl(origin) },
+      {
+        ...service.urlsFor(origin),
+        title: service.title,
+        ui_url: service.uiUrl(origin),
+        control_url: origin(service.name),
+      },
     ]),
   );
 }
@@ -119,6 +125,9 @@ function serviceSchema(service: ServiceContract) {
   return service.urls.extend({
     title: z.string().openapi({ example: service.title }),
     ui_url: z.url().openapi({ description: `The world's ${service.title} UI.` }),
+    control_url: z.url().openapi({
+      description: `The base URL of the world's ${service.title} controls, the /_worlds/${service.name}/* routes.`,
+    }),
   });
 }
 

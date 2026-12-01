@@ -182,6 +182,7 @@ describe("jira", () => {
     expect(Object.keys(world.services)).toEqual(["jira"]);
     expect(world.services.jira.title).toBe("Jira");
     expect(world.services.jira.ui_url).toBe(world.services.jira.site_url);
+    expect(world.services.jira.control_url).toBe(world.services.jira.site_url);
   });
 
   test("the Slack host of a world without Slack answers world_not_found", async () => {

@@ -37,7 +37,7 @@ async function worlds(url, init = {}) {
 
 const world = await worlds(`${apiUrl}/api/worlds/${worldId}`);
 const spec = await worlds(`${apiUrl}/api/worlds/${worldId}/spec`);
-const base = new URL(world.services.slack.ui_url).origin;
+const base = world.services.slack.control_url;
 const slackApiUrl = world.services.slack.api_url;
 const app = spec.services.slack.apps.find(
   (candidate) => candidate.manifest.display_information.name === appName,

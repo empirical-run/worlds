@@ -560,10 +560,16 @@
               "title": {
                 "type": "string",
                 "example": "Slack"
+              },
+              "control_url": {
+                "type": "string",
+                "format": "uri",
+                "description": "The base URL of the world's Slack controls, the /_worlds/slack/* routes."
               }
             },
             "required": [
-              "title"
+              "title",
+              "control_url"
             ]
           }
         ],
@@ -614,11 +620,17 @@
                 "type": "string",
                 "format": "uri",
                 "description": "The world's Jira UI."
+              },
+              "control_url": {
+                "type": "string",
+                "format": "uri",
+                "description": "The base URL of the world's Jira controls, the /_worlds/jira/* routes."
               }
             },
             "required": [
               "title",
-              "ui_url"
+              "ui_url",
+              "control_url"
             ]
           }
         ],
@@ -669,11 +681,17 @@
                 "type": "string",
                 "format": "uri",
                 "description": "The world's Linear UI."
+              },
+              "control_url": {
+                "type": "string",
+                "format": "uri",
+                "description": "The base URL of the world's Linear controls, the /_worlds/linear/* routes."
               }
             },
             "required": [
               "title",
-              "ui_url"
+              "ui_url",
+              "control_url"
             ]
           }
         ],
@@ -717,11 +735,17 @@
                 "type": "string",
                 "format": "uri",
                 "description": "The world's Google Drive UI."
+              },
+              "control_url": {
+                "type": "string",
+                "format": "uri",
+                "description": "The base URL of the world's Google Drive controls, the /_worlds/google/* routes."
               }
             },
             "required": [
               "title",
-              "ui_url"
+              "ui_url",
+              "control_url"
             ]
           }
         ],
@@ -800,12 +824,18 @@
                 "type": "string",
                 "example": "Slack"
               },
+              "control_url": {
+                "type": "string",
+                "format": "uri",
+                "description": "The base URL of the world's Slack controls, the /_worlds/slack/* routes."
+              },
               "spec": {
                 "$ref": "#/components/schemas/SlackState"
               }
             },
             "required": [
               "title",
+              "control_url",
               "spec"
             ]
           }
@@ -1253,6 +1283,11 @@
                 "format": "uri",
                 "description": "The world's Jira UI."
               },
+              "control_url": {
+                "type": "string",
+                "format": "uri",
+                "description": "The base URL of the world's Jira controls, the /_worlds/jira/* routes."
+              },
               "spec": {
                 "$ref": "#/components/schemas/JiraState"
               }
@@ -1260,6 +1295,7 @@
             "required": [
               "title",
               "ui_url",
+              "control_url",
               "spec"
             ]
           }
@@ -1552,6 +1588,11 @@
                 "format": "uri",
                 "description": "The world's Linear UI."
               },
+              "control_url": {
+                "type": "string",
+                "format": "uri",
+                "description": "The base URL of the world's Linear controls, the /_worlds/linear/* routes."
+              },
               "spec": {
                 "$ref": "#/components/schemas/LinearState"
               }
@@ -1559,6 +1600,7 @@
             "required": [
               "title",
               "ui_url",
+              "control_url",
               "spec"
             ]
           }
@@ -1861,6 +1903,11 @@
                 "format": "uri",
                 "description": "The world's Google Drive UI."
               },
+              "control_url": {
+                "type": "string",
+                "format": "uri",
+                "description": "The base URL of the world's Google Drive controls, the /_worlds/google/* routes."
+              },
               "spec": {
                 "$ref": "#/components/schemas/GoogleState"
               }
@@ -1868,6 +1915,7 @@
             "required": [
               "title",
               "ui_url",
+              "control_url",
               "spec"
             ]
           }

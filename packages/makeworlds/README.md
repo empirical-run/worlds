@@ -58,25 +58,21 @@ await worlds.POST("/api/worlds/{worldId}/archive", { params: { path: { worldId: 
 
 ## World controls
 
-The `/_worlds/*` routes act inside a world, on its own hosts: post as a Slack user, share files, create and change Jira issues. A world has only the services it was created with, under `services`. Point a client at the world's host:
+The `/_worlds/*` routes act inside a world, on its own hosts: post as a Slack user, share files, create and change Jira issues. `worlds.world(world)` gives a client for each of the world's services, with the same API key and options, typed to that service's routes:
 
 ```ts
-const { slack: slackService, jira: jiraService } = world.services;
-if (!slackService || !jiraService) {
-  throw new Error("This world needs Slack and Jira.");
-}
+const { slack, jira } = worlds.world(world);
 
-const slack = createClient({ apiKey: process.env.WORLDS_API_KEY, baseUrl: slackService.ui_url });
-const general = slackService.spec.channels[0].id;
 await slack.POST("/_worlds/slack/act", {
-  body: { user: "alice", method: "chat.postMessage", args: { channel: general, text: "hi" } },
+  body: { user: "alice", method: "chat.postMessage", args: { channel: "general", text: "hi" } },
 });
 
-const jira = createClient({ apiKey: process.env.WORLDS_API_KEY, baseUrl: jiraService.site_url });
 await jira.POST("/_worlds/jira/issues", {
   body: { user: "alice", project: "ACME", summary: "Checkout fails", status: "To Do" },
 });
 ```
+
+A world has only the services it was created with. Using a service it doesn't have throws. Each service's controls are at its `control_url`.
 
 ## Types
 

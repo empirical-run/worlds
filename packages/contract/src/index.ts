@@ -69,7 +69,7 @@ export const userRef = z
   .openapi({ description: "A user's name or id.", example: "alice" });
 
 type ServiceDefinition<
-  Name extends string,
+  Name extends Host,
   Host extends string,
   Spec extends z.ZodType,
   State extends z.ZodType,
@@ -89,7 +89,7 @@ type ServiceDefinition<
 };
 
 export function defineService<
-  Name extends string,
+  Name extends Host,
   Host extends string,
   Spec extends z.ZodType,
   State extends z.ZodType,

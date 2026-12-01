@@ -2688,6 +2688,11 @@ export interface components {
             ui_url?: string;
             /** @example Slack */
             title: string;
+            /**
+             * Format: uri
+             * @description The base URL of the world's Slack controls, the /_worlds/slack/* routes.
+             */
+            control_url: string;
         };
         /** @description The world's Slack URLs. */
         SlackUrls: {
@@ -2719,6 +2724,11 @@ export interface components {
              * @description The world's Jira UI.
              */
             ui_url: string;
+            /**
+             * Format: uri
+             * @description The base URL of the world's Jira controls, the /_worlds/jira/* routes.
+             */
+            control_url: string;
         };
         /** @description The world's Jira URLs, one per Atlassian host. */
         JiraUrls: {
@@ -2750,6 +2760,11 @@ export interface components {
              * @description The world's Linear UI.
              */
             ui_url: string;
+            /**
+             * Format: uri
+             * @description The base URL of the world's Linear controls, the /_worlds/linear/* routes.
+             */
+            control_url: string;
         };
         /** @description The world's Linear URLs, one per Linear host. */
         LinearUrls: {
@@ -2775,6 +2790,11 @@ export interface components {
              * @description The world's Google Drive UI.
              */
             ui_url: string;
+            /**
+             * Format: uri
+             * @description The base URL of the world's Google Drive controls, the /_worlds/google/* routes.
+             */
+            control_url: string;
         };
         /** @description The world's Google URLs, one for the browser and one for APIs. */
         GoogleUrls: {
@@ -2811,6 +2831,11 @@ export interface components {
             ui_url?: string;
             /** @example Slack */
             title: string;
+            /**
+             * Format: uri
+             * @description The base URL of the world's Slack controls, the /_worlds/slack/* routes.
+             */
+            control_url: string;
             spec: components["schemas"]["SlackState"];
         };
         /** @description The world's spec with every generated id, credential and token filled in. Create a world from it to get an identical one. */
@@ -2998,6 +3023,11 @@ export interface components {
              * @description The world's Jira UI.
              */
             ui_url: string;
+            /**
+             * Format: uri
+             * @description The base URL of the world's Jira controls, the /_worlds/jira/* routes.
+             */
+            control_url: string;
             spec: components["schemas"]["JiraState"];
         };
         /** @description The world's Jira spec with every generated id and credential filled in. */
@@ -3085,6 +3115,11 @@ export interface components {
              * @description The world's Linear UI.
              */
             ui_url: string;
+            /**
+             * Format: uri
+             * @description The base URL of the world's Linear controls, the /_worlds/linear/* routes.
+             */
+            control_url: string;
             spec: components["schemas"]["LinearState"];
         };
         /** @description The world's Linear spec with every generated id and credential filled in. */
@@ -3180,6 +3215,11 @@ export interface components {
              * @description The world's Google Drive UI.
              */
             ui_url: string;
+            /**
+             * Format: uri
+             * @description The base URL of the world's Google Drive controls, the /_worlds/google/* routes.
+             */
+            control_url: string;
             spec: components["schemas"]["GoogleState"];
         };
         /** @description The world's Google spec with every generated id and credential filled in. */
