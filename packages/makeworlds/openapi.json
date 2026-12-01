@@ -16,7 +16,7 @@
     },
     {
       "name": "Aliases",
-      "description": "Fixed hosts, like preview-slack.makeworlds.dev, that you move between worlds."
+      "description": "Fixed hosts, like staging-slack.makeworlds.dev, that you move between worlds."
     },
     {
       "name": "Slack world",
@@ -361,7 +361,7 @@
             },
             "description": "Names of the aliases pointing at this world.",
             "example": [
-              "preview"
+              "staging"
             ]
           },
           "services": {
@@ -2827,7 +2827,7 @@
         "properties": {
           "name": {
             "type": "string",
-            "example": "preview"
+            "example": "staging"
           },
           "team_id": {
             "type": "string",
@@ -2874,7 +2874,7 @@
           "created_at",
           "updated_at"
         ],
-        "description": "A fixed name for a world's hosts, like https://preview-slack.makeworlds.dev. Move it to another world and the same URLs serve that world. The URLs are those of the world's services, on the alias's hosts."
+        "description": "A fixed name for a world's hosts, like https://staging-slack.makeworlds.dev. Move it to another world and the same URLs serve that world. The URLs are those of the world's services, on the alias's hosts."
       },
       "AliasCreate": {
         "type": "object",
@@ -2882,7 +2882,7 @@
           "name": {
             "type": "string",
             "description": "2 to 30 lowercase letters and digits, starting with a letter, and not 10 characters long. Aliases share one namespace across all teams.",
-            "example": "preview"
+            "example": "staging"
           },
           "world_id": {
             "type": "string",
@@ -5328,7 +5328,7 @@
           {
             "schema": {
               "type": "string",
-              "example": "preview"
+              "example": "staging"
             },
             "required": true,
             "name": "name",
@@ -5386,7 +5386,7 @@
           {
             "schema": {
               "type": "string",
-              "example": "preview"
+              "example": "staging"
             },
             "required": true,
             "name": "name",
@@ -5464,7 +5464,7 @@
           {
             "schema": {
               "type": "string",
-              "example": "preview"
+              "example": "staging"
             },
             "required": true,
             "name": "name",

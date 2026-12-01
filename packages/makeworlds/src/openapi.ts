@@ -2116,7 +2116,7 @@ export interface components {
             /**
              * @description Names of the aliases pointing at this world.
              * @example [
-             *       "preview"
+             *       "staging"
              *     ]
              */
             aliases: string[];
@@ -3062,9 +3062,9 @@ export interface components {
         AliasList: {
             aliases: components["schemas"]["Alias"][];
         };
-        /** @description A fixed name for a world's hosts, like https://preview-slack.makeworlds.dev. Move it to another world and the same URLs serve that world. The URLs are those of the world's services, on the alias's hosts. */
+        /** @description A fixed name for a world's hosts, like https://staging-slack.makeworlds.dev. Move it to another world and the same URLs serve that world. The URLs are those of the world's services, on the alias's hosts. */
         Alias: {
-            /** @example preview */
+            /** @example staging */
             name: string;
             /** @example team_k2v9x0q1m4s7d8f3a6b5 */
             team_id: string;
@@ -3088,7 +3088,7 @@ export interface components {
         AliasCreate: {
             /**
              * @description 2 to 30 lowercase letters and digits, starting with a letter, and not 10 characters long. Aliases share one namespace across all teams.
-             * @example preview
+             * @example staging
              */
             name: string;
             /** @example world_k2v9x0q1m4 */

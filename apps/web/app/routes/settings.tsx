@@ -5,7 +5,8 @@ import { requireAccount } from "../account.server";
 import { actionData, api, formText, orThrow } from "../api.server";
 import { CopyButton } from "../components/CopyButton";
 import { DataTable } from "../components/DataTable";
-import { ActionError, dateFormat, InlineTextForm, RowAction } from "../components/forms";
+import { Field, FormDialog } from "../components/FormDialog";
+import { type ActionResult, dateFormat } from "../components/forms";
 import { Notice } from "../components/Notice";
 import type { Route } from "./+types/settings";
 
@@ -33,7 +34,7 @@ export async function action({ request, context }: Route.ActionArgs) {
       params: { path: { teamId } },
       body: { name: formText(form, "name") },
     });
-    return actionData(intent, result, () => ({ saved: true }));
+    return actionData(intent, result);
   }
   if (intent === "create-key") {
     const result = await client.POST("/api/teams/{teamId}/api-keys", {
@@ -68,36 +69,70 @@ export default function Settings({
       </header>
 
       <section className="section" id="team">
-        <h2>Team name</h2>
-        {role === "owner" ? (
-          <InlineTextForm
-            key={team.name}
-            intent="rename-team"
-            label="Name"
-            input={{
-              id: "team-name",
-              name: "name",
-              required: true,
-              maxLength: TEAM_NAME_MAX,
-              defaultValue: team.name,
-            }}
-            submitLabel="Save"
-            result={actionData}
-            successMessage="Saved."
-          />
-        ) : (
-          <p>
-            <strong>{team.name}</strong>. Only owners can rename the team.
-          </p>
-        )}
+        <div className="section-bar">
+          <div>
+            <h2>Team name</h2>
+            <p>
+              <strong>{team.name}</strong>
+              {role !== "owner" && ". Only owners can rename the team."}
+            </p>
+          </div>
+          {role === "owner" && (
+            <FormDialog
+              key={team.name}
+              intent="rename-team"
+              title="Rename team"
+              trigger="Rename"
+              submitLabel="Save"
+              result={actionData}
+            >
+              <Field label="Name" htmlFor="team-name">
+                <input
+                  className="input"
+                  id="team-name"
+                  name="name"
+                  required
+                  maxLength={TEAM_NAME_MAX}
+                  defaultValue={team.name}
+                  autoComplete="off"
+                />
+              </Field>
+            </FormDialog>
+          )}
+        </div>
       </section>
 
       <section className="section" id="keys">
-        <h2>API keys</h2>
-        <p>
-          Keys belong to your team. Send a key as <code>Authorization: Bearer &lt;key&gt;</code>.
-          Keys are shown once and stored only as a hash.
-        </p>
+        <div className="section-bar">
+          <div>
+            <h2>API keys</h2>
+            <p>
+              Keys belong to your team. Send a key as <code>Authorization: Bearer &lt;key&gt;</code>
+              . Keys are shown once and stored only as a hash.
+            </p>
+          </div>
+          <FormDialog
+            key={actionData?.secret}
+            intent="create-key"
+            title="New API key"
+            trigger="New key"
+            triggerVariant="primary"
+            submitLabel="Create key"
+            result={actionData}
+          >
+            <Field label="Name" htmlFor="key-name" hint="Where the key is used, like CI.">
+              <input
+                className="input"
+                id="key-name"
+                name="name"
+                required
+                maxLength={API_KEY_NAME_MAX}
+                placeholder="CI"
+                autoComplete="off"
+              />
+            </Field>
+          </FormDialog>
+        </div>
         {actionData?.secret && (
           <Notice>
             <p>
@@ -111,29 +146,17 @@ export default function Settings({
             </div>
           </Notice>
         )}
-        <InlineTextForm
-          key={actionData?.secret}
-          intent="create-key"
-          label="Name"
-          input={{
-            id: "key-name",
-            name: "name",
-            required: true,
-            maxLength: API_KEY_NAME_MAX,
-            placeholder: "CI",
-          }}
-          submitLabel="Create key"
-          variant="primary"
-          result={actionData}
-        />
-        <ActionError result={actionData} intent="revoke-key" />
-        {keys.length ? <KeyTable keys={keys} /> : <p className="empty">No API keys yet.</p>}
+        {keys.length ? (
+          <KeyTable keys={keys} result={actionData} />
+        ) : (
+          <p className="empty">No API keys yet.</p>
+        )}
       </section>
     </article>
   );
 }
 
-function KeyTable({ keys }: { keys: ApiKey[] }) {
+function KeyTable({ keys, result }: { keys: ApiKey[]; result?: ActionResult }) {
   return (
     <DataTable columns={["Name", "Key", "Created", "Last used"]}>
       {keys.map((key) => (
@@ -145,9 +168,20 @@ function KeyTable({ keys }: { keys: ApiKey[] }) {
           <td>{dateFormat.format(new Date(key.created_at))}</td>
           <td>{key.last_used_at ? dateFormat.format(new Date(key.last_used_at)) : "Never"}</td>
           <td>
-            <RowAction intent="revoke-key" name="keyId" value={key.id}>
-              Revoke
-            </RowAction>
+            <FormDialog
+              intent="revoke-key"
+              title={`Revoke ${key.name}?`}
+              trigger="Revoke"
+              triggerStyle="text"
+              submitLabel="Revoke key"
+              submitVariant="danger"
+              result={result}
+            >
+              <input type="hidden" name="keyId" value={key.id} />
+              <p>
+                Requests with <code>{key.prefix}…</code> fail from now on. This can't be undone.
+              </p>
+            </FormDialog>
           </td>
         </tr>
       ))}

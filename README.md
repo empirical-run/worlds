@@ -36,7 +36,7 @@ All paths below are on the world's Slack host, `https://{id}-slack.makeworlds.de
 
 ## Aliases
 
-An alias is a fixed name for a world's hosts, owned by a team and unique across all teams. `preview` serves `preview-slack.makeworlds.dev`, `preview-jira-api.makeworlds.dev` and the rest for whichever world it points at, so an app's URLs survive moving to a new world. Names are 2 to 30 lowercase letters and digits, starting with a letter, and never 10 characters long, so they can't be mistaken for a world id in a host.
+An alias is a fixed name for a world's hosts, owned by a team and unique across all teams. `staging` serves `staging-slack.makeworlds.dev`, `staging-jira-api.makeworlds.dev` and the rest for whichever world it points at, so an app's URLs survive moving to a new world. Names are 2 to 30 lowercase letters and digits, starting with a letter, and never 10 characters long, so they can't be mistaken for a world id in a host.
 
 - API: `GET/POST /api/aliases`, `GET/PATCH/DELETE /api/aliases/{name}` (tag Aliases in the [API reference](https://makeworlds.dev/docs/api)). `GET` returns the alias's change history (created, moved, deleted, by which user or API key). The UI is `/aliases` on makeworlds.dev.
 - Routing: the world Worker resolves a host's first label as a world id when it is 10 characters long, otherwise as an alias (D1 `aliases`).

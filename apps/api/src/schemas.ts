@@ -97,7 +97,7 @@ export const WorldSchema = z
     }),
     aliases: z.array(z.string()).openapi({
       description: "Names of the aliases pointing at this world.",
-      example: ["preview"],
+      example: ["staging"],
     }),
     services: WorldServicesSchema,
     created_at: z.iso.datetime(),
@@ -140,7 +140,7 @@ const aliasName = z
   .openapi({
     description:
       "2 to 30 lowercase letters and digits, starting with a letter, and not 10 characters long. Aliases share one namespace across all teams.",
-    example: "preview",
+    example: "staging",
   });
 
 const worldId = z
@@ -150,7 +150,7 @@ const worldId = z
 
 export const AliasSchema = z
   .object({
-    name: z.string().openapi({ example: "preview" }),
+    name: z.string().openapi({ example: "staging" }),
     team_id: z.string().openapi({ example: "team_k2v9x0q1m4s7d8f3a6b5" }),
     world_id: z.string().openapi({
       description: "The world the alias points at.",
@@ -167,7 +167,7 @@ export const AliasSchema = z
   })
   .openapi("Alias", {
     description:
-      "A fixed name for a world's hosts, like https://preview-slack.makeworlds.dev. Move it to another world and the same URLs serve that world. The URLs are those of the world's services, on the alias's hosts.",
+      "A fixed name for a world's hosts, like https://staging-slack.makeworlds.dev. Move it to another world and the same URLs serve that world. The URLs are those of the world's services, on the alias's hosts.",
   });
 
 export const AliasListSchema = z
@@ -213,7 +213,7 @@ export const AliasUpdateSchema = z
   .openapi("AliasUpdate", { description: "The world to move the alias to." });
 
 export const AliasParamsSchema = z.object({
-  name: z.string().openapi({ param: { name: "name", in: "path" }, example: "preview" }),
+  name: z.string().openapi({ param: { name: "name", in: "path" }, example: "staging" }),
 });
 
 export const WorldParamsSchema = z.object({

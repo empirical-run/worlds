@@ -44,7 +44,7 @@ app.doc31("/api/openapi.json", {
     { name: "Worlds", description: "Create, list and archive worlds." },
     {
       name: "Aliases",
-      description: "Fixed hosts, like preview-slack.makeworlds.dev, that you move between worlds.",
+      description: "Fixed hosts, like staging-slack.makeworlds.dev, that you move between worlds.",
     },
     ...SERVICES.map((service) => ({
       name: `${service.title} world`,

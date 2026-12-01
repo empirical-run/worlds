@@ -9,7 +9,9 @@ export default [
   route("privacy", "routes/privacy.tsx"),
   route("account", "routes/account.tsx"),
   route("worlds", "routes/worlds.tsx"),
+  route("worlds/:worldId", "routes/world.tsx"),
   route("aliases", "routes/aliases.tsx"),
+  route("aliases/:name", "routes/alias.tsx"),
   route("settings", "routes/settings.tsx"),
   route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;

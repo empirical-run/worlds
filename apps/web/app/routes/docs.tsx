@@ -29,9 +29,9 @@ export const handle: RailHandle = {
 const aliasExample = `curl -X POST https://makeworlds.dev/api/aliases \\
   -H "Authorization: Bearer $WORLDS_API_KEY" \\
   -H "content-type: application/json" \\
-  -d '{ "name": "preview", "world_id": "world_k2v9x0q1m4" }'
+  -d '{ "name": "staging", "world_id": "world_k2v9x0q1m4" }'
 
-curl -X PATCH https://makeworlds.dev/api/aliases/preview \\
+curl -X PATCH https://makeworlds.dev/api/aliases/staging \\
   -H "Authorization: Bearer $WORLDS_API_KEY" \\
   -H "content-type: application/json" \\
   -d '{ "world_id": "world_p7c3n8w2j5" }'`;
@@ -133,8 +133,8 @@ export default function Docs({ loaderData: { examples } }: Route.ComponentProps)
         <h2>Create a world</h2>
         <p>
           Create an API key in <a href="/settings">Settings</a>, then create a world (or create one
-          on the <a href="/worlds">Worlds</a> page). Each world is separate and keeps its state
-          until you archive it.
+          on the <a href="/worlds">Worlds</a> page). Each world is separate from every other, and
+          stays up until you archive it.
         </p>
         <CodeBlock lines={examples.create} />
         <p>
@@ -168,8 +168,8 @@ export default function Docs({ loaderData: { examples } }: Route.ComponentProps)
         <h2>Aliases</h2>
         <p>
           A world's URLs change with every new world. To keep your app's configuration fixed, point
-          an alias at the world: <code>preview</code> serves the world's hosts as{" "}
-          <code>preview-slack.makeworlds.dev</code>, <code>preview-jira-api.makeworlds.dev</code>{" "}
+          an alias at the world: <code>staging</code> serves the world's hosts as{" "}
+          <code>staging-slack.makeworlds.dev</code>, <code>staging-jira-api.makeworlds.dev</code>{" "}
           and so on. Move the alias and the same URLs serve the new world from the next request.
         </p>
         <CodeBlock lines={examples.alias} />

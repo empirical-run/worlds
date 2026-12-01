@@ -1,9 +1,9 @@
 import type { ComponentProps } from "react";
 
-export type ButtonVariant = "primary" | "secondary";
+export type ButtonVariant = "primary" | "secondary" | "danger";
 
 function buttonClass(variant: ButtonVariant) {
-  return variant === "primary" ? "button primary" : "button";
+  return variant === "secondary" ? "button" : `button ${variant}`;
 }
 
 export function Button({

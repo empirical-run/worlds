@@ -5,7 +5,9 @@ import type { World } from "makeworlds";
 import { requireAccount } from "../account.server";
 import { actionData, api, formText, orThrow } from "../api.server";
 import { DataTable } from "../components/DataTable";
-import { ActionError, dateFormat, InlineTextForm, RowAction } from "../components/forms";
+import { Field, FormDialog } from "../components/FormDialog";
+import { dateFormat } from "../components/forms";
+import { AliasTag, serviceTitles } from "../components/refs";
 import type { Route } from "./+types/worlds";
 
 export const meta = () => [{ title: "Worlds · Worlds" }, { name: "robots", content: "noindex" }];
@@ -13,10 +15,7 @@ export const meta = () => [{ title: "Worlds · Worlds" }, { name: "robots", cont
 export async function loader({ request, context }: Route.LoaderArgs) {
   const account = requireAccount(context, request);
   const { worlds } = orThrow(await api(context, request).GET("/api/worlds"));
-  return {
-    worlds: worlds.filter((world) => world.team_id === account.team.id),
-    services: SERVICES.map(({ name, title }) => ({ name, title })),
-  };
+  return { worlds: worlds.filter((world) => world.team_id === account.team.id) };
 }
 
 export async function action({ request, context }: Route.ActionArgs) {
@@ -24,64 +23,58 @@ export async function action({ request, context }: Route.ActionArgs) {
   const form = await request.formData();
   const intent = formText(form, "intent");
   if (intent === "create-world") {
-    const name = formText(form, "name");
-    const services = form.getAll("service").filter((value) => typeof value === "string");
     const result = await api(context, request).POST("/api/worlds", {
-      body: { name, services: starterSpecs(services) },
+      body: {
+        name: formText(form, "name"),
+        services: starterSpecs(SERVICES.map((service) => service.name)),
+      },
     });
     return actionData(intent, result, (world) => ({ createdWorld: world.id }));
-  }
-  if (intent === "archive-world") {
-    const worldId = formText(form, "worldId");
-    return actionData(
-      intent,
-      await api(context, request).POST("/api/worlds/{worldId}/archive", {
-        params: { path: { worldId } },
-      }),
-    );
   }
   throw new Response("Unknown action.", { status: 400 });
 }
 
-export default function Worlds({
-  loaderData: { worlds, services },
-  actionData,
-}: Route.ComponentProps) {
+export default function Worlds({ loaderData: { worlds }, actionData }: Route.ComponentProps) {
   return (
     <article>
       <header className="section hero">
         <h1>Worlds</h1>
         <p className="lede">
-          Each world is a private copy of the services your app talks to. It keeps its state until
-          you archive it.
+          Each world is a private copy of the services your app talks to, built from a spec. Archive
+          it when you're done and its URLs stop working.
         </p>
       </header>
       <section className="section">
-        <InlineTextForm
-          key={actionData?.createdWorld}
-          intent="create-world"
-          label="Name"
-          input={{
-            id: "world-name",
-            name: "name",
-            maxLength: WORLD_NAME_MAX,
-            required: true,
-          }}
-          submitLabel="Create world"
-          variant="primary"
-          result={actionData}
-        >
-          <fieldset className="service-picker">
-            <legend className="visually-hidden">Services</legend>
-            {services.map((service) => (
-              <label key={service.name}>
-                <input type="checkbox" name="service" value={service.name} defaultChecked />
-                {service.title}
-              </label>
-            ))}
-          </fieldset>
-        </InlineTextForm>
-        <ActionError result={actionData} intent="archive-world" />
+        <div className="section-bar">
+          <p>
+            Create worlds with your own users, channels and apps through the{" "}
+            <a href="/docs#create">API</a>.
+          </p>
+          <FormDialog
+            key={actionData?.createdWorld}
+            intent="create-world"
+            title="New world"
+            trigger="New world"
+            triggerVariant="primary"
+            submitLabel="Create world"
+            result={actionData}
+          >
+            <Field
+              label="Name"
+              htmlFor="world-name"
+              hint="The world gets every service, each with its starter spec."
+            >
+              <input
+                className="input"
+                id="world-name"
+                name="name"
+                maxLength={WORLD_NAME_MAX}
+                required
+                autoComplete="off"
+              />
+            </Field>
+          </FormDialog>
+        </div>
         {worlds.length ? <WorldTable worlds={worlds} /> : <p className="empty">No worlds yet.</p>}
       </section>
     </article>
@@ -90,35 +83,24 @@ export default function Worlds({
 
 function WorldTable({ worlds }: { worlds: World[] }) {
   return (
-    <DataTable columns={["Name", "Services", "Id", "Created"]}>
+    <DataTable columns={["Id", "Name", "Aliases", "Services", "Created"]} actions={false}>
       {worlds.map((world) => (
         <tr key={world.id}>
           <td>
-            <a href={Object.values(world.services)[0]?.ui_url}>{world.name}</a>
-            {world.aliases.map((alias) => (
-              <a key={alias} className="alias-tag" href="/aliases">
-                {alias}
-              </a>
-            ))}
+            <a className="world-id" href={`/worlds/${world.id}`}>
+              {world.id}
+            </a>
           </td>
+          <td className="wrap">{world.name}</td>
           <td>
-            <ul className="world-services">
-              {Object.entries(world.services).map(([name, service]) => (
-                <li key={name}>
-                  <a href={service.ui_url}>{service.title}</a>
-                </li>
+            <span className="tags">
+              {world.aliases.map((alias) => (
+                <AliasTag key={alias} name={alias} />
               ))}
-            </ul>
+            </span>
           </td>
-          <td>
-            <code>{world.id}</code>
-          </td>
+          <td>{serviceTitles(world)}</td>
           <td>{dateFormat.format(new Date(world.created_at))}</td>
-          <td>
-            <RowAction intent="archive-world" name="worldId" value={world.id}>
-              Archive
-            </RowAction>
-          </td>
         </tr>
       ))}
     </DataTable>
