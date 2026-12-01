@@ -3,9 +3,10 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import type { DocsSearchEntry } from "./docs-search";
+import { googlePickerExamples } from "./google-picker-examples.server";
 import { endpointsByTag, fieldsOf, typeAnchor, typeGroups, type OpenApiDocument } from "./openapi";
 import { DocsContent, loader as docsLoader } from "./routes/docs";
-import { GooglePickerContent, googlePickerExamples } from "./routes/google-picker";
+import { GooglePickerContent } from "./routes/google-picker";
 import { JiraContent } from "./routes/jira";
 import { LinearContent } from "./routes/linear";
 import { SlackContent } from "./routes/slack";
