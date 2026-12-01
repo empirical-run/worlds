@@ -3,6 +3,7 @@ import { providersFor, type Provider } from "@worlds/db";
 import { workerContext } from "../../worker/context";
 import { Button, ButtonLink } from "../components/Button";
 import { Notice } from "../components/Notice";
+import { GitHubMark, GoogleMark } from "../components/ProviderMarks";
 import type { Route } from "./+types/account";
 
 export const meta = () => [{ title: "Account · Worlds" }, { name: "robots", content: "noindex" }];
@@ -67,16 +68,20 @@ function SignIn({ error, next }: { error: string | null; next: string }) {
   return (
     <header className="section hero">
       <h1>Sign in</h1>
-      <p className="lede">Sign in to create worlds and API keys.</p>
+      <p className="lede">Sign in to create worlds and API keys for your team.</p>
       {error && <Notice tone="error">{error}</Notice>}
-      <div className="actions">
-        <ButtonLink variant="primary" href={`/auth/google${query}`}>
-          Sign in with Google
+      <div className="actions sign-in-providers">
+        <ButtonLink href={`/auth/github${query}`}>
+          <GitHubMark />
+          Continue with GitHub
         </ButtonLink>
-        <ButtonLink href={`/auth/github${query}`}>Sign in with GitHub</ButtonLink>
+        <ButtonLink href={`/auth/google${query}`}>
+          <GoogleMark />
+          Continue with Google
+        </ButtonLink>
       </div>
       <p className="fine">
-        By signing in you agree to the <a href="/privacy">privacy policy</a>.
+        By continuing you agree to the <a href="/privacy">privacy policy</a>.
       </p>
     </header>
   );

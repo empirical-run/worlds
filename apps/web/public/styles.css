@@ -549,6 +549,20 @@ li strong {
   border-color: color-mix(in srgb, var(--danger) 85%, var(--ink));
 }
 
+.sign-in-providers {
+  display: grid;
+  grid-template-columns: minmax(max-content, 280px);
+  gap: 10px;
+}
+.sign-in-providers .button {
+  gap: 10px;
+}
+.provider-mark {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
 .section-num {
   display: flex;
   align-items: center;
