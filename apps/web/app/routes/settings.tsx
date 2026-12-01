@@ -1,5 +1,5 @@
 import { API_KEY_NAME_MAX, TEAM_NAME_MAX } from "@worlds/db";
-import type { ApiKey } from "makeworlds";
+import type { ApiKey, Member } from "makeworlds";
 
 import { requireAccount } from "../account.server";
 import { actionData, api, formText, orThrow } from "../api.server";
@@ -15,12 +15,20 @@ export const meta = () => [{ title: "Settings · Worlds" }, { name: "robots", co
 export async function loader({ request, context }: Route.LoaderArgs) {
   const account = requireAccount(context, request);
   const teamId = account.team.id;
-  const { api_keys: keys } = orThrow(
-    await api(context, request).GET("/api/teams/{teamId}/api-keys", {
-      params: { path: { teamId } },
-    }),
-  );
-  return { team: { id: account.team.id, name: account.team.name }, role: account.role, keys };
+  const client = api(context, request);
+  const params = { path: { teamId } };
+  const [keysResult, teamResult] = await Promise.all([
+    client.GET("/api/teams/{teamId}/api-keys", { params }),
+    client.GET("/api/teams/{teamId}", { params }),
+  ]);
+  const { api_keys: keys } = orThrow(keysResult);
+  const { members } = orThrow(teamResult);
+  return {
+    team: { id: account.team.id, name: account.team.name },
+    role: account.role,
+    keys,
+    members,
+  };
 }
 
 export async function action({ request, context }: Route.ActionArgs) {
@@ -56,7 +64,7 @@ export async function action({ request, context }: Route.ActionArgs) {
 }
 
 export default function Settings({
-  loaderData: { team, role, keys },
+  loaderData: { team, role, keys, members },
   actionData,
 }: Route.ComponentProps) {
   return (
@@ -152,6 +160,11 @@ export default function Settings({
           <p className="empty">No API keys yet.</p>
         )}
       </section>
+
+      <section className="section" id="members">
+        <h2>Members</h2>
+        <MemberTable members={members} />
+      </section>
     </article>
   );
 }
@@ -183,6 +196,20 @@ function KeyTable({ keys, result }: { keys: ApiKey[]; result?: ActionResult }) {
               </p>
             </FormDialog>
           </td>
+        </tr>
+      ))}
+    </DataTable>
+  );
+}
+
+function MemberTable({ members }: { members: Member[] }) {
+  return (
+    <DataTable columns={["Name", "Email", "Role"]} actions={false}>
+      {members.map((member) => (
+        <tr key={member.id}>
+          <td>{member.name ?? "—"}</td>
+          <td>{member.email}</td>
+          <td>{member.role === "owner" ? "Owner" : "Member"}</td>
         </tr>
       ))}
     </DataTable>

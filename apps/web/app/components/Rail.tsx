@@ -52,6 +52,22 @@ export function Rail({ account }: { account: RootData["account"] }) {
         </button>
       </div>
       <nav aria-label="Main">
+        {account && (
+          <>
+            <p className="rail-heading rail-team-heading" title={account.team.name}>
+              {account.team.name}
+            </p>
+            <NavLink className="rail-link" to="/worlds">
+              Worlds
+            </NavLink>
+            <NavLink className="rail-link" to="/aliases">
+              Aliases
+            </NavLink>
+            <NavLink className="rail-link" to="/settings">
+              Settings
+            </NavLink>
+          </>
+        )}
         <NavLink prefetch="intent" className="rail-link rail-home" to="/" end>
           Home
         </NavLink>
@@ -74,22 +90,7 @@ export function Rail({ account }: { account: RootData["account"] }) {
             </NavLink>
           </>
         )}
-        {account ? (
-          <>
-            <p className="rail-heading rail-team-heading" title={account.team.name}>
-              {account.team.name}
-            </p>
-            <NavLink className="rail-link" to="/worlds">
-              Worlds
-            </NavLink>
-            <NavLink className="rail-link" to="/aliases">
-              Aliases
-            </NavLink>
-            <NavLink className="rail-link" to="/settings">
-              Settings
-            </NavLink>
-          </>
-        ) : (
+        {!account && (
           <NavLink className="rail-link" to="/account">
             Sign in
           </NavLink>

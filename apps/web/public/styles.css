@@ -257,10 +257,13 @@ pre {
 }
 
 .rail-team-heading {
-  margin: 22px 0 2px;
+  margin: 0 0 2px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.rail-team-heading ~ .rail-home {
+  margin-top: 22px;
 }
 .rail-user {
   display: flex;
