@@ -27,14 +27,26 @@ export async function waitFor<T>(
   return undefined;
 }
 
+export const sessionToken =
+  process.env.WORLDS_SESSION_TOKEN ?? "smokesession0smokesession0smokesession0";
+
+export type Auth = { key: string } | { session: string };
+
 export async function api(
   method: string,
   path: string,
   body?: unknown,
+  { auth = { key: apiKey }, team }: { auth?: Auth; team?: string } = {},
 ): Promise<{ status: number; body: any }> {
   const response = await fetch(`${apiUrl}${path}`, {
     method,
-    headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
+    headers: {
+      ...("key" in auth
+        ? { authorization: `Bearer ${auth.key}` }
+        : { cookie: `worlds_session=${auth.session}`, origin: apiUrl }),
+      ...(team ? { "x-team-id": team } : {}),
+      "content-type": "application/json",
+    },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await response.text();

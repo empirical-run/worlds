@@ -9,8 +9,9 @@ import {
   ApiKeyListSchema,
   ApiKeyParamsSchema,
   TeamParamsSchema,
+  TeamHeaderSchema,
 } from "../schemas";
-import { accessibleTeam } from "../teams";
+import { teamInPath } from "../teams";
 
 const listApiKeys = createRoute({
   method: "get",
@@ -19,7 +20,7 @@ const listApiKeys = createRoute({
   summary: "List API keys",
   description: "Active keys of a team, newest first. Secrets are never returned.",
   security,
-  request: { params: TeamParamsSchema },
+  request: { headers: TeamHeaderSchema, params: TeamParamsSchema },
   responses: {
     200: jsonResponse("The team's keys", ApiKeyListSchema),
     401: errorResponse("Missing or invalid credentials"),
@@ -35,6 +36,7 @@ const createApiKey = createRoute({
   description: "Team members only, signed in. The response is the only time the secret is shown.",
   security,
   request: {
+    headers: TeamHeaderSchema,
     params: TeamParamsSchema,
     body: { required: true, content: { "application/json": { schema: ApiKeyCreateSchema } } },
   },
@@ -54,7 +56,7 @@ const revokeApiKey = createRoute({
   summary: "Revoke an API key",
   description: "Team members only, signed in. The key stops working immediately.",
   security,
-  request: { params: ApiKeyParamsSchema },
+  request: { headers: TeamHeaderSchema, params: ApiKeyParamsSchema },
   responses: {
     204: { description: "Revoked" },
     401: errorResponse("Missing or invalid credentials"),
@@ -80,7 +82,7 @@ const KEYS_NEED_SESSION =
 
 export const apiKeys = new OpenAPIHono<AppEnv>()
   .openapi(listApiKeys, async (c) => {
-    const access = await accessibleTeam(c.var.db, c.var.caller, c.req.valid("param").teamId);
+    const access = teamInPath(c.var.team, c.req.valid("param").teamId);
     if (!access) {
       return c.json(apiError("not_found", "No team with that id is visible to you."), 404);
     }
@@ -89,7 +91,7 @@ export const apiKeys = new OpenAPIHono<AppEnv>()
   })
   .openapi(createApiKey, async (c) => {
     const { caller } = c.var;
-    const access = await accessibleTeam(c.var.db, caller, c.req.valid("param").teamId);
+    const access = teamInPath(c.var.team, c.req.valid("param").teamId);
     if (!access) {
       return c.json(apiError("not_found", "No team with that id is visible to you."), 404);
     }
@@ -106,7 +108,7 @@ export const apiKeys = new OpenAPIHono<AppEnv>()
   })
   .openapi(revokeApiKey, async (c) => {
     const { teamId, keyId } = c.req.valid("param");
-    const access = await accessibleTeam(c.var.db, c.var.caller, teamId);
+    const access = teamInPath(c.var.team, teamId);
     if (!access) {
       return c.json(apiError("not_found", "No team with that id is visible to you."), 404);
     }

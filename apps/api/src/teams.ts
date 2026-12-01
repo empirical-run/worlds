@@ -10,12 +10,8 @@ export async function accessibleTeams(db: Db, caller: Caller): Promise<TeamAcces
   return team ? [{ team, role: null }] : [];
 }
 
-export async function accessibleTeam(
-  db: Db,
-  caller: Caller,
-  teamId: string,
-): Promise<TeamAccess | null> {
-  return (await accessibleTeams(db, caller)).find(({ team }) => team.id === teamId) ?? null;
+export function teamInPath(access: TeamAccess, teamId: string): TeamAccess | null {
+  return access.team.id === teamId ? access : null;
 }
 
 export function teamJson({ team, role }: TeamAccess) {
@@ -33,8 +29,5 @@ export async function visibleWorld(
   worldId: string,
 ): Promise<World | null> {
   const world = await liveWorld(c.var.db, worldId);
-  if (!world) {
-    return null;
-  }
-  return (await accessibleTeam(c.var.db, c.var.caller, world.teamId)) ? world : null;
+  return world?.teamId === c.var.team.team.id ? world : null;
 }

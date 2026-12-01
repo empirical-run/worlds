@@ -10,8 +10,9 @@ import {
   TeamParamsSchema,
   TeamSchema,
   TeamUpdateSchema,
+  TeamHeaderSchema,
 } from "../schemas";
-import { accessibleTeam, accessibleTeams, teamJson } from "../teams";
+import { accessibleTeams, teamInPath, teamJson } from "../teams";
 
 const listTeams = createRoute({
   method: "get",
@@ -51,7 +52,7 @@ const getTeam = createRoute({
   summary: "Get a team",
   description: "One team and its members.",
   security,
-  request: { params: TeamParamsSchema },
+  request: { headers: TeamHeaderSchema, params: TeamParamsSchema },
   responses: {
     200: jsonResponse("The team", TeamDetailSchema),
     401: errorResponse("Missing or invalid credentials"),
@@ -67,6 +68,7 @@ const updateTeam = createRoute({
   description: "Team owners only, signed in. API keys cannot change teams.",
   security,
   request: {
+    headers: TeamHeaderSchema,
     params: TeamParamsSchema,
     body: { required: true, content: { "application/json": { schema: TeamUpdateSchema } } },
   },
@@ -92,7 +94,7 @@ export const teams = new OpenAPIHono<AppEnv>()
     return c.json(teamJson({ team, role: "owner" }), 201);
   })
   .openapi(getTeam, async (c) => {
-    const access = await accessibleTeam(c.var.db, c.var.caller, c.req.valid("param").teamId);
+    const access = teamInPath(c.var.team, c.req.valid("param").teamId);
     if (!access) {
       return c.json(apiError("not_found", "No team with that id is visible to you."), 404);
     }
@@ -111,7 +113,7 @@ export const teams = new OpenAPIHono<AppEnv>()
     );
   })
   .openapi(updateTeam, async (c) => {
-    const access = await accessibleTeam(c.var.db, c.var.caller, c.req.valid("param").teamId);
+    const access = teamInPath(c.var.team, c.req.valid("param").teamId);
     if (!access) {
       return c.json(apiError("not_found", "No team with that id is visible to you."), 404);
     }

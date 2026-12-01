@@ -235,7 +235,7 @@ export const TeamHeaderSchema = z.object({
         name: "x-team-id",
         in: "header",
         description:
-          "The team to create in. Required when you are signed in and in several teams. An API key uses its own team.",
+          "The team the request acts in. Required when signed in. An API key acts in its own team, so it can leave this out; if sent, it must be the key's team.",
       },
       example: "team_k2v9x0q1m4s7d8f3a6b5",
     }),

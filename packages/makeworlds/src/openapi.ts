@@ -120,7 +120,10 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description The team the request acts in. Required when signed in. An API key acts in its own team, so it can leave this out; if sent, it must be the key's team. */
+                    "x-team-id"?: string;
+                };
                 path: {
                     teamId: string;
                 };
@@ -169,7 +172,10 @@ export interface paths {
         patch: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description The team the request acts in. Required when signed in. An API key acts in its own team, so it can leave this out; if sent, it must be the key's team. */
+                    "x-team-id"?: string;
+                };
                 path: {
                     teamId: string;
                 };
@@ -244,7 +250,10 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description The team the request acts in. Required when signed in. An API key acts in its own team, so it can leave this out; if sent, it must be the key's team. */
+                    "x-team-id"?: string;
+                };
                 path: {
                     teamId: string;
                 };
@@ -289,7 +298,10 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description The team the request acts in. Required when signed in. An API key acts in its own team, so it can leave this out; if sent, it must be the key's team. */
+                    "x-team-id"?: string;
+                };
                 path: {
                     teamId: string;
                 };
@@ -371,7 +383,10 @@ export interface paths {
         delete: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description The team the request acts in. Required when signed in. An API key acts in its own team, so it can leave this out; if sent, it must be the key's team. */
+                    "x-team-id"?: string;
+                };
                 path: {
                     teamId: string;
                     keyId: string;
@@ -435,7 +450,10 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description The team the request acts in. Required when signed in. An API key acts in its own team, so it can leave this out; if sent, it must be the key's team. */
+                    "x-team-id"?: string;
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -470,7 +488,7 @@ export interface paths {
             parameters: {
                 query?: never;
                 header?: {
-                    /** @description The team to create in. Required when you are signed in and in several teams. An API key uses its own team. */
+                    /** @description The team the request acts in. Required when signed in. An API key acts in its own team, so it can leave this out; if sent, it must be the key's team. */
                     "x-team-id"?: string;
                 };
                 path?: never;
@@ -491,7 +509,7 @@ export interface paths {
                         "application/json": components["schemas"]["WorldCreated"];
                     };
                 };
-                /** @description Invalid name, no service spec, an invalid Slack, Jira, Linear or Google Drive spec, or no x-team-id while in several teams */
+                /** @description Invalid name, no service spec, or an invalid Slack, Jira, Linear or Google Drive spec */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -509,7 +527,7 @@ export interface paths {
                         "application/json": components["schemas"]["ApiError"];
                     };
                 };
-                /** @description You are not in any team, or not in the x-team-id team */
+                /** @description No team with that id is visible to you */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -537,7 +555,10 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description The team the request acts in. Required when signed in. An API key acts in its own team, so it can leave this out; if sent, it must be the key's team. */
+                    "x-team-id"?: string;
+                };
                 path: {
                     worldId: string;
                 };
@@ -596,7 +617,10 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description The team the request acts in. Required when signed in. An API key acts in its own team, so it can leave this out; if sent, it must be the key's team. */
+                    "x-team-id"?: string;
+                };
                 path: {
                     worldId: string;
                 };
@@ -657,7 +681,10 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description The team the request acts in. Required when signed in. An API key acts in its own team, so it can leave this out; if sent, it must be the key's team. */
+                    "x-team-id"?: string;
+                };
                 path: {
                     worldId: string;
                 };
@@ -721,7 +748,10 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description The team the request acts in. Required when signed in. An API key acts in its own team, so it can leave this out; if sent, it must be the key's team. */
+                    "x-team-id"?: string;
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -755,7 +785,10 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description The team the request acts in. Required when signed in. An API key acts in its own team, so it can leave this out; if sent, it must be the key's team. */
+                    "x-team-id"?: string;
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -832,7 +865,10 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description The team the request acts in. Required when signed in. An API key acts in its own team, so it can leave this out; if sent, it must be the key's team. */
+                    "x-team-id"?: string;
+                };
                 path: {
                     name: string;
                 };
@@ -878,7 +914,10 @@ export interface paths {
         delete: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description The team the request acts in. Required when signed in. An API key acts in its own team, so it can leave this out; if sent, it must be the key's team. */
+                    "x-team-id"?: string;
+                };
                 path: {
                     name: string;
                 };
@@ -922,7 +961,10 @@ export interface paths {
         patch: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description The team the request acts in. Required when signed in. An API key acts in its own team, so it can leave this out; if sent, it must be the key's team. */
+                    "x-team-id"?: string;
+                };
                 path: {
                     name: string;
                 };

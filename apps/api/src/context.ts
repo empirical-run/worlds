@@ -12,7 +12,7 @@ export type Caller = { kind: "key"; key: ApiKey } | { kind: "user"; user: User }
 
 export type AppEnv = {
   Bindings: { DB: D1Database; WORLDS: WorldsControl; WORLDS_DOMAIN: string };
-  Variables: { db: Db; caller: Caller };
+  Variables: { db: Db; caller: Caller; team: TeamAccess };
 };
 
 export type TeamAccess = { team: Team; role: Membership["role"] | null };

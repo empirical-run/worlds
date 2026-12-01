@@ -28,7 +28,7 @@ import {
   WorldSchema,
   WorldSpecSchema,
 } from "../schemas";
-import { accessibleTeams, visibleWorld } from "../teams";
+import { visibleWorld } from "../teams";
 
 const listWorldsRoute = createRoute({
   method: "get",
@@ -37,6 +37,7 @@ const listWorldsRoute = createRoute({
   summary: "List worlds",
   description: "Worlds in the teams you can see, newest first. Archived worlds are not listed.",
   security,
+  request: { headers: TeamHeaderSchema },
   responses: {
     200: jsonResponse("Your worlds", WorldListSchema),
     401: errorResponse("Missing or invalid credentials"),
@@ -59,11 +60,9 @@ const createWorldRoute = createRoute({
       "The new world, with each service's effective spec (generated ids, credentials and tokens filled in)",
       WorldCreatedSchema,
     ),
-    400: errorResponse(
-      `Invalid name, no service spec, an invalid ${serviceTitles("or")} spec, or no x-team-id while in several teams`,
-    ),
+    400: errorResponse(`Invalid name, no service spec, or an invalid ${serviceTitles("or")} spec`),
     401: errorResponse("Missing or invalid credentials"),
-    404: errorResponse("You are not in any team, or not in the x-team-id team"),
+    404: errorResponse("No team with that id is visible to you"),
   },
 });
 
@@ -73,7 +72,7 @@ const getWorldRoute = createRoute({
   tags: ["Worlds"],
   summary: "Get a world",
   security,
-  request: { params: WorldParamsSchema },
+  request: { headers: TeamHeaderSchema, params: WorldParamsSchema },
   responses: {
     200: jsonResponse("The world", WorldSchema),
     401: errorResponse("Missing or invalid credentials"),
@@ -89,7 +88,7 @@ const getWorldSpecRoute = createRoute({
   description:
     "The spec the world was created from, with generated ids, credentials and tokens filled in. Create a world from it to get an identical one.",
   security,
-  request: { params: WorldParamsSchema },
+  request: { headers: TeamHeaderSchema, params: WorldParamsSchema },
   responses: {
     200: jsonResponse("The world's spec", WorldSpecSchema),
     401: errorResponse("Missing or invalid credentials"),
@@ -105,7 +104,7 @@ const archiveWorldRoute = createRoute({
   description:
     "Takes the world offline for good: it leaves the list, its URLs stop working and pending event deliveries are dropped. Archiving cannot be undone.",
   security,
-  request: { params: WorldParamsSchema },
+  request: { headers: TeamHeaderSchema, params: WorldParamsSchema },
   responses: {
     204: { description: "Archived" },
     401: errorResponse("Missing or invalid credentials"),
@@ -137,11 +136,7 @@ const NO_SERVICE = `A world needs a ${serviceTitles("or")} spec.`;
 
 export const worlds = new OpenAPIHono<AppEnv>()
   .openapi(listWorldsRoute, async (c) => {
-    const teams = await accessibleTeams(c.var.db, c.var.caller);
-    const found = await listWorlds(
-      c.var.db,
-      teams.map(({ team }) => team.id),
-    );
+    const found = await listWorlds(c.var.db, [c.var.team.team.id]);
     const names = await aliasNames(
       c.var.db,
       found.map((world) => world.id),
@@ -156,30 +151,8 @@ export const worlds = new OpenAPIHono<AppEnv>()
     );
   })
   .openapi(createWorldRoute, async (c) => {
-    const { caller, db } = c.var;
-    const body = c.req.valid("json");
-    const { name, services: specs } = body;
-    const teamId = c.req.valid("header")["x-team-id"];
-    const teams = await accessibleTeams(db, caller);
-    if (!teamId && teams.length > 1) {
-      return c.json(
-        apiError(
-          "invalid_request",
-          "You are in several teams. Send the world's team as an x-team-id header.",
-        ),
-        400,
-      );
-    }
-    const target = teamId ? teams.find(({ team }) => team.id === teamId) : teams[0];
-    if (!target) {
-      return c.json(
-        apiError(
-          "not_found",
-          teamId ? "No team with that id is visible to you." : "You are not in any team.",
-        ),
-        404,
-      );
-    }
+    const { caller, db, team } = c.var;
+    const { name, services: specs } = c.req.valid("json");
     const services = specifiedServices(specs);
     if (!services.length) {
       return c.json(apiError("invalid_request", NO_SERVICE), 400);
@@ -189,7 +162,7 @@ export const worlds = new OpenAPIHono<AppEnv>()
       return c.json(apiError("invalid_request", problem), 400);
     }
     const createdBy = caller.kind === "user" ? caller.user.id : null;
-    const world = await createWorld(db, target.team.id, createdBy, name, services);
+    const world = await createWorld(db, team.team.id, createdBy, name, services);
     const states = await c.env.WORLDS.setup(world.id, specs);
     const created = worldJson(world, c.env.WORLDS_DOMAIN, []);
     return c.json({ ...created, services: withSpecs(created.services, states) }, 201);

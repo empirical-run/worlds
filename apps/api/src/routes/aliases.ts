@@ -25,8 +25,9 @@ import {
   AliasParamsSchema,
   AliasSchema,
   AliasUpdateSchema,
+  TeamHeaderSchema,
 } from "../schemas";
-import { accessibleTeam, accessibleTeams, visibleWorld } from "../teams";
+import { visibleWorld } from "../teams";
 
 const listAliasesRoute = createRoute({
   method: "get",
@@ -35,6 +36,7 @@ const listAliasesRoute = createRoute({
   summary: "List aliases",
   description: "Aliases in the teams you can see, by name.",
   security,
+  request: { headers: TeamHeaderSchema },
   responses: {
     200: jsonResponse("Your aliases", AliasListSchema),
     401: errorResponse("Missing or invalid credentials"),
@@ -50,6 +52,7 @@ const createAliasRoute = createRoute({
     "Points a new alias at a world. The alias belongs to the world's team. Alias names are unique across all teams.",
   security,
   request: {
+    headers: TeamHeaderSchema,
     body: { required: true, content: { "application/json": { schema: AliasCreateSchema } } },
   },
   responses: {
@@ -68,7 +71,7 @@ const getAliasRoute = createRoute({
   summary: "Get an alias",
   description: "The alias with its change history.",
   security,
-  request: { params: AliasParamsSchema },
+  request: { headers: TeamHeaderSchema, params: AliasParamsSchema },
   responses: {
     200: jsonResponse("The alias", AliasDetailSchema),
     401: errorResponse("Missing or invalid credentials"),
@@ -85,6 +88,7 @@ const moveAliasRoute = createRoute({
     "Points the alias at another world in its team. Its URLs serve the new world from the next request. State does not move with it: OAuth installs and tokens stay in the old world.",
   security,
   request: {
+    headers: TeamHeaderSchema,
     params: AliasParamsSchema,
     body: { required: true, content: { "application/json": { schema: AliasUpdateSchema } } },
   },
@@ -104,7 +108,7 @@ const deleteAliasRoute = createRoute({
   description:
     "Its URLs stop working and the name is free for anyone to take. The team keeps the alias's history.",
   security,
-  request: { params: AliasParamsSchema },
+  request: { headers: TeamHeaderSchema, params: AliasParamsSchema },
   responses: {
     204: { description: "Deleted" },
     401: errorResponse("Missing or invalid credentials"),
@@ -117,11 +121,7 @@ const NO_WORLD = "No world with that id is visible to you.";
 
 export const aliases = new OpenAPIHono<AppEnv>()
   .openapi(listAliasesRoute, async (c) => {
-    const teams = await accessibleTeams(c.var.db, c.var.caller);
-    const found = await listAliases(
-      c.var.db,
-      teams.map(({ team }) => team.id),
-    );
+    const found = await listAliases(c.var.db, [c.var.team.team.id]);
     return c.json(
       { aliases: found.map((row) => aliasJson(row.alias, row.world, c.env.WORLDS_DOMAIN)) },
       200,
@@ -196,10 +196,7 @@ async function visibleAlias(
   name: string,
 ): Promise<AliasWithWorld | null> {
   const found = await aliasByName(c.var.db, name);
-  if (!found) {
-    return null;
-  }
-  return (await accessibleTeam(c.var.db, c.var.caller, found.alias.teamId)) ? found : null;
+  return found?.alias.teamId === c.var.team.team.id ? found : null;
 }
 
 async function presentAlias(
