@@ -188,6 +188,16 @@ pre {
 .rail-sublink::before {
   left: 14px;
 }
+.rail-subheading {
+  margin: 8px 0 0;
+  padding-left: 28px;
+  color: var(--ink-3);
+  font:
+    500 11px "Geist Mono",
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
 .rail-link:not(.rail-sublink)[aria-current="page"]:has(
     ~ .rail-sublink[aria-current="page"]
   )::before {

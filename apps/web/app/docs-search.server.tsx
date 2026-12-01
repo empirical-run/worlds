@@ -5,7 +5,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { DocsSearchEntry } from "./docs-search";
 import { endpointsByTag, fieldsOf, typeAnchor, typeGroups, type OpenApiDocument } from "./openapi";
 import { DocsContent, loader as docsLoader } from "./routes/docs";
-import { GooglePickerContent, loader as googlePickerLoader } from "./routes/google-picker";
+import { GooglePickerContent, googlePickerExamples } from "./routes/google-picker";
+import { JiraContent } from "./routes/jira";
+import { LinearContent } from "./routes/linear";
+import { SlackContent } from "./routes/slack";
 
 const SECTION = /<section[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g;
 const HEADING = /<h2[^>]*>([\s\S]*?)<\/h2>/;
@@ -79,13 +82,16 @@ function typeEntries(spec: OpenApiDocument): DocsSearchEntry[] {
 }
 
 export async function buildDocsSearchIndex(spec: OpenApiDocument): Promise<DocsSearchEntry[]> {
-  const [docs, googlePicker] = await Promise.all([docsLoader(), googlePickerLoader()]);
+  const [docs, googlePicker] = await Promise.all([docsLoader(), googlePickerExamples()]);
   return [
-    ...pageSections("Getting started", "/docs", <DocsContent {...docs} />),
+    ...pageSections("Get started", "/docs", <DocsContent {...docs} />),
+    ...pageSections("Slack", "/docs/slack", <SlackContent spec={spec} />),
+    ...pageSections("Jira", "/docs/jira", <JiraContent spec={spec} />),
+    ...pageSections("Linear", "/docs/linear", <LinearContent spec={spec} />),
     ...pageSections(
       "Google Picker",
       "/docs/google-picker",
-      <GooglePickerContent {...googlePicker} />,
+      <GooglePickerContent spec={spec} examples={googlePicker} />,
     ),
     ...endpointEntries(spec),
     ...typeEntries(spec),

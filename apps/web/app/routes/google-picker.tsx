@@ -1,7 +1,10 @@
+import { loadApiSpec } from "../api-spec.server";
 import { CodeBlock } from "../components/CodeBlock";
 import { Notice } from "../components/Notice";
 import { type RailHandle } from "../components/Rail";
+import { SERVICE_REFERENCE_LINKS, ServiceReference } from "../components/ServiceReference";
 import { highlight } from "../highlight.server";
+import type { OpenApiDocument } from "../openapi";
 import type { Route } from "./+types/google-picker";
 
 export const headers: Route.HeadersFunction = () => ({
@@ -15,7 +18,6 @@ export const handle: RailHandle = {
   railIndex: () => [
     {
       links: [
-        { id: "how", label: "How it works" },
         { id: "world", label: "Create a world" },
         { id: "sign-in", label: "Sign in" },
         { id: "load", label: "Open the Picker" },
@@ -24,6 +26,7 @@ export const handle: RailHandle = {
         { id: "csp", label: "Content Security Policy" },
         { id: "headless", label: "Tests without a browser" },
         { id: "support", label: "What's supported" },
+        ...SERVICE_REFERENCE_LINKS,
       ],
     },
   ],
@@ -129,37 +132,6 @@ const fileCallback = `{
   }]
 }`;
 
-const docCallback = `{
-  "id": "1yj5mTaLERFlULDag-jnVliN9VAcwY9hRTKkzHfYcuRU",
-  "serviceId": "doc",
-  "mimeType": "application/vnd.google-apps.document",
-  "name": "Plan",
-  "description": "",
-  "type": "document",
-  "lastEditedUtc": 1795092130544,
-  "iconUrl": "https://drive-thirdparty.googleusercontent.com/16/type/application/vnd.google-apps.document",
-  "url": "https://{world}-google.makeworlds.dev/document/d/1yj5mTaLERFlULDag-jnVliN9VAcwY9hRTKkzHfYcuRU/edit?usp=drive_web",
-  "embedUrl": "https://{world}-google.makeworlds.dev/document/d/1yj5mTaLERFlULDag-jnVliN9VAcwY9hRTKkzHfYcuRU/preview",
-  "driveSuccess": true,
-  "sizeBytes": 7,
-  "isShared": true
-}`;
-
-const folderCallback = `{
-  "id": "1evalsFolder000000000000000001",
-  "serviceId": "docs",
-  "mimeType": "application/vnd.google-apps.folder",
-  "name": "evals",
-  "description": "",
-  "type": "folder",
-  "lastEditedUtc": 1795770581558,
-  "iconUrl": "https://drive-thirdparty.googleusercontent.com/16/type/application/vnd.google-apps.folder",
-  "url": "https://{world}-google.makeworlds.dev/drive/folders/1evalsFolder000000000000000001",
-  "embedUrl": "https://{world}-google.makeworlds.dev/embeddedfolderview?id=1evalsFolder000000000000000001",
-  "driveSuccess": true,
-  "parentId": "0ATiBAiKc4jyzBZpbgqPVA"
-}`;
-
 const cspExample = `Content-Security-Policy:
   script-src 'self' https://apis.google.com https://*.makeworlds.dev;
   frame-src https://docs.google.com https://*.makeworlds.dev;
@@ -174,27 +146,39 @@ const grantExample = `curl -X POST "https://{world}-google.makeworlds.dev/_world
     "file": "1evalsFolder000000000000000001"
   }'`;
 
-export async function loader() {
-  const [world, config, signIn, script, picker, file, doc, folder, csp, grant] = await Promise.all([
+export async function googlePickerExamples() {
+  const [world, config, signIn, script, picker, file, csp, grant] = await Promise.all([
     highlight(worldExample, "curl"),
     highlight(configExample, "ts"),
     highlight(signInExample, "ts"),
     highlight(scriptExample, "ts"),
     highlight(pickerExample, "ts"),
     highlight(fileCallback, "json"),
-    highlight(docCallback, "json"),
-    highlight(folderCallback, "json"),
     highlight(cspExample, "bash"),
     highlight(grantExample, "curl"),
   ]);
-  return { examples: { world, config, signIn, script, picker, file, doc, folder, csp, grant } };
+  return { world, config, signIn, script, picker, file, csp, grant };
+}
+
+export async function loader({ request, context }: Route.LoaderArgs) {
+  const [spec, examples] = await Promise.all([
+    loadApiSpec(context, request),
+    googlePickerExamples(),
+  ]);
+  return { spec, examples };
 }
 
 export default function GooglePicker({ loaderData }: Route.ComponentProps) {
-  return <GooglePickerContent examples={loaderData.examples} />;
+  return <GooglePickerContent {...loaderData} />;
 }
 
-export function GooglePickerContent({ examples }: Awaited<ReturnType<typeof loader>>) {
+export function GooglePickerContent({
+  spec,
+  examples,
+}: {
+  spec: OpenApiDocument;
+  examples: Awaited<ReturnType<typeof googlePickerExamples>>;
+}) {
   return (
     <article>
       <header className="section hero">
@@ -202,41 +186,10 @@ export function GooglePickerContent({ examples }: Awaited<ReturnType<typeof load
         <p className="lede">
           Test an app that asks for <code>drive.file</code> and lets people pick Drive files with
           the Google Picker. The world copies how real Google behaves, down to which files the app
-          can see after a pick.
+          can see after a pick. Apart from base URLs and credentials, your OAuth flow, Picker code
+          and Drive calls don&apos;t change.
         </p>
       </header>
-
-      <section className="section" id="how">
-        <h2>How it works</h2>
-        <p>
-          The Picker is not an HTTP API. It is a browser library: your page loads{" "}
-          <code>apis.google.com/js/api.js</code>, builds a picker, and Google opens an iframe where
-          the person picks files. The iframe posts the result back to your page, and Google records
-          on its servers that your app may now open those files. Only then can your backend read
-          them with the <code>drive.file</code> scope.
-        </p>
-        <p>A world does the same, on its own hosts:</p>
-        <ul>
-          <li>
-            <code>/js/api.js</code> on the world&apos;s accounts URL defines <code>gapi.load</code>{" "}
-            and <code>google.picker</code> with Google&apos;s class and method names.
-          </li>
-          <li>
-            <code>setVisible(true)</code> opens an iframe from the world. It lists the signed-in
-            user&apos;s files, then posts <code>loaded</code> and <code>picked</code> (or{" "}
-            <code>cancel</code>) to your callback.
-          </li>
-          <li>
-            A pick from a picker built with <code>setAppId</code> set to your app&apos;s project
-            number grants your app those files for that user. Drive v3 on the world&apos;s API URL
-            then shows them to your app&apos;s tokens.
-          </li>
-        </ul>
-        <p>
-          Apart from base URLs and credentials, your code doesn&apos;t change. That includes the
-          OAuth flow, the Picker code and the Drive calls.
-        </p>
-      </section>
 
       <section className="section" id="world">
         <h2>Create a world</h2>
@@ -301,13 +254,9 @@ export function GooglePickerContent({ examples }: Awaited<ReturnType<typeof load
         </p>
         <CodeBlock lines={examples.file} />
         <p>
-          A shared Google Doc has no <code>parentId</code> and is marked as shared:
+          A shared Google Doc has no <code>parentId</code> and is marked as shared; a folder has no{" "}
+          <code>sizeBytes</code>.
         </p>
-        <CodeBlock lines={examples.doc} />
-        <p>
-          A folder has no <code>sizeBytes</code>:
-        </p>
-        <CodeBlock lines={examples.folder} />
         <p>
           <code>driveSuccess: true</code> appears only when the pick granted the file, that is, when
           the picker had the right <code>setAppId</code>. Cancelling sends{" "}
@@ -387,11 +336,6 @@ export function GooglePickerContent({ examples }: Awaited<ReturnType<typeof load
           gives the app a file for a user, as picking it would:
         </p>
         <CodeBlock lines={examples.grant} />
-        <p>
-          <code>GET /_worlds/google/state</code> lists every file and grant, and{" "}
-          <code>POST /_worlds/google/files</code> adds files mid-test. Both are in the{" "}
-          <a href="/docs/api">API reference</a> under Google Drive world.
-        </p>
       </section>
 
       <section className="section" id="support">
@@ -409,14 +353,10 @@ export function GooglePickerContent({ examples }: Awaited<ReturnType<typeof load
             <strong>Not yet:</strong> the upload view, shared drives, <code>setParent</code> as a
             starting folder, the recently picked view, thumbnails and the grid layout.
           </li>
-          <li>
-            <strong>Not checked against Google yet:</strong> the <code>cancel</code> payload, and{" "}
-            <code>serviceId</code> and <code>type</code> for Sheets (<code>spread</code>,{" "}
-            <code>spreadsheet</code>) and Slides (<code>pres</code>, <code>presentation</code>).
-            Files, Docs and folders were checked against the real Picker.
-          </li>
         </ul>
       </section>
+
+      <ServiceReference spec={spec} service="google" urls="GoogleUrls" tag="Google Drive world" />
     </article>
   );
 }

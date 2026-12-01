@@ -58,9 +58,7 @@ await worlds.POST("/api/worlds/{worldId}/archive", { params: { path: { worldId: 
 
 ## World controls
 
-The `/_worlds/*` routes act inside a world, on its own hosts: post as a Slack user, share files, create and change Jira issues. Point a client at the world's host:
-
-A world has only the services it was created with, under `services`.
+The `/_worlds/*` routes act inside a world, on its own hosts: post as a Slack user, share files, create and change Jira issues. A world has only the services it was created with, under `services`. Point a client at the world's host:
 
 ```ts
 const { slack: slackService, jira: jiraService } = world.services;
@@ -85,20 +83,6 @@ await jira.POST("/_worlds/jira/issues", {
 Every [type](https://makeworlds.dev/docs/types) in the API is exported under the same name, such as `WorldCreate` (the `POST /api/worlds` body), `SlackSpec`, `SlackTeamSpec`, `JiraSpec`, `World` and `ApiError`. `paths` and `components` are exported for anything else.
 
 The OpenAPI document is included as `makeworlds/openapi.json`.
-
-## Develop
-
-The types are generated from the API's routes, so they match it exactly:
-
-```bash
-pnpm --filter makeworlds generate
-```
-
-CI fails when `openapi.json` or `src/openapi.ts` is out of date.
-
-## Release
-
-Bump `version` in `package.json` in the commit that changes the API, and push to `main`. After CI deploys, `.github/workflows/publish-npm.yml` publishes any version that isn't on npm yet (npm trusted publishing, no token), tags it `makeworlds@<version>` and creates a GitHub release listing the commits since the last one. When the API changes without a bump, the run shows a warning. Don't publish from a laptop.
 
 ## License
 

@@ -57,6 +57,7 @@ const METHODS = ["get", "post", "put", "patch", "delete"];
 
 export function endpointsByTag(spec: OpenApiDocument): [string, Endpoint[]][] {
   const groups = new Map<string, Endpoint[]>();
+  const anchors = new Set<string>();
   for (const [path, item] of Object.entries(spec.paths)) {
     for (const method of METHODS) {
       const operation = item[method];
@@ -64,12 +65,10 @@ export function endpointsByTag(spec: OpenApiDocument): [string, Endpoint[]][] {
         continue;
       }
       const tag = operation.tags?.[0] ?? "Other";
-      const endpoint = {
-        method,
-        path,
-        operation,
-        anchor: slug(operation.summary ?? `${method} ${path}`),
-      };
+      const title = slug(operation.summary ?? `${method} ${path}`);
+      const anchor = anchors.has(title) ? slug(`${tag} ${title}`) : title;
+      anchors.add(anchor);
+      const endpoint = { method, path, operation, anchor };
       groups.set(tag, [...(groups.get(tag) ?? []), endpoint]);
     }
   }

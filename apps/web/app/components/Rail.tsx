@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useMatches } from "react-router";
 
 import type { RootData } from "../root";
@@ -11,6 +11,26 @@ export type RailHandle = {
   railIndex?: (data: unknown) => RailIndexGroup[];
   numberedRailIndex?: boolean;
 };
+
+const DOCS_NAV: { heading?: string; links: { to: string; label: string }[] }[] = [
+  { links: [{ to: "/docs", label: "Get started" }] },
+  {
+    heading: "Reference",
+    links: [
+      { to: "/docs/api", label: "API" },
+      { to: "/docs/types", label: "Types" },
+    ],
+  },
+  {
+    heading: "Services",
+    links: [
+      { to: "/docs/slack", label: "Slack" },
+      { to: "/docs/jira", label: "Jira" },
+      { to: "/docs/linear", label: "Linear" },
+      { to: "/docs/google-picker", label: "Google Picker" },
+    ],
+  },
+];
 
 export function Rail({ account }: { account: RootData["account"] }) {
   const matches = useMatches();
@@ -82,22 +102,17 @@ export function Rail({ account }: { account: RootData["account"] }) {
         <NavLink prefetch="intent" className="rail-link" to="/docs">
           Docs
         </NavLink>
-        {pathname.startsWith("/docs") && (
-          <>
-            <NavLink prefetch="intent" className="rail-link rail-sublink" to="/docs" end>
-              Getting started
-            </NavLink>
-            <NavLink prefetch="intent" className="rail-link rail-sublink" to="/docs/api">
-              API reference
-            </NavLink>
-            <NavLink prefetch="intent" className="rail-link rail-sublink" to="/docs/types">
-              Types
-            </NavLink>
-            <NavLink prefetch="intent" className="rail-link rail-sublink" to="/docs/google-picker">
-              Google Picker
-            </NavLink>
-          </>
-        )}
+        {pathname.startsWith("/docs") &&
+          DOCS_NAV.map(({ heading, links }) => (
+            <Fragment key={heading ?? "start"}>
+              {heading && <p className="rail-subheading">{heading}</p>}
+              {links.map(({ to, label }) => (
+                <NavLink key={to} prefetch="intent" className="rail-link rail-sublink" to={to} end>
+                  {label}
+                </NavLink>
+              ))}
+            </Fragment>
+          ))}
         {!account && (
           <NavLink className="rail-link" to="/account">
             Sign in
