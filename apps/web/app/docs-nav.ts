@@ -7,6 +7,7 @@ export const DOCS_NAV: DocsNavGroup[] = [
     links: [
       { to: "/docs/api", label: "API" },
       { to: "/docs/types", label: "Types" },
+      { to: "/docs/client", label: "TypeScript client" },
     ],
   },
   {

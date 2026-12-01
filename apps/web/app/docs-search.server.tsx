@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { DocsSearchEntry } from "./docs-search";
 import { googlePickerExamples } from "./google-picker-examples.server";
 import { endpointsByTag, fieldsOf, typeAnchor, typeGroups, type OpenApiDocument } from "./openapi";
+import { ClientContent, loader as clientLoader } from "./routes/client";
 import { DocsContent, loader as docsLoader } from "./routes/docs";
 import { GooglePickerContent } from "./routes/google-picker";
 import { JiraContent } from "./routes/jira";
@@ -83,9 +84,14 @@ function typeEntries(spec: OpenApiDocument): DocsSearchEntry[] {
 }
 
 export async function buildDocsSearchIndex(spec: OpenApiDocument): Promise<DocsSearchEntry[]> {
-  const [docs, googlePicker] = await Promise.all([docsLoader(), googlePickerExamples()]);
+  const [docs, client, googlePicker] = await Promise.all([
+    docsLoader(),
+    clientLoader(),
+    googlePickerExamples(),
+  ]);
   return [
     ...pageSections("Get started", "/docs", <DocsContent {...docs} />),
+    ...pageSections("TypeScript client", "/docs/client", <ClientContent {...client} />),
     ...pageSections("Slack", "/docs/slack", <SlackContent spec={spec} />),
     ...pageSections("Jira", "/docs/jira", <JiraContent spec={spec} />),
     ...pageSections("Linear", "/docs/linear", <LinearContent spec={spec} />),

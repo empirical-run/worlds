@@ -135,9 +135,8 @@ export function DocsContent({ examples }: Awaited<ReturnType<typeof loader>>) {
       <section className="section" id="drive">
         <h2>Drive the world</h2>
         <p>
-          Tests act in a world the way its users would. <code>makeworlds</code> is a typed client
-          for the <a href="/docs/api">API</a>, with every request and response in{" "}
-          <a href="/docs/types">Types</a>.
+          Tests act in a world the way its users would. <a href="/docs/client">makeworlds</a> is a
+          typed client for the <a href="/docs/api">API</a>.
         </p>
         <CodeBlock lines={examples.install} />
         <p>

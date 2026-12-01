@@ -5,6 +5,7 @@ export default [
   route("docs", "routes/docs.tsx"),
   route("docs/api", "routes/api-reference.tsx"),
   route("docs/types", "routes/types.tsx"),
+  route("docs/client", "routes/client.tsx"),
   route("docs/slack", "routes/slack.tsx"),
   route("docs/jira", "routes/jira.tsx"),
   route("docs/linear", "routes/linear.tsx"),
