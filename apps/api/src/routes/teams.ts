@@ -1,9 +1,10 @@
 import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
 import { apiError, errorResponse, jsonResponse, security } from "@worlds/contract";
-import { createTeam, membersOf, renameTeam } from "@worlds/db";
+import { createTeam, membersOf, removeMember, renameTeam } from "@worlds/db";
 
 import type { AppEnv } from "../context";
 import {
+  MemberParamsSchema,
   TeamCreateSchema,
   TeamDetailSchema,
   TeamListSchema,
@@ -79,6 +80,24 @@ const updateTeam = createRoute({
   },
 });
 
+const removeMemberRoute = createRoute({
+  method: "delete",
+  path: "/api/team/members/{userId}",
+  tags: ["Teams"],
+  summary: "Remove a member",
+  description:
+    "Owners remove anyone, and anyone removes themselves to leave the team. A team always keeps an owner, so its last owner can't be removed. Signed in only. API keys cannot change members.",
+  security,
+  request: { headers: TeamHeaderSchema, params: MemberParamsSchema },
+  responses: {
+    204: { description: "Removed" },
+    401: errorResponse("Missing or invalid credentials"),
+    403: errorResponse("Removing someone else without being an owner, or called with an API key"),
+    404: errorResponse("No such member in the team"),
+    409: errorResponse("The member is the team's last owner"),
+  },
+});
+
 export const teams = new OpenAPIHono<AppEnv>()
   .openapi(listTeams, async (c) => {
     const visible = await accessibleTeams(c.var.db, c.var.caller);
@@ -121,4 +140,25 @@ export const teams = new OpenAPIHono<AppEnv>()
     const { name } = c.req.valid("json");
     const team = await renameTeam(c.var.db, access.team.id, name);
     return c.json(teamJson({ ...access, team }), 200);
+  })
+  .openapi(removeMemberRoute, async (c) => {
+    const { caller, team } = c.var;
+    if (caller.kind === "key") {
+      return c.json(apiError("forbidden", "API keys cannot change members. Sign in."), 403);
+    }
+    const { userId } = c.req.valid("param");
+    if (userId !== caller.user.id && team.role !== "owner") {
+      return c.json(apiError("forbidden", "Only team owners can remove other members."), 403);
+    }
+    const removal = await removeMember(c.var.db, team.team.id, userId);
+    if (removal === "not_member") {
+      return c.json(apiError("not_found", "No member with that id in the team."), 404);
+    }
+    if (removal === "last_owner") {
+      return c.json(
+        apiError("last_owner", "A team needs an owner, and this is its last one."),
+        409,
+      );
+    }
+    return c.body(null, 204);
   });

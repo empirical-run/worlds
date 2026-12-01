@@ -4892,6 +4892,89 @@
         }
       }
     },
+    "/api/team/members/{userId}": {
+      "delete": {
+        "tags": [
+          "Teams"
+        ],
+        "summary": "Remove a member",
+        "description": "Owners remove anyone, and anyone removes themselves to leave the team. A team always keeps an owner, so its last owner can't be removed. Signed in only. API keys cannot change members.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "user_p0r7w2c9n5h1j4k8l3m6"
+            },
+            "required": true,
+            "name": "userId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "example": "team_k2v9x0q1m4s7d8f3a6b5"
+            },
+            "required": false,
+            "name": "x-team-id",
+            "in": "header",
+            "description": "The team the request acts in. Required when signed in. An API key acts in its own team, so it can leave this out; if sent, it must be the key's team."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Removing someone else without being an owner, or called with an API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such member in the team",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The member is the team's last owner",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/team/api-keys": {
       "get": {
         "tags": [

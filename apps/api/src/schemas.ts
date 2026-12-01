@@ -39,6 +39,12 @@ export const MemberSchema = z
   })
   .openapi("Member", { description: "A person in a team." });
 
+export const MemberParamsSchema = z.object({
+  userId: z
+    .string()
+    .openapi({ param: { name: "userId", in: "path" }, example: "user_p0r7w2c9n5h1j4k8l3m6" }),
+});
+
 export const TeamDetailSchema = TeamSchema.extend({ members: z.array(MemberSchema) }).openapi(
   "TeamDetail",
   { description: "A team with its members." },

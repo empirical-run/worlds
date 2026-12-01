@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, inArray, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, exists, gt, inArray, isNull, ne, or } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 
 import { randomToken, sha256 } from "./crypto";
@@ -403,3 +403,36 @@ export async function aliasHistory(db: Db, teamId: string, name: string) {
 }
 
 export type AliasHistoryEntry = Awaited<ReturnType<typeof aliasHistory>>[number];
+
+export type MemberRemoval = "removed" | "not_member" | "last_owner";
+
+export async function removeMember(db: Db, teamId: string, userId: string): Promise<MemberRemoval> {
+  const otherOwners = db
+    .select({ userId: memberships.userId })
+    .from(memberships)
+    .where(
+      and(
+        eq(memberships.teamId, teamId),
+        eq(memberships.role, "owner"),
+        ne(memberships.userId, userId),
+      ),
+    );
+  const removed = await db
+    .delete(memberships)
+    .where(
+      and(
+        eq(memberships.teamId, teamId),
+        eq(memberships.userId, userId),
+        or(ne(memberships.role, "owner"), exists(otherOwners)),
+      ),
+    )
+    .returning({ userId: memberships.userId });
+  if (removed.length) {
+    return "removed";
+  }
+  const [still] = await db
+    .select({ role: memberships.role })
+    .from(memberships)
+    .where(and(eq(memberships.teamId, teamId), eq(memberships.userId, userId)));
+  return still ? "last_owner" : "not_member";
+}
