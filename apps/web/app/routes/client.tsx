@@ -1,6 +1,7 @@
 import { CodeBlock } from "../components/CodeBlock";
-import { type RailHandle } from "../components/Rail";
+import { outlineRailHandle } from "../components/Rail";
 import { highlight } from "../highlight.server";
+import { pageOutline } from "../page-outline.server";
 import type { Route } from "./+types/client";
 
 export const headers: Route.HeadersFunction = () => ({
@@ -10,18 +11,7 @@ export const headers: Route.HeadersFunction = () => ({
 
 export const meta = () => [{ title: "TypeScript client · Worlds" }];
 
-export const handle: RailHandle = {
-  railIndex: () => [
-    {
-      links: [
-        { id: "install", label: "Install" },
-        { id: "calls", label: "Make calls" },
-        { id: "controls", label: "World controls" },
-        { id: "types", label: "Types" },
-      ],
-    },
-  ],
-};
+export const handle = outlineRailHandle;
 
 const setupExample = `import { createClient } from "makeworlds";
 
@@ -61,7 +51,7 @@ await control.POST("/_worlds/slack/act", {
 
 const typesExample = `import type { World, WorldCreate, SlackSpec, ApiError } from "makeworlds";`;
 
-export async function loader() {
+async function highlightExamples() {
   const [install, setup, call, control, types] = await Promise.all([
     highlight("npm install makeworlds", "bash"),
     highlight(setupExample, "ts"),
@@ -69,14 +59,23 @@ export async function loader() {
     highlight(controlExample, "ts"),
     highlight(typesExample, "ts"),
   ]);
-  return { examples: { install, setup, call, control, types } };
+  return { install, setup, call, control, types };
 }
 
 export default function Client({ loaderData }: Route.ComponentProps) {
   return <ClientContent examples={loaderData.examples} />;
 }
 
-export function ClientContent({ examples }: Awaited<ReturnType<typeof loader>>) {
+export async function loader() {
+  const examples = await highlightExamples();
+  return { examples, outline: pageOutline(<ClientContent examples={examples} />) };
+}
+
+export function ClientContent({
+  examples,
+}: {
+  examples: Awaited<ReturnType<typeof highlightExamples>>;
+}) {
   return (
     <article>
       <header className="section hero">

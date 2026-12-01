@@ -1,7 +1,8 @@
 import { loadApiSpec } from "../api-spec.server";
-import { type RailHandle } from "../components/Rail";
-import { SERVICE_REFERENCE_LINKS, ServiceReference } from "../components/ServiceReference";
+import { outlineRailHandle } from "../components/Rail";
+import { ServiceReference } from "../components/ServiceReference";
 import type { OpenApiDocument } from "../openapi";
+import { pageOutline } from "../page-outline.server";
 import type { Route } from "./+types/linear";
 
 export const headers: Route.HeadersFunction = () => ({
@@ -12,20 +13,11 @@ export const headers: Route.HeadersFunction = () => ({
 export const meta = () => [{ title: "Linear · Worlds" }];
 
 export async function loader({ request, context }: Route.LoaderArgs) {
-  return { spec: await loadApiSpec(context, request) };
+  const spec = await loadApiSpec(context, request);
+  return { spec, outline: pageOutline(<LinearContent spec={spec} />) };
 }
 
-export const handle: RailHandle = {
-  railIndex: () => [
-    {
-      links: [
-        { id: "oauth", label: "Sign in and call Linear" },
-        { id: "webhooks", label: "Webhooks" },
-        ...SERVICE_REFERENCE_LINKS,
-      ],
-    },
-  ],
-};
+export const handle = outlineRailHandle;
 
 export default function Linear({ loaderData }: Route.ComponentProps) {
   return <LinearContent spec={loaderData.spec} />;

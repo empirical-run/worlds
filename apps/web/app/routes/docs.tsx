@@ -1,6 +1,7 @@
 import { CodeBlock } from "../components/CodeBlock";
-import { type RailHandle } from "../components/Rail";
+import { outlineRailHandle } from "../components/Rail";
 import { highlight } from "../highlight.server";
+import { pageOutline } from "../page-outline.server";
 import type { Route } from "./+types/docs";
 
 export const headers: Route.HeadersFunction = () => ({
@@ -10,18 +11,7 @@ export const headers: Route.HeadersFunction = () => ({
 
 export const meta = () => [{ title: "Get started · Worlds" }];
 
-export const handle: RailHandle = {
-  railIndex: () => [
-    {
-      links: [
-        { id: "create", label: "Create a world" },
-        { id: "base-url", label: "Point your app at it" },
-        { id: "drive", label: "Drive the world" },
-        { id: "aliases", label: "Keep URLs fixed" },
-      ],
-    },
-  ],
-};
+export const handle = outlineRailHandle;
 
 const createExample = `curl -X POST https://makeworlds.dev/api/worlds \\
   -H "Authorization: Bearer $WORLDS_API_KEY" \\
@@ -80,7 +70,7 @@ curl -X PATCH https://makeworlds.dev/api/aliases/staging \\
   -H "content-type: application/json" \\
   -d '{ "world_id": "world_p7c3n8w2j5" }'`;
 
-export async function loader() {
+async function highlightExamples() {
   const [create, webClient, install, drive, alias] = await Promise.all([
     highlight(createExample, "curl"),
     highlight(webClientExample, "ts"),
@@ -88,14 +78,23 @@ export async function loader() {
     highlight(driveExample, "ts"),
     highlight(aliasExample, "curl"),
   ]);
-  return { examples: { create, webClient, install, drive, alias } };
+  return { create, webClient, install, drive, alias };
 }
 
 export default function Docs({ loaderData }: Route.ComponentProps) {
   return <DocsContent examples={loaderData.examples} />;
 }
 
-export function DocsContent({ examples }: Awaited<ReturnType<typeof loader>>) {
+export async function loader() {
+  const examples = await highlightExamples();
+  return { examples, outline: pageOutline(<DocsContent examples={examples} />) };
+}
+
+export function DocsContent({
+  examples,
+}: {
+  examples: Awaited<ReturnType<typeof highlightExamples>>;
+}) {
   return (
     <article>
       <header className="section hero">

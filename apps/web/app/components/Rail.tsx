@@ -14,6 +14,12 @@ export type RailHandle = {
   numberedRailIndex?: boolean;
 };
 
+export type OutlineData = { outline: RailIndexLink[] };
+
+export const outlineRailHandle: RailHandle = {
+  railIndex: (data) => [{ links: (data as OutlineData).outline }],
+};
+
 export function Rail({ account }: { account: RootData["account"] }) {
   const matches = useMatches();
   const { pathname, key: locationKey } = useLocation();

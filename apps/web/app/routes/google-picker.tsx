@@ -1,10 +1,11 @@
 import { loadApiSpec } from "../api-spec.server";
 import { CodeBlock } from "../components/CodeBlock";
 import { Notice } from "../components/Notice";
-import { type RailHandle } from "../components/Rail";
-import { SERVICE_REFERENCE_LINKS, ServiceReference } from "../components/ServiceReference";
+import { outlineRailHandle } from "../components/Rail";
+import { ServiceReference } from "../components/ServiceReference";
 import { googlePickerExamples } from "../google-picker-examples.server";
 import type { OpenApiDocument } from "../openapi";
+import { pageOutline } from "../page-outline.server";
 import type { Route } from "./+types/google-picker";
 
 export const headers: Route.HeadersFunction = () => ({
@@ -14,30 +15,18 @@ export const headers: Route.HeadersFunction = () => ({
 
 export const meta = () => [{ title: "Google Picker · Worlds" }];
 
-export const handle: RailHandle = {
-  railIndex: () => [
-    {
-      links: [
-        { id: "world", label: "Create a world" },
-        { id: "sign-in", label: "Sign in" },
-        { id: "load", label: "Open the Picker" },
-        { id: "callback", label: "Callback data" },
-        { id: "grants", label: "What the app can see" },
-        { id: "csp", label: "Content Security Policy" },
-        { id: "headless", label: "Tests without a browser" },
-        { id: "support", label: "What's supported" },
-        ...SERVICE_REFERENCE_LINKS,
-      ],
-    },
-  ],
-};
+export const handle = outlineRailHandle;
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const [spec, examples] = await Promise.all([
     loadApiSpec(context, request),
     googlePickerExamples(),
   ]);
-  return { spec, examples };
+  return {
+    spec,
+    examples,
+    outline: pageOutline(<GooglePickerContent spec={spec} examples={examples} />),
+  };
 }
 
 export default function GooglePicker({ loaderData }: Route.ComponentProps) {

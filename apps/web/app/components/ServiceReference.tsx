@@ -1,11 +1,6 @@
 import { endpointsByTag, type OpenApiDocument } from "../openapi";
 import { SchemaFields } from "./ApiSchema";
 
-export const SERVICE_REFERENCE_LINKS = [
-  { id: "urls", label: "URLs" },
-  { id: "controls", label: "Control routes" },
-];
-
 export function ServiceReference({
   spec,
   service,
