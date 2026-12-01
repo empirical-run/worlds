@@ -3,6 +3,7 @@ import { NavLink, useLocation, useMatches } from "react-router";
 
 import type { RootData } from "../root";
 import { teamPath } from "../teams";
+import { CommandPalette } from "./CommandPalette";
 import { Logo } from "./Logo";
 
 export type RailIndexLink = { id: string; label: string };
@@ -59,18 +60,21 @@ export function Rail({ account }: { account: RootData["account"] }) {
           <Logo />
           Worlds
         </a>
-        <button
-          className="rail-toggle"
-          type="button"
-          aria-expanded={sheetOpen}
-          aria-controls="rail"
-          aria-label={sheetOpen ? "Close menu" : "Open menu"}
-          onClick={() => setSheetOpen((open) => !open)}
-        >
-          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-            {sheetOpen ? <path d="M5 5l10 10M15 5L5 15" /> : <path d="M3 6h14M3 10h14M3 14h14" />}
-          </svg>
-        </button>
+        <div className="rail-actions">
+          <CommandPalette account={account} />
+          <button
+            className="rail-toggle"
+            type="button"
+            aria-expanded={sheetOpen}
+            aria-controls="rail"
+            aria-label={sheetOpen ? "Close menu" : "Open menu"}
+            onClick={() => setSheetOpen((open) => !open)}
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+              {sheetOpen ? <path d="M5 5l10 10M15 5L5 15" /> : <path d="M3 6h14M3 10h14M3 14h14" />}
+            </svg>
+          </button>
+        </div>
       </div>
       <nav aria-label="Main">
         {account && (
