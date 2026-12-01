@@ -1,5 +1,5 @@
 import { API_KEY_NAME_MAX, TEAM_NAME_MAX } from "@worlds/db";
-import type { ApiKey, Member } from "makeworlds";
+import type { ApiKey, Invite, Member } from "makeworlds";
 
 import { requireTeam } from "../account.server";
 import { actionData, api, formText, orThrow } from "../api.server";
@@ -15,9 +15,10 @@ export const meta = () => [{ title: "Settings · Worlds" }, { name: "robots", co
 export async function loader({ request, context, params: { teamId } }: Route.LoaderArgs) {
   const { team, role } = requireTeam(context, request, teamId);
   const client = api(context, request, teamId);
-  const [keysResult, teamResult] = await Promise.all([
+  const [keysResult, teamResult, invitesResult] = await Promise.all([
     client.GET("/api/team/api-keys"),
     client.GET("/api/team"),
+    role === "owner" ? client.GET("/api/team/invites") : null,
   ]);
   const { api_keys: keys } = orThrow(keysResult);
   const { members } = orThrow(teamResult);
@@ -26,6 +27,7 @@ export async function loader({ request, context, params: { teamId } }: Route.Loa
     role,
     keys,
     members,
+    invites: invitesResult ? orThrow(invitesResult).invites : null,
   };
 }
 
@@ -55,11 +57,23 @@ export async function action({ request, context, params: { teamId } }: Route.Act
       }),
     );
   }
+  if (intent === "create-invite") {
+    return actionData(intent, await client.POST("/api/team/invites"), (invite) => ({
+      inviteUrl: invite.url,
+    }));
+  }
+  if (intent === "revoke-invite") {
+    const inviteId = formText(form, "inviteId");
+    return actionData(
+      intent,
+      await client.DELETE("/api/team/invites/{inviteId}", { params: { path: { inviteId } } }),
+    );
+  }
   throw new Response("Unknown action.", { status: 400 });
 }
 
 export default function Settings({
-  loaderData: { team, role, keys, members },
+  loaderData: { team, role, keys, members, invites },
   actionData,
 }: Route.ComponentProps) {
   return (
@@ -157,8 +171,52 @@ export default function Settings({
       </section>
 
       <section className="section" id="members">
-        <h2>Members</h2>
+        <div className="section-bar">
+          <div>
+            <h2>Members</h2>
+            <p>
+              {role === "owner"
+                ? "Invite people with a link. Anyone signed in who opens it in the next 7 days joins as a member."
+                : "Owners can invite people with a link."}
+            </p>
+          </div>
+          {role === "owner" && (
+            <FormDialog
+              key={actionData?.inviteUrl}
+              intent="create-invite"
+              title="New invite link"
+              trigger="Invite"
+              triggerVariant="primary"
+              submitLabel="Create link"
+              result={actionData}
+            >
+              <p>
+                Anyone signed in who opens the link in the next 7 days joins{" "}
+                <strong>{team.name}</strong> as a member. The link is shown once.
+              </p>
+            </FormDialog>
+          )}
+        </div>
+        {actionData?.inviteUrl && (
+          <Notice>
+            <p>
+              <strong>Copy the invite link now.</strong> You won't see it again.
+            </p>
+            <div className="secret">
+              <pre>
+                <code>{actionData.inviteUrl}</code>
+              </pre>
+              <CopyButton text={actionData.inviteUrl} />
+            </div>
+          </Notice>
+        )}
         <MemberTable members={members} />
+        {invites && invites.length > 0 && (
+          <>
+            <h3>Open invite links</h3>
+            <InviteTable invites={invites} members={members} result={actionData} />
+          </>
+        )}
       </section>
     </article>
   );
@@ -205,6 +263,43 @@ function MemberTable({ members }: { members: Member[] }) {
           <td>{member.name ?? "—"}</td>
           <td>{member.email}</td>
           <td>{member.role === "owner" ? "Owner" : "Member"}</td>
+        </tr>
+      ))}
+    </DataTable>
+  );
+}
+
+function InviteTable({
+  invites,
+  members,
+  result,
+}: {
+  invites: Invite[];
+  members: Member[];
+  result?: ActionResult;
+}) {
+  const names = new Map(members.map((member) => [member.id, member.name ?? member.email]));
+  return (
+    <DataTable columns={["Created by", "Created", "Expires"]}>
+      {invites.map((invite) => (
+        <tr key={invite.id}>
+          <td>{(invite.created_by && names.get(invite.created_by)) ?? "—"}</td>
+          <td>{dateFormat.format(new Date(invite.created_at))}</td>
+          <td>{dateFormat.format(new Date(invite.expires_at))}</td>
+          <td>
+            <FormDialog
+              intent="revoke-invite"
+              title="Revoke this invite link?"
+              trigger="Revoke"
+              triggerStyle="text"
+              submitLabel="Revoke link"
+              submitVariant="danger"
+              result={result}
+            >
+              <input type="hidden" name="inviteId" value={invite.id} />
+              <p>The link stops working. People who already joined stay in the team.</p>
+            </FormDialog>
+          </td>
         </tr>
       ))}
     </DataTable>

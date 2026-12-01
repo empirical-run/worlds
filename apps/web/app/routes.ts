@@ -9,6 +9,7 @@ export default [
   route("privacy", "routes/privacy.tsx"),
   route("account", "routes/account.tsx"),
   route("teams/new", "routes/new-team.tsx"),
+  route("invite/:token", "routes/invite.tsx"),
   ...prefix("teams/:teamId", [
     route("worlds", "routes/worlds.tsx"),
     route("worlds/:worldId", "routes/world.tsx"),

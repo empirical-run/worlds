@@ -4,6 +4,7 @@ export type ActionResult = {
   intent: string;
   error?: string;
   secret?: string;
+  inviteUrl?: string;
   createdWorld?: string;
   createdAlias?: string;
 };
