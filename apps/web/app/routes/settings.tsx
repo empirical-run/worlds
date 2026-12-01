@@ -1,7 +1,8 @@
 import { API_KEY_NAME_MAX, TEAM_NAME_MAX } from "@worlds/db";
 import type { ApiKey, Invite, Member } from "makeworlds";
+import { redirect } from "react-router";
 
-import { requireTeam } from "../account.server";
+import { requireAccount, requireTeam } from "../account.server";
 import { actionData, api, formText, orThrow } from "../api.server";
 import { CopyButton } from "../components/CopyButton";
 import { DataTable } from "../components/DataTable";
@@ -14,6 +15,7 @@ export const meta = () => [{ title: "Settings · Worlds" }, { name: "robots", co
 
 export async function loader({ request, context, params: { teamId } }: Route.LoaderArgs) {
   const { team, role } = requireTeam(context, request, teamId);
+  const { user } = requireAccount(context, request);
   const client = api(context, request, teamId);
   const [keysResult, teamResult, invitesResult] = await Promise.all([
     client.GET("/api/team/api-keys"),
@@ -25,6 +27,7 @@ export async function loader({ request, context, params: { teamId } }: Route.Loa
   return {
     team: { id: team.id, name: team.name },
     role,
+    me: user.id,
     keys,
     members,
     invites: invitesResult ? orThrow(invitesResult).invites : null,
@@ -57,6 +60,14 @@ export async function action({ request, context, params: { teamId } }: Route.Act
       }),
     );
   }
+  if (intent === "remove-member") {
+    const userId = formText(form, "userId");
+    const result = await client.DELETE("/api/team/members/{userId}", {
+      params: { path: { userId } },
+    });
+    const left = userId === requireAccount(context, request).user.id;
+    return result.error || !left ? actionData(intent, result) : redirect("/worlds");
+  }
   if (intent === "create-invite") {
     return actionData(intent, await client.POST("/api/team/invites"), (invite) => ({
       inviteUrl: invite.url,
@@ -73,7 +84,7 @@ export async function action({ request, context, params: { teamId } }: Route.Act
 }
 
 export default function Settings({
-  loaderData: { team, role, keys, members, invites },
+  loaderData: { team, role, me, keys, members, invites },
   actionData,
 }: Route.ComponentProps) {
   return (
@@ -176,7 +187,7 @@ export default function Settings({
             <h2>Members</h2>
             <p>
               {role === "owner"
-                ? "Invite people with a link. Anyone signed in who opens it in the next 7 days joins as a member."
+                ? "Invite people with a link. Anyone signed in who opens it in the next 7 days joins as a member. A team always keeps an owner."
                 : "Owners can invite people with a link."}
             </p>
           </div>
@@ -210,7 +221,13 @@ export default function Settings({
             </div>
           </Notice>
         )}
-        <MemberTable members={members} />
+        <MemberTable
+          members={members}
+          me={me}
+          owner={role === "owner"}
+          team={team.name}
+          result={actionData}
+        />
         {invites && invites.length > 0 && (
           <>
             <h3>Open invite links</h3>
@@ -255,17 +272,79 @@ function KeyTable({ keys, result }: { keys: ApiKey[]; result?: ActionResult }) {
   );
 }
 
-function MemberTable({ members }: { members: Member[] }) {
+function MemberTable({
+  members,
+  me,
+  owner,
+  team,
+  result,
+}: {
+  members: Member[];
+  me: string;
+  owner: boolean;
+  team: string;
+  result?: ActionResult;
+}) {
+  const owners = members.filter((member) => member.role === "owner").length;
   return (
-    <DataTable columns={["Name", "Email", "Role"]} actions={false}>
+    <DataTable columns={["Name", "Email", "Role"]}>
       {members.map((member) => (
         <tr key={member.id}>
           <td>{member.name ?? "—"}</td>
           <td>{member.email}</td>
           <td>{member.role === "owner" ? "Owner" : "Member"}</td>
+          <td>
+            <MemberAction
+              member={member}
+              self={member.id === me}
+              owner={owner}
+              lastOwner={member.role === "owner" && owners === 1}
+              team={team}
+              result={result}
+            />
+          </td>
         </tr>
       ))}
     </DataTable>
+  );
+}
+
+function MemberAction({
+  member,
+  self,
+  owner,
+  lastOwner,
+  team,
+  result,
+}: {
+  member: Member;
+  self: boolean;
+  owner: boolean;
+  lastOwner: boolean;
+  team: string;
+  result?: ActionResult;
+}) {
+  if (lastOwner || (!self && !owner)) {
+    return null;
+  }
+  const name = member.name ?? member.email;
+  return (
+    <FormDialog
+      intent="remove-member"
+      title={self ? `Leave ${team}?` : `Remove ${name}?`}
+      trigger={self ? "Leave" : "Remove"}
+      triggerStyle="text"
+      submitLabel={self ? "Leave team" : "Remove member"}
+      submitVariant="danger"
+      result={result}
+    >
+      <input type="hidden" name="userId" value={member.id} />
+      <p>
+        {self
+          ? `You lose access to ${team}'s worlds, aliases and API keys. An invite link brings you back.`
+          : `${name} loses access to ${team}'s worlds, aliases and API keys. Worlds and keys they created stay.`}
+      </p>
+    </FormDialog>
   );
 }
 
