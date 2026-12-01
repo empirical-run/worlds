@@ -771,13 +771,16 @@ code.world-id.archived {
 }
 .section-bar {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 24px;
   margin-bottom: 24px;
 }
 .section > .section-bar {
   max-width: none;
+}
+.section-bar:has(> div) {
+  align-items: flex-start;
 }
 .section-bar h2,
 .section-bar p {
