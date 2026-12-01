@@ -1206,25 +1206,62 @@ button:disabled {
   align-items: center;
   gap: 4px;
 }
-.search-trigger {
-  display: flex;
+.search-field,
+.search-button {
+  display: none;
+  cursor: pointer;
+}
+.search-field {
+  flex-basis: 100%;
   align-items: center;
   gap: 8px;
-  height: 32px;
-  padding: 0 8px;
+  height: 36px;
+  padding: 0 8px 0 10px;
   border: 1px solid var(--rule-strong);
-  border-radius: 6px;
-  background: none;
-  color: var(--ink-2);
-  cursor: pointer;
+  background: var(--surface);
+  color: var(--ink-3);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
   transition:
-    background-color 0.15s ease,
+    border-color 0.15s ease,
     color 0.15s ease;
 }
+.search-field-label {
+  flex: 1;
+}
+.search-button {
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink);
+  transition: background-color 0.15s ease;
+}
+.search-button .search-icon {
+  stroke-width: 1.2;
+}
 @media (hover: hover) {
-  .search-trigger:hover {
+  .search-field:hover {
+    border-color: var(--ink-3);
+    color: var(--ink-2);
+  }
+  .search-button:hover {
     background: var(--surface-2);
-    color: var(--ink);
+  }
+}
+@media (min-width: 1024px) {
+  .rail-top {
+    flex-wrap: wrap;
+    row-gap: 16px;
+    height: auto;
+    padding-block: 19px 20px;
+  }
+  .search-field {
+    display: flex;
   }
 }
 .search-icon {
@@ -1235,8 +1272,14 @@ button:disabled {
   stroke-linecap: round;
 }
 kbd {
+  min-width: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
   font-family: "Geist Mono", ui-monospace, monospace;
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
   color: var(--ink-3);
 }
 
@@ -1362,14 +1405,7 @@ kbd {
   }
 }
 @media (max-width: 1023.98px) {
-  .search-trigger {
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    border: 0;
-  }
-  .search-trigger kbd {
-    display: none;
+  .search-button {
+    display: grid;
   }
 }

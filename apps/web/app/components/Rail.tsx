@@ -4,7 +4,7 @@ import { NavLink, useLocation, useMatches } from "react-router";
 import { DOCS_NAV } from "../docs-nav";
 import type { RootData } from "../root";
 import { teamPath } from "../teams";
-import { CommandPalette } from "./CommandPalette";
+import { SearchButton, SearchField, useCommandPalette } from "./CommandPalette";
 import { Logo } from "./Logo";
 
 export type RailIndexLink = { id: string; label: string };
@@ -27,6 +27,7 @@ export function Rail({ account }: { account: RootData["account"] }) {
   const handle = leaf?.handle as RailHandle | undefined;
   const railIndex = handle?.railIndex?.(leaf?.loaderData);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const palette = useCommandPalette(account);
   useEffect(() => setSheetOpen(false), [locationKey]);
   useEffect(() => {
     if (!sheetOpen) {
@@ -48,7 +49,7 @@ export function Rail({ account }: { account: RootData["account"] }) {
           Worlds
         </a>
         <div className="rail-actions">
-          <CommandPalette account={account} />
+          <SearchButton palette={palette} />
           <button
             className="rail-toggle"
             type="button"
@@ -62,6 +63,8 @@ export function Rail({ account }: { account: RootData["account"] }) {
             </svg>
           </button>
         </div>
+        <SearchField palette={palette} />
+        {palette.dialog}
       </div>
       <nav aria-label="Main">
         {account && (

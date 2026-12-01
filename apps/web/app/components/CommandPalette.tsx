@@ -119,7 +119,7 @@ function useShortcutLabel() {
   return label;
 }
 
-export function CommandPalette({ account }: { account: RootData["account"] }) {
+export function useCommandPalette(account: RootData["account"]) {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -221,102 +221,124 @@ export function CommandPalette({ account }: { account: RootData["account"] }) {
 
   const searching = terms.length > 0;
   let position = 0;
-  return (
-    <>
-      <button
-        className="search-trigger"
-        type="button"
-        aria-label="Search"
-        aria-keyshortcuts="Meta+K Control+K /"
-        onClick={open}
-        onPointerEnter={load}
-        onFocus={load}
-      >
+  const dialogElement = (
+    <dialog ref={dialog} className="dialog palette" aria-label="Search and go to">
+      <div className="palette-search">
         <SearchIcon />
-        <kbd>{shortcut}</kbd>
-      </button>
-      <dialog ref={dialog} className="dialog palette" aria-label="Search and go to">
-        <div className="palette-search">
-          <SearchIcon />
-          <input
-            ref={input}
-            className="palette-input"
-            type="text"
-            role="combobox"
-            aria-expanded="true"
-            aria-controls={listId}
-            aria-activedescendant={items.length > 0 ? activeOptionId : undefined}
-            aria-autocomplete="list"
-            placeholder="Search docs or go to…"
-            autoComplete="off"
-            spellCheck={false}
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setActive(0);
-            }}
-            onKeyDown={onInputKeyDown}
-          />
-          <kbd>Esc</kbd>
-        </div>
-        <div className="palette-results" id={listId} role="listbox" aria-label="Results">
-          {groups.map((group) => (
-            <div className="palette-group" role="group" aria-label={group.title} key={group.title}>
-              <p className="palette-heading" aria-hidden="true">
-                {group.title}
-              </p>
-              {group.items.map((item) => {
-                const itemPosition = position++;
-                return (
-                  <Link
-                    key={`${item.href} ${item.hint ?? ""}`}
-                    id={optionId(itemPosition)}
-                    className="palette-option"
-                    role="option"
-                    aria-selected={itemPosition === activePosition}
-                    to={item.href}
-                    tabIndex={-1}
-                    onClick={close}
-                    onPointerMove={() => setActive(itemPosition)}
-                  >
-                    <span className="palette-option-title">
-                      <span>
-                        <Highlight text={item.title} terms={terms} />
-                      </span>
-                      {item.hint && <span className="palette-option-hint">{item.hint}</span>}
-                    </span>
-                    {item.snippet && (
-                      <span className="palette-option-snippet">
-                        <Highlight text={item.snippet} terms={terms} />
-                      </span>
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
-          ))}
-          {searching && (index.status === "loading" || index.status === "idle") && (
-            <div className="palette-group" aria-hidden="true">
-              <p className="palette-heading">Docs</p>
-              {Array.from({ length: SKELETON_ROWS }, (_, row) => (
-                <div className="palette-option palette-skeleton" key={row}>
-                  <span className="skeleton-bar skeleton-title" />
-                  <span className="skeleton-bar skeleton-text" />
-                </div>
-              ))}
-            </div>
-          )}
-          {searching && index.status === "error" && (
-            <p className="palette-status" role="alert">
-              Docs search failed to load. <TextButton onClick={load}>Try again</TextButton>
+        <input
+          ref={input}
+          className="palette-input"
+          type="text"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls={listId}
+          aria-activedescendant={items.length > 0 ? activeOptionId : undefined}
+          aria-autocomplete="list"
+          placeholder="Search docs or go to…"
+          autoComplete="off"
+          spellCheck={false}
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setActive(0);
+          }}
+          onKeyDown={onInputKeyDown}
+        />
+        <kbd>Esc</kbd>
+      </div>
+      <div className="palette-results" id={listId} role="listbox" aria-label="Results">
+        {groups.map((group) => (
+          <div className="palette-group" role="group" aria-label={group.title} key={group.title}>
+            <p className="palette-heading" aria-hidden="true">
+              {group.title}
             </p>
-          )}
-          {searching && index.status === "ready" && items.length === 0 && (
-            <p className="palette-status">No results for “{query.trim()}”.</p>
-          )}
-        </div>
-      </dialog>
-    </>
+            {group.items.map((item) => {
+              const itemPosition = position++;
+              return (
+                <Link
+                  key={`${item.href} ${item.hint ?? ""}`}
+                  id={optionId(itemPosition)}
+                  className="palette-option"
+                  role="option"
+                  aria-selected={itemPosition === activePosition}
+                  to={item.href}
+                  tabIndex={-1}
+                  onClick={close}
+                  onPointerMove={() => setActive(itemPosition)}
+                >
+                  <span className="palette-option-title">
+                    <span>
+                      <Highlight text={item.title} terms={terms} />
+                    </span>
+                    {item.hint && <span className="palette-option-hint">{item.hint}</span>}
+                  </span>
+                  {item.snippet && (
+                    <span className="palette-option-snippet">
+                      <Highlight text={item.snippet} terms={terms} />
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
+        {searching && (index.status === "loading" || index.status === "idle") && (
+          <div className="palette-group" aria-hidden="true">
+            <p className="palette-heading">Docs</p>
+            {Array.from({ length: SKELETON_ROWS }, (_, row) => (
+              <div className="palette-option palette-skeleton" key={row}>
+                <span className="skeleton-bar skeleton-title" />
+                <span className="skeleton-bar skeleton-text" />
+              </div>
+            ))}
+          </div>
+        )}
+        {searching && index.status === "error" && (
+          <p className="palette-status" role="alert">
+            Docs search failed to load. <TextButton onClick={load}>Try again</TextButton>
+          </p>
+        )}
+        {searching && index.status === "ready" && items.length === 0 && (
+          <p className="palette-status">No results for “{query.trim()}”.</p>
+        )}
+      </div>
+    </dialog>
+  );
+  return { open, load, shortcut, dialog: dialogElement };
+}
+
+export type CommandPalette = ReturnType<typeof useCommandPalette>;
+
+const TRIGGER_SHORTCUTS = "Meta+K Control+K /";
+
+export function SearchField({ palette }: { palette: CommandPalette }) {
+  return (
+    <button
+      className="search-field"
+      type="button"
+      aria-keyshortcuts={TRIGGER_SHORTCUTS}
+      onClick={palette.open}
+      onPointerEnter={palette.load}
+      onFocus={palette.load}
+    >
+      <SearchIcon />
+      <span className="search-field-label">Search docs</span>
+      <kbd>{palette.shortcut}</kbd>
+    </button>
+  );
+}
+
+export function SearchButton({ palette }: { palette: CommandPalette }) {
+  return (
+    <button
+      className="search-button"
+      type="button"
+      aria-label="Search"
+      aria-keyshortcuts={TRIGGER_SHORTCUTS}
+      onClick={palette.open}
+    >
+      <SearchIcon size={20} />
+    </button>
   );
 }
 
@@ -333,9 +355,9 @@ function Highlight({ text, terms }: { text: string; terms: string[] }) {
     .map((part, index) => (index % 2 === 1 ? <mark key={index}>{part}</mark> : part));
 }
 
-function SearchIcon() {
+function SearchIcon({ size = 16 }: { size?: number }) {
   return (
-    <svg className="search-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+    <svg className="search-icon" width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
       <circle cx="7" cy="7" r="4.75" />
       <path d="M10.5 10.5L14 14" />
     </svg>
