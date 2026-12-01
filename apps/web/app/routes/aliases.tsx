@@ -128,7 +128,7 @@ function AliasTable({ aliases, worlds }: { aliases: AliasDetail[]; worlds: World
               <WorldRef id={alias.world_id} world={worlds.get(alias.world_id)} />
             </td>
             <td>{latest && <LatestChange change={latest} worlds={worlds} />}</td>
-            <td>{latest && actorLabel(latest.changed_by)}</td>
+            <td className="wrap">{latest && actorLabel(latest.changed_by)}</td>
             <td>{latest && timeFormat.format(new Date(latest.created_at))}</td>
           </tr>
         );
