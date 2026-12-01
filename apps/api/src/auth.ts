@@ -15,6 +15,7 @@ import type { AppEnv, Caller, TeamAccess } from "./context";
 
 const PUBLIC_PATHS = new Set(["/api/openapi.json"]);
 const ACROSS_TEAMS_PATHS = new Set(["/api/teams"]);
+const ACROSS_TEAMS_PREFIX = "/api/invites/";
 export const TEAM_HEADER = "x-team-id";
 
 export const authenticate: MiddlewareHandler<AppEnv> = async (c, next) => {
@@ -42,7 +43,7 @@ export const authenticate: MiddlewareHandler<AppEnv> = async (c, next) => {
     );
   }
   c.set("caller", caller);
-  if (ACROSS_TEAMS_PATHS.has(c.req.path)) {
+  if (ACROSS_TEAMS_PATHS.has(c.req.path) || c.req.path.startsWith(ACROSS_TEAMS_PREFIX)) {
     return next();
   }
   const teamId = c.req.header(TEAM_HEADER);

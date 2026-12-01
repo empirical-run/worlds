@@ -91,6 +91,66 @@ export const ApiKeyCreatedSchema = ApiKeySchema.extend({
   }),
 }).openapi("ApiKeyCreated", { description: "A new API key with its secret." });
 
+export const InviteSchema = z
+  .object({
+    id: z.string().openapi({ example: "invite_p0r7w2c9n5h1j4k8l3m6" }),
+    team_id: z.string().openapi({ example: "team_k2v9x0q1m4s7d8f3a6b5" }),
+    created_by: z
+      .string()
+      .nullable()
+      .openapi({ description: "Id of the user who created the invite." }),
+    expires_at: z.iso.datetime(),
+    created_at: z.iso.datetime(),
+  })
+  .openapi("Invite", {
+    description:
+      "An invite link to a team. Anyone signed in who opens it before it expires joins the team as a member. The link is shown only when the invite is created.",
+  });
+
+export const InviteListSchema = z
+  .object({ invites: z.array(InviteSchema) })
+  .openapi("InviteList", { description: "The team's open invites, newest first." });
+
+export const InviteCreatedSchema = InviteSchema.extend({
+  token: z.string().openapi({
+    description: "The invite's secret. Shown only in this response.",
+    example: "wi_4fQ9zTb1Lx7mKc2RyV8nHs0dWq5ePj3uGa6oNi9E",
+  }),
+  url: z.url().openapi({
+    description: "The link to share. Shown only in this response.",
+    example: "https://makeworlds.dev/invite/wi_4fQ9zTb1Lx7mKc2RyV8nHs0dWq5ePj3uGa6oNi9E",
+  }),
+}).openapi("InviteCreated", { description: "A new invite with its link." });
+
+const InviteTeamSchema = z
+  .object({
+    id: z.string().openapi({ example: "team_k2v9x0q1m4s7d8f3a6b5" }),
+    name: z.string().openapi({ example: "Empirical" }),
+  })
+  .openapi("InviteTeam", { description: "The team an invite joins, as its link shows it." });
+
+export const InviteDetailsSchema = z
+  .object({
+    team: InviteTeamSchema,
+    expires_at: z.iso.datetime(),
+    member: z.boolean().openapi({ description: "Whether you are already in the team." }),
+  })
+  .openapi("InviteDetails", { description: "The team an invite link joins." });
+
+export const InviteParamsSchema = z.object({
+  inviteId: z.string().openapi({
+    param: { name: "inviteId", in: "path" },
+    example: "invite_p0r7w2c9n5h1j4k8l3m6",
+  }),
+});
+
+export const InviteTokenParamsSchema = z.object({
+  token: z.string().openapi({
+    param: { name: "token", in: "path" },
+    example: "wi_4fQ9zTb1Lx7mKc2RyV8nHs0dWq5ePj3uGa6oNi9E",
+  }),
+});
+
 export const WorldSchema = z
   .object({
     id: z.string().openapi({ example: "world_k2v9x0q1m4" }),

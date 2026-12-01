@@ -98,6 +98,24 @@ export const apiKeys = sqliteTable(
   (table) => [index("api_keys_team_id_idx").on(table.teamId)],
 );
 
+export const invites = sqliteTable(
+  "invites",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => newId("invite")),
+    teamId: text("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    createdBy: text("created_by").references(() => users.id, { onDelete: "set null" }),
+    tokenHash: text("token_hash").notNull().unique(),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+    revokedAt: integer("revoked_at", { mode: "timestamp_ms" }),
+    ...timestamps(),
+  },
+  (table) => [index("invites_team_id_idx").on(table.teamId)],
+);
+
 export const worlds = sqliteTable(
   "worlds",
   {
@@ -163,6 +181,7 @@ export type User = typeof users.$inferSelect;
 export type World = typeof worlds.$inferSelect;
 export type Provider = (typeof identities.$inferSelect)["provider"];
 export type ApiKey = typeof apiKeys.$inferSelect;
+export type Invite = typeof invites.$inferSelect;
 export type Team = typeof teams.$inferSelect;
 export type Membership = typeof memberships.$inferSelect;
 export type Alias = typeof aliases.$inferSelect;

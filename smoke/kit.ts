@@ -30,6 +30,9 @@ export async function waitFor<T>(
 export const sessionToken =
   process.env.WORLDS_SESSION_TOKEN ?? "smokesession0smokesession0smokesession0";
 
+export const joinerToken =
+  process.env.WORLDS_JOINER_SESSION_TOKEN ?? "smokejoiner0smokejoiner0smokejoiner0";
+
 export type Auth = { key: string } | { session: string };
 
 export async function api(

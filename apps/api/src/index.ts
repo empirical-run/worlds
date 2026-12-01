@@ -6,6 +6,7 @@ import { authenticate } from "./auth";
 import type { AppEnv } from "./context";
 import { aliases } from "./routes/aliases";
 import { apiKeys } from "./routes/api-keys";
+import { invites } from "./routes/invites";
 import { teams } from "./routes/teams";
 import { worlds } from "./routes/worlds";
 
@@ -27,6 +28,7 @@ app.openAPIRegistry.registerComponent("securitySchemes", "sessionCookie", {
 app.use("/api/*", authenticate);
 app.route("/", teams);
 app.route("/", apiKeys);
+app.route("/", invites);
 app.route("/", worlds);
 app.route("/", aliases);
 
@@ -52,6 +54,7 @@ app.doc31("/api/openapi.json", {
     })),
     { name: "Teams", description: "Your teams and their members." },
     { name: "API keys", description: "Keys for calling the API from code." },
+    { name: "Invites", description: "Links that let people join a team." },
   ],
 });
 

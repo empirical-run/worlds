@@ -36,7 +36,7 @@ All paths below are on the world's Slack host, `https://{id}-slack.makeworlds.de
 
 ## Auth
 
-Every `/api/*` request acts in one team. An API key acts in its own team. A signed-in makeworlds.dev session names the team with an `x-team-id` header, and must be a member of it; an API key may send the header too, but only with its own team. `GET /api/teams` and `POST /api/teams` (list and create your teams) are the only routes that take no team. The team's own routes are `/api/team` and `/api/team/api-keys`. World hosts (`{id}-{service}.makeworlds.dev`) take the world's team from the world, with its API key or a member's session.
+Every `/api/*` request acts in one team. An API key acts in its own team. A signed-in makeworlds.dev session names the team with an `x-team-id` header, and must be a member of it; an API key may send the header too, but only with its own team. `GET /api/teams` and `POST /api/teams` (list and create your teams), and `GET /api/invites/{token}` and `POST /api/invites/{token}/accept` (open and accept an invite link, signed in), are the only routes that take no team. Owners create and revoke invite links at `/api/team/invites`; a link joins the team as a member, for anyone signed in, until it expires after 7 days. The team's own routes are `/api/team` and `/api/team/api-keys`. World hosts (`{id}-{service}.makeworlds.dev`) take the world's team from the world, with its API key or a member's session.
 
 ## Aliases
 

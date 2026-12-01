@@ -427,6 +427,333 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/team/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List invites
+         * @description Open invites of the team, newest first. Team owners only, signed in. API keys cannot manage invites.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description The team the request acts in. Required when signed in. An API key acts in its own team, so it can leave this out; if sent, it must be the key's team. */
+                    "x-team-id"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The team's open invites */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InviteList"];
+                    };
+                };
+                /** @description Missing or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not a team owner, or called with an API key */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No team with that id is visible to you */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Create an invite
+         * @description A link that joins the team as a member, for 7 days and any number of people. The response is the only time the link is shown. Team owners only, signed in. API keys cannot manage invites.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description The team the request acts in. Required when signed in. An API key acts in its own team, so it can leave this out; if sent, it must be the key's team. */
+                    "x-team-id"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The new invite, with its link */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InviteCreated"];
+                    };
+                };
+                /** @description Missing or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not a team owner, or called with an API key */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No team with that id is visible to you */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/team/invites/{inviteId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Revoke an invite
+         * @description The link stops working immediately. People who joined stay in the team. Team owners only, signed in. API keys cannot manage invites.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description The team the request acts in. Required when signed in. An API key acts in its own team, so it can leave this out; if sent, it must be the key's team. */
+                    "x-team-id"?: string;
+                };
+                path: {
+                    inviteId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Revoked */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Missing or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not a team owner, or called with an API key */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No open invite with that id in the team */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invites/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get an invite
+         * @description The team an invite link joins. Signed in only, and takes no x-team-id.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    token: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The invite's team */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InviteDetails"];
+                    };
+                };
+                /** @description Missing or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Called with an API key */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No open invite with that link */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invites/{token}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept an invite
+         * @description Joins the invite's team as a member. Already in the team, you keep your role. Signed in only, and takes no x-team-id.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    token: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The team you are now in */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Team"];
+                    };
+                };
+                /** @description Missing or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Called with an API key */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description No open invite with that link */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/worlds": {
         parameters: {
             query?: never;
@@ -2194,6 +2521,52 @@ export interface components {
             /** @example CI */
             name: string;
         };
+        /** @description The team's open invites, newest first. */
+        InviteList: {
+            invites: components["schemas"]["Invite"][];
+        };
+        /** @description An invite link to a team. Anyone signed in who opens it before it expires joins the team as a member. The link is shown only when the invite is created. */
+        Invite: {
+            /** @example invite_p0r7w2c9n5h1j4k8l3m6 */
+            id: string;
+            /** @example team_k2v9x0q1m4s7d8f3a6b5 */
+            team_id: string;
+            /** @description Id of the user who created the invite. */
+            created_by: string | null;
+            /** Format: date-time */
+            expires_at: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        /** @description A new invite with its link. */
+        InviteCreated: components["schemas"]["Invite"] & {
+            /**
+             * @description The invite's secret. Shown only in this response.
+             * @example wi_4fQ9zTb1Lx7mKc2RyV8nHs0dWq5ePj3uGa6oNi9E
+             */
+            token: string;
+            /**
+             * Format: uri
+             * @description The link to share. Shown only in this response.
+             * @example https://makeworlds.dev/invite/wi_4fQ9zTb1Lx7mKc2RyV8nHs0dWq5ePj3uGa6oNi9E
+             */
+            url: string;
+        };
+        /** @description The team an invite link joins. */
+        InviteDetails: {
+            team: components["schemas"]["InviteTeam"];
+            /** Format: date-time */
+            expires_at: string;
+            /** @description Whether you are already in the team. */
+            member: boolean;
+        };
+        /** @description The team an invite joins, as its link shows it. */
+        InviteTeam: {
+            /** @example team_k2v9x0q1m4s7d8f3a6b5 */
+            id: string;
+            /** @example Empirical */
+            name: string;
+        };
         /** @description The worlds you can see. */
         WorldList: {
             worlds: components["schemas"]["World"][];
@@ -3726,6 +4099,11 @@ export type ApiKeyList = components['schemas']['ApiKeyList'];
 export type ApiKey = components['schemas']['ApiKey'];
 export type ApiKeyCreated = components['schemas']['ApiKeyCreated'];
 export type ApiKeyCreate = components['schemas']['ApiKeyCreate'];
+export type InviteList = components['schemas']['InviteList'];
+export type Invite = components['schemas']['Invite'];
+export type InviteCreated = components['schemas']['InviteCreated'];
+export type InviteDetails = components['schemas']['InviteDetails'];
+export type InviteTeam = components['schemas']['InviteTeam'];
 export type WorldList = components['schemas']['WorldList'];
 export type World = components['schemas']['World'];
 export type WorldServices = components['schemas']['WorldServices'];

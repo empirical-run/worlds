@@ -6,3 +6,5 @@ INSERT OR IGNORE INTO users (id, email, name, updated_at) VALUES ('user_smoketes
 INSERT OR IGNORE INTO memberships (team_id, user_id, role, updated_at) VALUES ('team_smoketest00000000000', 'user_smoketest00000000000', 'owner', unixepoch() * 1000);
 INSERT OR IGNORE INTO memberships (team_id, user_id, role, updated_at) VALUES ('team_smokeother0000000000', 'user_smoketest00000000000', 'member', unixepoch() * 1000);
 INSERT OR REPLACE INTO sessions (token_hash, user_id, expires_at, updated_at) VALUES ('AuhbCgJaypaD0XPo6P_AF9AZj0kkMrlnB2qh9FjIyFI', 'user_smoketest00000000000', (unixepoch() + 86400 * 365) * 1000, unixepoch() * 1000);
+INSERT OR IGNORE INTO users (id, email, name, updated_at) VALUES ('user_smokejoiner000000000', 'joiner@example.test', 'Joiner', unixepoch() * 1000);
+INSERT OR REPLACE INTO sessions (token_hash, user_id, expires_at, updated_at) VALUES ('N_lbOPvhhhnRdQrZoW6MNRhOy3soFGsY3J-x-E1dg6w', 'user_smokejoiner000000000', (unixepoch() + 86400 * 365) * 1000, unixepoch() * 1000);

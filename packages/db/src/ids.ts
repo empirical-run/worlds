@@ -6,6 +6,7 @@ const ID_PREFIXES = {
   apiKey: "key",
   world: "world",
   aliasChange: "change",
+  invite: "invite",
 } as const;
 
 const ID_ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyz";
@@ -15,6 +16,7 @@ const ID_LENGTHS: Record<IdKind, number> = {
   apiKey: 20,
   world: 10,
   aliasChange: 20,
+  invite: 20,
 };
 const randomParts = Object.fromEntries(
   Object.entries(ID_LENGTHS).map(([kind, length]) => [kind, customAlphabet(ID_ALPHABET, length)]),
@@ -25,6 +27,7 @@ const secretPart = customAlphabet(
 );
 
 export const API_KEY_SECRET_PREFIX = "wk_live_";
+const INVITE_TOKEN_PREFIX = "wi_";
 
 export type IdKind = keyof typeof ID_PREFIXES;
 
@@ -34,6 +37,10 @@ export function newId(kind: IdKind): string {
 
 export function newApiKeySecret(): string {
   return `${API_KEY_SECRET_PREFIX}${secretPart()}`;
+}
+
+export function newInviteToken(): string {
+  return `${INVITE_TOKEN_PREFIX}${secretPart()}`;
 }
 
 const WORLD_ID_PREFIX = `${ID_PREFIXES.world}_`;
