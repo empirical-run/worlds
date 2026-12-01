@@ -32,16 +32,9 @@ if (error) {
   throw new Error(\`\${error.error.code}: \${error.error.message}\`);
 }`;
 
-const controlExample = `if (!world.services.slack) {
-  throw new Error("This world has no Slack.");
-}
+const controlExample = `const { slack } = worlds.world(world);
 
-const control = createClient({
-  apiKey: process.env.WORLDS_API_KEY,
-  baseUrl: world.services.slack.ui_url,
-});
-
-await control.POST("/_worlds/slack/act", {
+await slack.POST("/_worlds/slack/act", {
   body: {
     user: "alice",
     method: "chat.postMessage",
@@ -115,9 +108,10 @@ export function ClientContent({
       <section className="section" id="controls">
         <h2>World controls</h2>
         <p>
-          A world&apos;s control routes live on its own hosts. Point a second client at the
-          service&apos;s URL; the routes are listed on each service&apos;s page, such as{" "}
-          <a href="/docs/slack#controls">Slack</a>.
+          A world&apos;s control routes live on its own hosts. <code>worlds.world(world)</code>{" "}
+          gives a client for each service the world has, with the same API key, typed to that
+          service&apos;s routes. Using a service the world doesn&apos;t have throws. The routes are
+          listed on each service&apos;s page, such as <a href="/docs/slack#controls">Slack</a>.
         </p>
         <CodeBlock lines={examples.control} />
       </section>

@@ -40,15 +40,27 @@ const SERVICES = [
   },
 ];
 
-const createExample = `const { data: world } = await worlds.POST("/api/worlds", {
-  body: { name: "Mention test", services: { slack: spec } },
+const createExample = `import { createClient } from "makeworlds";
+
+const worlds = createClient({ apiKey: process.env.WORLDS_API_KEY });
+
+const { data: world } = await worlds.POST("/api/worlds", {
+  body: {
+    name: "Triage test",
+    services: { slack: slackSpec, jira: jiraSpec },
+  },
 });`;
 
-const pointExample = `const client = new WebClient(token, {
+const pointExample = `import { WebClient } from "@slack/web-api";
+
+const client = new WebClient(token, {
   slackApiUrl: world.services.slack.api_url,
 });`;
 
-const driveExample = `await slack.POST("/_worlds/slack/act", {
+const driveExample = `const { slack } = worlds.world(world);
+const bot = world.services.slack.spec.apps[0].install.bot_user_id;
+
+await slack.POST("/_worlds/slack/act", {
   body: {
     user: "alice",
     method: "chat.postMessage",
@@ -56,42 +68,53 @@ const driveExample = `await slack.POST("/_worlds/slack/act", {
   },
 });`;
 
-const specExample = `{
+const slackSpecExample = `{
   team: { name: "Acme", domain: "acme" },
   users: [{ name: "alice", real_name: "Alice", email: "alice@acme.test" }],
   channels: [{ name: "general", members: ["alice"] }],
   apps: [{ manifest, install: { installer: "alice" } }],
 }`;
 
+const jiraSpecExample = `{
+  site: { name: "acme" },
+  users: [{ name: "alice", display_name: "Alice", email: "alice@acme.test" }],
+  projects: [{ key: "ACME", name: "Acme" }],
+  issues: [
+    { project: "ACME", summary: "Login fails", status: "To Do", reporter: "alice" },
+  ],
+}`;
+
 const worldExample = `{
   id: "world_k2v9x0q1m4",
-  name: "Mention test",
+  name: "Triage test",
   services: {
     slack: {
       api_url: "https://k2v9x0q1m4-slack.makeworlds.dev/api/",
       ui_url: "https://k2v9x0q1m4-slack.makeworlds.dev/",
-      spec,
+      spec: slackSpec,
+    },
+    jira: {
+      site_url: "https://k2v9x0q1m4-jira.makeworlds.dev",
+      api_url: "https://k2v9x0q1m4-jira-api.makeworlds.dev",
+      spec: jiraSpec,
     },
   },
 }`;
 
-const clientExample = `const slack = createClient({
-  apiKey: process.env.WORLDS_API_KEY,
-  baseUrl: world.services.slack.ui_url,
-});`;
-
 export async function loader() {
-  const [create, point, drive, spec, world, apiUrl, client, bot] = await Promise.all([
+  const [create, point, drive, slackSpec, jiraSpec, world, apiUrl] = await Promise.all([
     highlight(createExample, "ts"),
     highlight(pointExample, "ts"),
     highlight(driveExample, "ts"),
-    highlight(specExample, "ts"),
+    highlight(slackSpecExample, "ts"),
+    highlight(jiraSpecExample, "ts"),
     highlight(worldExample, "ts"),
     highlight(`"https://k2v9x0q1m4-slack.makeworlds.dev/api/"`, "ts"),
-    highlight(clientExample, "ts"),
-    highlight("world.services.slack.spec.apps[0].install.bot_user_id", "ts"),
   ]);
-  return { examples: { create, point, drive }, hintCode: { spec, world, apiUrl, client, bot } };
+  return {
+    examples: { create, point, drive },
+    hintCode: { slackSpec, jiraSpec, world, apiUrl },
+  };
 }
 
 function HintCode({ lines }: { lines: CodeLine[] }) {
@@ -130,18 +153,32 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </h2>
         <h3>Create a world</h3>
         <p>
-          A spec sets the scene: users, channels, messages, and your app already installed. Keep it
-          in your repo next to the code that depends on it.
+          A spec sets the scene for each service in the world: users, channels, issues, and your app
+          already installed. Keep it in your repo next to the code that depends on it.
         </p>
         <CodeBlock
           lines={examples.create}
           hints={{
-            spec: {
-              title: "spec: SlackSpec",
+            WORLDS_API_KEY: {
+              title: "WORLDS_API_KEY",
+              body: "Your team's API key. Create one in Settings.",
+            },
+            slackSpec: {
+              title: "slackSpec: SlackSpec",
               body: (
                 <>
-                  What the world starts with. Ids and tokens you leave out are generated.
-                  <HintCode lines={hintCode.spec} />
+                  The Slack workspace the world starts with. Ids and tokens you leave out are
+                  generated.
+                  <HintCode lines={hintCode.slackSpec} />
+                </>
+              ),
+            },
+            jiraSpec: {
+              title: "jiraSpec: JiraSpec",
+              body: (
+                <>
+                  The Jira site the world starts with, in the same world as Slack.
+                  <HintCode lines={hintCode.jiraSpec} />
                 </>
               ),
             },
@@ -181,15 +218,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <CodeBlock
           lines={examples.drive}
           hints={{
-            slack: {
-              title: "slack: makeworlds client",
-              body: (
-                <>
-                  A typed client for the world&apos;s Slack controls.
-                  <HintCode lines={hintCode.client} />
-                </>
-              ),
-            },
             '"/_worlds/slack/act"': {
               title: "Act as a user",
               body: "Calls a Slack Web API method as a user in the world. Your app gets the events as if they did it.",
@@ -200,12 +228,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             },
             bot: {
               title: "bot",
-              body: (
-                <>
-                  Your app&apos;s bot user id, generated or pinned in the spec.
-                  <HintCode lines={hintCode.bot} />
-                </>
-              ),
+              body: "Your app's bot user id, generated or pinned in the spec.",
             },
           }}
         />

@@ -50,10 +50,8 @@ Then drive the world from your tests with [`makeworlds`](https://www.npmjs.com/p
 ```ts
 import { createClient } from "makeworlds";
 
-const slack = createClient({
-  apiKey: process.env.WORLDS_API_KEY,
-  baseUrl: world.services.slack.ui_url,
-});
+const worlds = createClient({ apiKey: process.env.WORLDS_API_KEY });
+const { slack } = worlds.world(world);
 const bot = world.services.slack.spec.apps[0].install.bot_user_id;
 
 await slack.POST("/_worlds/slack/act", {

@@ -791,7 +791,7 @@ code.world-id.archived {
 .code-hint-card {
   position: fixed;
   width: max-content;
-  max-width: min(600px, calc(100vw - 32px));
+  max-width: min(680px, calc(100vw - 32px));
   font-family: "Geist", ui-sans-serif, system-ui, sans-serif;
 }
 .code-hint-card .hover-card-title {
