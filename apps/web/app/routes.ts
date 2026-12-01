@@ -6,6 +6,7 @@ export default [
   route("docs/api", "routes/api-reference.tsx"),
   route("docs/types", "routes/types.tsx"),
   route("docs/google-picker", "routes/google-picker.tsx"),
+  route("docs/search.json", "routes/docs-search-index.ts"),
   route("privacy", "routes/privacy.tsx"),
   route("account", "routes/account.tsx"),
   route("teams/new", "routes/new-team.tsx"),

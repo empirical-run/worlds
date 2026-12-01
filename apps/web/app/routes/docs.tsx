@@ -122,7 +122,11 @@ export async function loader() {
   return { examples: { create, webClient, alias, curl, install, client, control } };
 }
 
-export default function Docs({ loaderData: { examples } }: Route.ComponentProps) {
+export default function Docs({ loaderData }: Route.ComponentProps) {
+  return <DocsContent examples={loaderData.examples} />;
+}
+
+export function DocsContent({ examples }: Awaited<ReturnType<typeof loader>>) {
   return (
     <article>
       <header className="section hero">

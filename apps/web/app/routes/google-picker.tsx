@@ -190,7 +190,11 @@ export async function loader() {
   return { examples: { world, config, signIn, script, picker, file, doc, folder, csp, grant } };
 }
 
-export default function GooglePicker({ loaderData: { examples } }: Route.ComponentProps) {
+export default function GooglePicker({ loaderData }: Route.ComponentProps) {
+  return <GooglePickerContent examples={loaderData.examples} />;
+}
+
+export function GooglePickerContent({ examples }: Awaited<ReturnType<typeof loader>>) {
   return (
     <article>
       <header className="section hero">
