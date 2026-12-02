@@ -324,6 +324,17 @@ const SlackMessageSchema = z
   })
   .openapi("SlackMessage", { description: "A message as the world's Slack UI shows it." });
 
+const SlackAgentStatusSchema = z
+  .object({
+    thread_ts: z.string().openapi({ description: "The thread the agent is working in." }),
+    user_id: z.string().openapi({ description: "The app's bot user." }),
+    since: z.string().openapi({ description: "When the app set processing (ISO 8601)." }),
+  })
+  .openapi("SlackAgentStatus", {
+    description:
+      "A thread an app marked processing with agents.sessions.setStatus. It clears when the app sets active, or after an hour.",
+  });
+
 const SlackWorldStateSchema = z
   .object({
     team: SlackWorldTeamSchema,
@@ -332,6 +343,9 @@ const SlackWorldStateSchema = z
     messages: z
       .array(SlackMessageSchema)
       .openapi({ description: "The channel's messages, oldest first. Empty without channel." }),
+    agent_statuses: z.array(SlackAgentStatusSchema).openapi({
+      description: "The channel's threads with an app working. Empty without channel.",
+    }),
   })
   .openapi("SlackWorldState", {
     description: "The workspace as it is now, and one channel's messages.",

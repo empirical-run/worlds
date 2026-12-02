@@ -3241,13 +3241,21 @@
               "$ref": "#/components/schemas/SlackMessage"
             },
             "description": "The channel's messages, oldest first. Empty without channel."
+          },
+          "agent_statuses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlackAgentStatus"
+            },
+            "description": "The channel's threads with an app working. Empty without channel."
           }
         },
         "required": [
           "team",
           "users",
           "channels",
-          "messages"
+          "messages",
+          "agent_statuses"
         ],
         "description": "The workspace as it is now, and one channel's messages."
       },
@@ -3638,6 +3646,29 @@
           "blocks"
         ],
         "description": "A secondary attachment: blocks beside a colored bar, as in run notifications."
+      },
+      "SlackAgentStatus": {
+        "type": "object",
+        "properties": {
+          "thread_ts": {
+            "type": "string",
+            "description": "The thread the agent is working in."
+          },
+          "user_id": {
+            "type": "string",
+            "description": "The app's bot user."
+          },
+          "since": {
+            "type": "string",
+            "description": "When the app set processing (ISO 8601)."
+          }
+        },
+        "required": [
+          "thread_ts",
+          "user_id",
+          "since"
+        ],
+        "description": "A thread an app marked processing with agents.sessions.setStatus. It clears when the app sets active, or after an hour."
       },
       "SlackWebApiResponse": {
         "type": "object",

@@ -6,6 +6,7 @@ import {
   type SlackStore,
 } from "@emulators/slack";
 
+import { workingThreads } from "./agent-status";
 import type { SlackWorldState } from "./contract";
 
 type SlackServer = ReturnType<typeof createServer>;
@@ -238,7 +239,13 @@ export function worldState(slack: SlackServer, channelId: string | null): SlackW
         .sort((a, b) => Number(a.ts) - Number(b.ts))
         .map(toUiMessage)
     : [];
-  return { team: { id: team.team_id, name: team.name }, users, channels, messages };
+  return {
+    team: { id: team.team_id, name: team.name },
+    users,
+    channels,
+    messages,
+    agent_statuses: channelId ? workingThreads(slack.store, channelId) : [],
+  };
 }
 
 export function findHuman(slack: SlackServer, ref: string): string | null {

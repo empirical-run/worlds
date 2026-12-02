@@ -244,7 +244,7 @@ export class SlackService {
       return this.server;
     }
     const slack = createServer(slackPlugin, { baseUrl, baseUrlDerived: false });
-    registerSlackExtensions(slack.app);
+    registerSlackExtensions(slack);
     const saved = await this.storage.get<Persisted>(STATE_KEY);
     if (saved) {
       slack.store.restore(await this.blobs.join(saved.store));

@@ -449,13 +449,28 @@ describe("slack", () => {
     ]);
   });
 
-  test("agents.sessions.setStatus succeeds", async () => {
-    const status = await bot.apiCall("agents.sessions.setStatus", {
-      channel_id: channelId,
-      thread_ts: mentionTs,
-      status: "processing",
-    });
-    expect(status.ok).toBe(true);
+  test("agents.sessions.setStatus shows the thread as working until the app sets active", async () => {
+    const agentStatuses = async () =>
+      (
+        await (
+          await fetch(`${base}/_worlds/slack/state?channel=${channelId}`, {
+            headers: { authorization: `Bearer ${apiKey}` },
+          })
+        ).json()
+      ).agent_statuses;
+    const setStatus = (status: string) =>
+      bot.apiCall("agents.sessions.setStatus", {
+        channel_id: channelId,
+        thread_ts: mentionTs,
+        status,
+      });
+
+    expect((await setStatus("processing")).ok).toBe(true);
+    expect(await agentStatuses()).toEqual([
+      { thread_ts: mentionTs, user_id: access.bot_user_id, since: expect.any(String) },
+    ]);
+    expect((await setStatus("active")).ok).toBe(true);
+    expect(await agentStatuses()).toEqual([]);
   });
 
   test("unknown methods answer 200 unknown_method like Slack", async () => {

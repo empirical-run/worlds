@@ -3731,6 +3731,8 @@ export interface components {
             channels: components["schemas"]["SlackWorldChannel"][];
             /** @description The channel's messages, oldest first. Empty without channel. */
             messages: components["schemas"]["SlackMessage"][];
+            /** @description The channel's threads with an app working. Empty without channel. */
+            agent_statuses: components["schemas"]["SlackAgentStatus"][];
         };
         /** @description The workspace. */
         SlackWorldTeam: {
@@ -3834,6 +3836,15 @@ export interface components {
             /** @description The bar's CSS color. null for Slack's default grey. */
             color: string | null;
             blocks: components["schemas"]["SlackBlock"][];
+        };
+        /** @description A thread an app marked processing with agents.sessions.setStatus. It clears when the app sets active, or after an hour. */
+        SlackAgentStatus: {
+            /** @description The thread the agent is working in. */
+            thread_ts: string;
+            /** @description The app's bot user. */
+            user_id: string;
+            /** @description When the app set processing (ISO 8601). */
+            since: string;
         };
         /** @description The Slack Web API's response, as is: ok false with an error is a Slack error, not a failed request. */
         SlackWebApiResponse: {
@@ -4329,6 +4340,7 @@ export type SlackFileRef = components['schemas']['SlackFileRef'];
 export type SlackImage = components['schemas']['SlackImage'];
 export type SlackBlock = components['schemas']['SlackBlock'];
 export type SlackAttachment = components['schemas']['SlackAttachment'];
+export type SlackAgentStatus = components['schemas']['SlackAgentStatus'];
 export type SlackWebApiResponse = components['schemas']['SlackWebApiResponse'];
 export type SlackActRequest = components['schemas']['SlackActRequest'];
 export type SlackUploadRequest = components['schemas']['SlackUploadRequest'];

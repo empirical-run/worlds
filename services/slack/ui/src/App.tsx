@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { AgentWorking, workingByThread, type AgentStatus } from "./agent-working";
 import {
   actAs,
   type ActingMethod,
@@ -28,8 +29,8 @@ import {
   type User,
   type WorldState,
 } from "./api";
-import { Emoji } from "./emoji";
 import { Mrkdwn, type Lookup } from "./mrkdwn";
+import { Reactions } from "./reactions";
 
 const ACTOR_KEY = "worlds-acting-user";
 const POLL_MS = 2000;
@@ -164,6 +165,8 @@ function World({ onUnauthorized }: { onUnauthorized: (message: string) => void }
     humans[0] ??
     null;
 
+  const working = useMemo(() => workingByThread(state?.agent_statuses ?? []), [state]);
+
   const lookup = useMemo<Lookup>(() => {
     const users = new Map(state?.users.map((user) => [user.id, user.name]));
     const channels = new Map(state?.channels.map((channel) => [channel.id, channel.name]));
@@ -251,6 +254,7 @@ function World({ onUnauthorized }: { onUnauthorized: (message: string) => void }
               lookup={lookup}
               actor={actor}
               openThread={route.thread}
+              working={working}
               onOpenThread={(ts) => navigate({ channel: channel.id, thread: ts })}
               act={act}
               upload={upload}
@@ -272,6 +276,7 @@ function World({ onUnauthorized }: { onUnauthorized: (message: string) => void }
             users={state.users}
             lookup={lookup}
             actor={actor}
+            working={working.get(parent.ts)}
             onClose={() => navigate({ channel: channel.id, thread: null })}
             act={act}
             upload={upload}
@@ -384,7 +389,6 @@ function Sidebar(props: {
         </label>
         <div className="footer-links">
           <a href={`${SLACK_BASE}/_inspector`}>Inspector</a>
-          <a href="https://makeworlds.dev/worlds">All worlds</a>
         </div>
       </footer>
     </nav>
@@ -415,6 +419,7 @@ function ChannelView(props: {
   lookup: Lookup;
   actor: User | null;
   openThread: string | null;
+  working: Map<string, AgentStatus>;
   onOpenThread: (ts: string) => void;
   act: (method: ActingMethod, args: Record<string, unknown>) => Promise<unknown>;
   upload: Upload;
@@ -472,6 +477,8 @@ function ChannelView(props: {
         messages={topLevel}
         users={props.users}
         lookup={props.lookup}
+        actorId={props.actor?.id ?? null}
+        working={props.working}
         activeThread={props.openThread}
         onOpenThread={props.onOpenThread}
       >
@@ -497,6 +504,7 @@ function ThreadPanel(props: {
   users: User[];
   lookup: Lookup;
   actor: User | null;
+  working: AgentStatus | undefined;
   onClose: () => void;
   act: (method: ActingMethod, args: Record<string, unknown>) => Promise<unknown>;
   upload: Upload;
@@ -516,6 +524,7 @@ function ThreadPanel(props: {
         messages={[props.parent]}
         users={props.users}
         lookup={props.lookup}
+        actorId={props.actor?.id ?? null}
         hideThreadSummary
       >
         {null}
@@ -523,8 +532,28 @@ function ThreadPanel(props: {
       <div className="reply-divider">
         {props.replies.length} {props.replies.length === 1 ? "reply" : "replies"}
       </div>
-      <MessageList messages={props.replies} users={props.users} lookup={props.lookup} grow>
-        <div className="empty small">No replies yet.</div>
+      <MessageList
+        messages={props.replies}
+        users={props.users}
+        lookup={props.lookup}
+        actorId={props.actor?.id ?? null}
+        footer={
+          props.working && (
+            <AgentWorking
+              status={props.working}
+              users={props.users}
+              avatar={
+                <Avatar
+                  user={props.users.find((user) => user.id === props.working?.user_id)}
+                  size={36}
+                />
+              }
+            />
+          )
+        }
+        grow
+      >
+        {props.working ? null : <div className="empty small">No replies yet.</div>}
       </MessageList>
       <Composer
         placeholder="Reply…"
@@ -547,7 +576,10 @@ function MessageList(props: {
   messages: Message[];
   users: User[];
   lookup: Lookup;
+  actorId: string | null;
   children: ReactNode;
+  footer?: ReactNode;
+  working?: Map<string, AgentStatus>;
   activeThread?: string | null;
   onOpenThread?: (ts: string) => void;
   hideThreadSummary?: boolean;
@@ -556,13 +588,14 @@ function MessageList(props: {
   const scroller = useRef<HTMLDivElement>(null);
   const pinned = useRef(true);
   const lastTs = props.messages.at(-1)?.ts;
+  const hasFooter = Boolean(props.footer);
 
   useLayoutEffect(() => {
     const element = scroller.current;
     if (element && pinned.current) {
       element.scrollTop = element.scrollHeight;
     }
-  }, [lastTs, props.messages.length]);
+  }, [lastTs, props.messages.length, hasFooter]);
 
   const fixed = props.hideThreadSummary && !props.grow;
   return (
@@ -590,7 +623,10 @@ function MessageList(props: {
                 <MessageRow
                   message={message}
                   user={props.users.find((user) => user.id === message.user)}
+                  users={props.users}
                   lookup={props.lookup}
+                  actorId={props.actorId}
+                  working={props.working?.get(message.ts)}
                   grouped={grouped}
                   active={props.activeThread === message.ts}
                   onOpenThread={props.hideThreadSummary ? undefined : props.onOpenThread}
@@ -598,6 +634,7 @@ function MessageList(props: {
               </div>
             );
           })}
+      {props.footer}
     </div>
   );
 }
@@ -605,7 +642,10 @@ function MessageList(props: {
 function MessageRow(props: {
   message: Message;
   user: User | undefined;
+  users: User[];
   lookup: Lookup;
+  actorId: string | null;
+  working: AgentStatus | undefined;
   grouped: boolean;
   active: boolean;
   onOpenThread?: (ts: string) => void;
@@ -647,24 +687,15 @@ function MessageRow(props: {
           </div>
         ))}
         {message.edited && <span className="edited">(edited)</span>}
-        {message.reactions.length > 0 && (
-          <div className="reactions">
-            {message.reactions.map((reaction) => (
-              <span
-                key={reaction.name}
-                className="reaction"
-                title={reaction.users.map(props.lookup.userName).join(", ")}
-              >
-                <Emoji name={reaction.name} /> {reaction.count}
-              </span>
-            ))}
-          </div>
-        )}
+        <Reactions reactions={message.reactions} users={props.users} actorId={props.actorId} />
         {props.onOpenThread && message.reply_count > 0 && (
           <button className="thread-summary" onClick={() => props.onOpenThread?.(message.ts)}>
             {message.reply_count} {message.reply_count === 1 ? "reply" : "replies"}
             <span className="view-thread">View thread</span>
           </button>
+        )}
+        {props.onOpenThread && props.working && (
+          <AgentWorking status={props.working} users={props.users} />
         )}
         {props.onOpenThread && message.reply_count === 0 && (
           <button className="reply-action" onClick={() => props.onOpenThread?.(message.ts)}>
