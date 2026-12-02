@@ -1,12 +1,13 @@
 import { apiError } from "@worlds/contract";
 import { database, parseServiceHost, worldForLabel } from "@worlds/db";
-import { resolveHost, type WorldSpecs, type WorldStates } from "@worlds/services";
+import { resolveHost, worldServices, type WorldSpecs, type WorldStates } from "@worlds/services";
 import { HOSTING } from "@worlds/services/hosting";
 import { WorkerEntrypoint } from "cloudflare:workers";
 
 import { canControl } from "./access";
 import { signInPage, withBanner } from "./banner";
 import type { Env } from "./env";
+import { serviceOrigin } from "./origins";
 import { HOST_HEADER, WORLD_ID_HEADER } from "./world";
 
 export { World } from "./world";
@@ -67,8 +68,11 @@ export default {
       );
     }
 
+    const links = Object.entries(
+      worldServices((serviceHost) => serviceOrigin(env, target.label, serviceHost), world.services),
+    ).map(([name, urls]) => ({ name, title: urls.title, url: urls.ui_url }));
     const banner = (response: Response) =>
-      withBanner(response, service.title, world, env.MAKEWORLDS_URL, hosting.bannerStyle);
+      withBanner(response, service.name, world, links, env.MAKEWORLDS_URL, hosting.bannerStyle);
     if (page === "members-only" && !(await canControl(request, db, world))) {
       return banner(signInPage(service.title, world, env.MAKEWORLDS_URL));
     }
