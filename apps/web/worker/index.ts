@@ -2,6 +2,7 @@ import { database } from "@worlds/db";
 import { createRequestHandler, RouterContextProvider } from "react-router";
 
 import { accountFor, handleAuth } from "./auth";
+import { canonicalRedirect } from "./canonical";
 import { workerContext } from "./context";
 import type { Env } from "./env";
 
@@ -33,6 +34,10 @@ export default {
       return new Response((await serverBuild()).assets.version, {
         headers: { "cache-control": "no-store" },
       });
+    }
+    const redirect = canonicalRedirect(request.method, url);
+    if (redirect) {
+      return redirect;
     }
     const db = database(env.DB);
     const auth = await handleAuth(request, env, url, db);

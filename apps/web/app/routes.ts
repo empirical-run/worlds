@@ -2,6 +2,8 @@ import { index, prefix, route, type RouteConfig } from "@react-router/dev/routes
 
 export default [
   index("routes/home.tsx"),
+  route("robots.txt", "routes/robots.ts"),
+  route("sitemap.xml", "routes/sitemap.ts"),
   route("docs", "routes/docs.tsx"),
   route("docs/api", "routes/api-reference.tsx"),
   route("docs/types", "routes/types.tsx"),

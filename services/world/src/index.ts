@@ -39,6 +39,9 @@ export class WorldsControl extends WorkerEntrypoint<Env> {
 export default {
   async fetch(request, env): Promise<Response> {
     const url = new URL(request.url);
+    if (url.hostname === `www.${env.WORLDS_DOMAIN}`) {
+      return Response.redirect(`${env.MAKEWORLDS_URL}${url.pathname}${url.search}`, 301);
+    }
     const target = parseServiceHost(url.hostname, env.WORLDS_DOMAIN);
     if (!target) {
       return Response.redirect(`${env.MAKEWORLDS_URL}/account`, 302);

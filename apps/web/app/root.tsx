@@ -7,6 +7,7 @@ import {
   Scripts,
   ScrollRestoration,
   type ShouldRevalidateFunction,
+  useLocation,
   useRouteLoaderData,
 } from "react-router";
 
@@ -27,9 +28,10 @@ export const links: Route.LinksFunction = () => [
   { rel: "stylesheet", href: "/styles.css" },
 ];
 
-export async function loader({ context }: Route.LoaderArgs) {
+export async function loader({ context, request }: Route.LoaderArgs) {
   const { account } = context.get(workerContext);
   return {
+    origin: new URL(request.url).origin,
     account: account && {
       user: { name: account.user.name, email: account.user.email, picture: account.user.picture },
       teams: account.teams.map(({ team }) => ({ id: team.id, name: team.name })),
@@ -46,6 +48,7 @@ export type RootData = Awaited<ReturnType<typeof loader>>;
 
 export function Layout({ children }: { children: ReactNode }) {
   const data = useRouteLoaderData<RootData>("root");
+  const { pathname } = useLocation();
   useMarkHydrated();
   return (
     <html lang="en">
@@ -53,6 +56,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
+        {data && <link rel="canonical" href={`${data.origin}${pathname}`} />}
         <Links />
       </head>
       <body>
