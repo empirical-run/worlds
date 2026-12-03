@@ -19,3 +19,20 @@ export function serviceRuntimes(storage: DurableObjectStorage): ServiceRuntimes 
     SERVICES.map(({ name }) => [name, HOSTING[name].runtime(storage)]),
   ) as ServiceRuntimes;
 }
+
+const MIGRATIONS_KEY = "world:migrations";
+
+export async function migrateServices(storage: DurableObjectStorage): Promise<void> {
+  const applied = (await storage.get<Partial<Record<ServiceName, number>>>(MIGRATIONS_KEY)) ?? {};
+  const next = { ...applied };
+  for (const { name } of SERVICES) {
+    const migrations = HOSTING[name].migrations;
+    for (const migration of migrations.slice(applied[name] ?? 0)) {
+      await migration(storage);
+    }
+    next[name] = migrations.length;
+  }
+  if (SERVICES.some(({ name }) => next[name] !== applied[name])) {
+    await storage.put(MIGRATIONS_KEY, next);
+  }
+}

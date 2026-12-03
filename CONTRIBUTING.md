@@ -36,6 +36,10 @@ Each service (Slack, Jira, Linear, Google Drive) is a package in `services/<name
 
 To add a service: write its package with `contract.ts` and `hosting.ts`, and add one line to each list in `packages/services`.
 
+## Stored state migrations
+
+A world keeps its services' state in its `World` Durable Object for as long as it lives, so a change to a stored shape needs a migration. Each service's `src/migrations.ts` lists its migrations in order and its hosting exports them as `migrations`. When a `World` Durable Object starts, `migrateServices` (`packages/services/src/hosting.ts`) runs, for each service, the migrations past the count recorded under `world:migrations`, then records the new counts. New worlds run them too, before setup, on empty storage, so a migration returns early when its key is missing. Only append to the list: never reorder or remove a migration a deployed world may have recorded. `packages/services/src/hosting.test.ts` checks old shapes against the current ones.
+
 ## Service behaviour
 
 What each service supports, its URLs and its control routes are documented on the site: [makeworlds.dev/docs](https://makeworlds.dev/docs), from `apps/web/app/routes` (URLs and control routes are generated from the OpenAPI spec). Notes on the code:

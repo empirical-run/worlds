@@ -23,7 +23,7 @@ import { consentPage, errorPage, issueListPage, issuePage } from "./pages";
 import { JiraSite, randomToken, textOrAdf, type IssuePatch } from "./site";
 import { OFFLINE_ACCESS, type IssueStatus, type JiraSpec, type JiraState } from "./spec";
 
-const STATE_KEY = "jira";
+export const STATE_KEY = "jira";
 const AUDIENCE = "api.atlassian.com";
 const REST_PREFIX = "/ex/jira/:cloudId/rest/api/3";
 const UNAUTHORIZED = { code: 401, message: "Unauthorized" };

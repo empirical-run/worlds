@@ -8,7 +8,7 @@ import {
   type WorldSpecs,
   type WorldStates,
 } from "@worlds/services";
-import { serviceRuntimes, type ServiceRuntimes } from "@worlds/services/hosting";
+import { migrateServices, serviceRuntimes, type ServiceRuntimes } from "@worlds/services/hosting";
 import { DurableObject } from "cloudflare:workers";
 
 import type { Env } from "./env";
@@ -23,6 +23,11 @@ const ALIAS_KEY = "world:alias";
 
 export class World extends DurableObject<Env> {
   private runtimes: ServiceRuntimes | null = null;
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    void ctx.blockConcurrencyWhile(() => migrateServices(ctx.storage));
+  }
 
   async fetch(request: Request): Promise<Response> {
     const target = resolveHost(request.headers.get(HOST_HEADER) ?? "");

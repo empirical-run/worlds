@@ -36,7 +36,7 @@ type Persisted = { store: StoreSnapshot; tokens: TokenEntry[] };
 type SlackServer = ReturnType<typeof createServer>;
 
 const STATE_KEY = "slack";
-const SPEC_STATE_KEY = "slack:state";
+export const SPEC_STATE_KEY = "slack:state";
 const BASE_URL_KEY = "slack:base-url";
 const CONTROL_PREFIX = "/_worlds/";
 export const INSPECTOR_PATH = "/_inspector";

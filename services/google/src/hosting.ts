@@ -1,6 +1,7 @@
 import type { ServiceHosting, WorldContext } from "@worlds/contract/hosting";
 
 import { isGoogleHost } from "./contract";
+import { googleMigrations } from "./migrations";
 import { GoogleService } from "./service";
 import type { GoogleSpec, GoogleState } from "./spec";
 
@@ -11,6 +12,7 @@ function origins(world: WorldContext) {
 const PUBLIC_PREFIXES = ["/o/oauth2/", "/js/", "/picker", "/avatar/", "/_worlds/"];
 
 export const googleHosting: ServiceHosting<GoogleSpec, GoogleState> = {
+  migrations: googleMigrations,
   runtime(storage) {
     const google = new GoogleService(storage);
     return {

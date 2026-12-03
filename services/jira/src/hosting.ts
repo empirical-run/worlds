@@ -1,6 +1,7 @@
 import type { ServiceHosting, WorldContext } from "@worlds/contract/hosting";
 
 import { isJiraHost } from "./contract";
+import { jiraMigrations } from "./migrations";
 import { JiraService } from "./service";
 import type { JiraSpec, JiraState } from "./spec";
 
@@ -13,6 +14,7 @@ function origins(world: WorldContext) {
 }
 
 export const jiraHosting: ServiceHosting<JiraSpec, JiraState> = {
+  migrations: jiraMigrations,
   runtime(storage) {
     const jira = new JiraService(storage);
     return {

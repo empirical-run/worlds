@@ -1,9 +1,11 @@
 import type { ServiceHosting } from "@worlds/contract/hosting";
 
+import { slackMigrations } from "./migrations";
 import { INSPECTOR_PATH, SlackService } from "./service";
 import type { SlackSpec, SlackState } from "./spec";
 
 export const slackHosting: ServiceHosting<SlackSpec, SlackState> = {
+  migrations: slackMigrations,
   runtime(storage) {
     const slack = new SlackService(storage);
     return {

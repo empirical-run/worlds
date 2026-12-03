@@ -1,6 +1,7 @@
 import type { ServiceHosting, WorldContext } from "@worlds/contract/hosting";
 
 import { isLinearHost } from "./contract";
+import { linearMigrations } from "./migrations";
 import { LinearService } from "./service";
 import type { LinearSpec, LinearState } from "./spec";
 
@@ -9,6 +10,7 @@ function origins(world: WorldContext) {
 }
 
 export const linearHosting: ServiceHosting<LinearSpec, LinearState> = {
+  migrations: linearMigrations,
   runtime(storage) {
     const linear = new LinearService(storage);
     return {

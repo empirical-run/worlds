@@ -9,7 +9,7 @@ import { pickerPage, pickerScript } from "./picker";
 import { FOLDER_MIME, isEditorMime, type GoogleSpec, type GoogleState } from "./spec";
 import { GoogleWorld, emptyData, seedFiles, type Bearer, type ContentStore } from "./world";
 
-const STATE_KEY = "google";
+export const STATE_KEY = "google";
 const CONTENT_PREFIX = "google:content:";
 
 export type Env = { Variables: { world: GoogleWorld } };

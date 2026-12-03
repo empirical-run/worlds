@@ -16,7 +16,7 @@ import { consentPage, errorPage, issueListPage, issuePage } from "./pages";
 import { APP_ONLY_SCOPES, type LinearAppState, type LinearSpec, type LinearState } from "./spec";
 import { LinearWorkspace, type IssuePatch } from "./workspace";
 
-const STATE_KEY = "linear";
+export const STATE_KEY = "linear";
 const DEFAULT_SCOPE = "read";
 
 type Env = { Variables: { workspace: LinearWorkspace } };
