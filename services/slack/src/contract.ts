@@ -5,6 +5,7 @@ import {
   jsonResponse,
   security,
   userRef,
+  UserSpecSchema,
   worldServer,
 } from "@worlds/contract";
 
@@ -19,24 +20,14 @@ const slackId = (prefix: string, example: string) =>
     })
     .openapi({ example });
 
-const SlackUserSpecSchema = z
-  .object({
-    id: slackId("U", "U0ALICE00001").optional(),
-    name: z
-      .string()
-      .regex(/^[a-z0-9._-]{1,80}$/, {
-        error: "user names are lowercase letters, digits, . _ and -",
-      })
-      .openapi({ example: "alice" }),
-    real_name: z.string().trim().min(1).max(200).openapi({ example: "Alice Tester" }),
-    email: z.email().openapi({ example: "alice@acme.test" }),
-    token: z
-      .string()
-      .startsWith("xoxp-")
-      .optional()
-      .openapi({ description: "Pin the user's token, to act as them with any Slack client." }),
-  })
-  .openapi("SlackUserSpec", { description: "A person in the workspace." });
+const SlackUserSpecSchema = UserSpecSchema.extend({
+  id: slackId("U", "U0ALICE00001").optional(),
+  token: z
+    .string()
+    .startsWith("xoxp-")
+    .optional()
+    .openapi({ description: "Pin the user's token, to act as them with any Slack client." }),
+}).openapi("SlackUserSpec", { description: "A person in the workspace." });
 
 const SlackReplySpecSchema = z
   .object({
@@ -154,7 +145,7 @@ const SlackUserStateSchema = z
   .object({
     id: z.string(),
     name: z.string(),
-    real_name: z.string(),
+    full_name: z.string(),
     email: z.string(),
     token: z
       .string()
@@ -247,7 +238,7 @@ const SlackWorldUserSchema = z
   .object({
     id: z.string(),
     name: z.string(),
-    real_name: z.string(),
+    full_name: z.string(),
     is_bot: z.boolean(),
     has_token: z.boolean().openapi({ description: "Whether the user can be acted as." }),
   })
@@ -519,7 +510,7 @@ export const slack = defineService({
   specProblems: slackSpecProblems,
   starter: {
     team: { name: "Acme", domain: "acme" },
-    users: [{ name: "alice", real_name: "Alice Tester", email: "alice@acme.test" }],
+    users: [{ name: "alice", full_name: "Alice Tester", email: "alice@acme.test" }],
     channels: [{ name: "general", topic: "General discussion", members: ["alice"] }],
   },
   uiUrl: (origin) => `${origin("slack")}/`,

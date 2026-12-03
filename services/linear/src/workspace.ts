@@ -66,7 +66,7 @@ export class LinearWorkspace {
     if (member) {
       return {
         id: member.id,
-        name: member.display_name,
+        name: member.full_name,
         handle: member.name,
         email: member.email,
         app: false,

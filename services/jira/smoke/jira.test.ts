@@ -13,8 +13,8 @@ const scopes = "read:jira-work write:jira-work read:jira-user manage:jira-webhoo
 const spec = {
   site: { name: "smoke" },
   users: [
-    { name: "alice", display_name: "Alice Tester", email: "alice@smoke.test" },
-    { name: "bob", display_name: "Bob Tester", email: "bob@smoke.test", hide_email: true },
+    { name: "alice", full_name: "Alice Tester", email: "alice@smoke.test" },
+    { name: "bob", full_name: "Bob Tester", email: "bob@smoke.test", hide_email: true },
   ],
   projects: [{ key: "WRLD", name: "Worlds" }],
   issues: [

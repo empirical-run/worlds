@@ -68,6 +68,24 @@ export const userRef = z
   .min(1, { error: "user is required." })
   .openapi({ description: "A user's name or id.", example: "alice" });
 
+export const UserSpecSchema = z
+  .object({
+    name: z
+      .string()
+      .regex(/^[a-z0-9._-]{1,80}$/, {
+        error: "user names are lowercase letters, digits, . _ and -",
+      })
+      .openapi({ description: "The user's handle.", example: "alice" }),
+    full_name: z.string().trim().min(1).max(200).openapi({ example: "Alice Tester" }),
+    email: z.email().openapi({ example: "alice@acme.test" }),
+  })
+  .openapi("UserSpec", {
+    description:
+      "A person. The same object fits every service's users, so one list can seed Slack, Jira, Linear and Google.",
+  });
+
+export type UserSpec = z.infer<typeof UserSpecSchema>;
+
 type ServiceDefinition<
   Name extends Host,
   Host extends string,

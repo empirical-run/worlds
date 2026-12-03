@@ -23,7 +23,7 @@ export function reactorNames(reaction: Reaction, users: User[], actorId: string 
       return "You";
     }
     const user = users.find((candidate) => candidate.id === id);
-    return user?.real_name || user?.name || id;
+    return user?.full_name || user?.name || id;
   });
   const you = named.filter((name) => name === "You");
   return [...you, ...named.filter((name) => name !== "You")];

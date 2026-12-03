@@ -111,7 +111,7 @@ function emptyData(spec: LinearSpec, origins: Origins): LinearData {
       users: (spec.users ?? []).map((user) => ({
         id: user.id ?? crypto.randomUUID(),
         name: user.name,
-        display_name: user.display_name,
+        full_name: user.full_name,
         email: user.email,
       })),
       teams: (spec.teams ?? []).map((team) => ({

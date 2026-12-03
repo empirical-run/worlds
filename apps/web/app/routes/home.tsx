@@ -70,14 +70,14 @@ await slack.POST("/_worlds/slack/act", {
 
 const slackSpecExample = `{
   team: { name: "Acme", domain: "acme" },
-  users: [{ name: "alice", real_name: "Alice", email: "alice@acme.test" }],
+  users: [{ name: "alice", full_name: "Alice", email: "alice@acme.test" }],
   channels: [{ name: "general", members: ["alice"] }],
   apps: [{ manifest, install: { installer: "alice" } }],
 }`;
 
 const jiraSpecExample = `{
   site: { name: "acme" },
-  users: [{ name: "alice", display_name: "Alice", email: "alice@acme.test" }],
+  users: [{ name: "alice", full_name: "Alice", email: "alice@acme.test" }],
   projects: [{ key: "ACME", name: "Acme" }],
   issues: [
     { project: "ACME", summary: "Login fails", status: "To Do", reporter: "alice" },

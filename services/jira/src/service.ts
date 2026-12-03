@@ -117,7 +117,7 @@ function emptyData(spec: JiraSpec, origins: Origins): JiraData {
   const users = (spec.users ?? []).map((user) => ({
     account_id: user.account_id ?? `712020:${crypto.randomUUID()}`,
     name: user.name,
-    display_name: user.display_name,
+    full_name: user.full_name,
     email: user.email,
     hide_email: user.hide_email ?? false,
   }));

@@ -180,7 +180,7 @@ function avatar(person: JiraUserState | undefined, size: "" | "large" = ""): str
   if (!person) {
     return `<span class="avatar ${size}" style="background: var(--todo-bg); color: var(--subtle)">?</span>`;
   }
-  const initials = person.display_name
+  const initials = person.full_name
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
@@ -193,13 +193,13 @@ function avatar(person: JiraUserState | undefined, size: "" | "large" = ""): str
         0,
       ) % AVATAR_COLORS.length
     ];
-  return `<span class="avatar ${size}" style="background: ${color}" title="${escapeHtml(person.display_name)}">${escapeHtml(initials)}</span>`;
+  return `<span class="avatar ${size}" style="background: ${color}" title="${escapeHtml(person.full_name)}">${escapeHtml(initials)}</span>`;
 }
 
 function personCell(state: JiraState, accountId: string | null): string {
   const person = user(state, accountId);
   return person
-    ? `<span class="person">${avatar(person)}${escapeHtml(person.display_name)}</span>`
+    ? `<span class="person">${avatar(person)}${escapeHtml(person.full_name)}</span>`
     : `<span class="person">${avatar(undefined)}<span class="muted">Unassigned</span></span>`;
 }
 
@@ -301,7 +301,7 @@ export function consentPage(
   const users = state.users
     .map(
       (person, index) =>
-        `<label class="choice"><input type="radio" name="account_id" value="${escapeHtml(person.account_id)}"${index === 0 ? " checked" : ""}>${avatar(person)}<span>${escapeHtml(person.display_name)} <span class="muted">${escapeHtml(person.email)}</span></span></label>`,
+        `<label class="choice"><input type="radio" name="account_id" value="${escapeHtml(person.account_id)}"${index === 0 ? " checked" : ""}>${avatar(person)}<span>${escapeHtml(person.full_name)} <span class="muted">${escapeHtml(person.email)}</span></span></label>`,
     )
     .join("");
   return page(
@@ -351,7 +351,7 @@ ${
 
 function commentHtml(state: JiraState, comment: Comment): string {
   const author = userByAccountId(state, comment.author);
-  return `<div class="comment">${avatar(author, "large")}<div><div class="comment-meta"><span class="comment-author">${escapeHtml(author.display_name)}</span><span class="muted">${displayDate(comment.created)}</span></div>${prose(comment.body, "")}</div></div>`;
+  return `<div class="comment">${avatar(author, "large")}<div><div class="comment-meta"><span class="comment-author">${escapeHtml(author.full_name)}</span><span class="muted">${displayDate(comment.created)}</span></div>${prose(comment.body, "")}</div></div>`;
 }
 
 export function issuePage(state: JiraState, issue: Issue): Response {

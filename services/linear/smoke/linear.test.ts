@@ -16,8 +16,8 @@ const credentials = {
 const spec = {
   workspace: { name: "Smoke", url_key: "smoke" },
   users: [
-    { name: "alice", display_name: "Alice Tester", email: "alice@smoke.test" },
-    { name: "bob", display_name: "Bob Tester", email: "bob@smoke.test" },
+    { name: "alice", full_name: "Alice Tester", email: "alice@smoke.test" },
+    { name: "bob", full_name: "Bob Tester", email: "bob@smoke.test" },
   ],
   teams: [{ key: "ENG", name: "Engineering" }],
   issues: [

@@ -41,7 +41,11 @@ export function googleSpecProblems(spec: GoogleSpec): string[] {
   const duplicate = (values: string[]) =>
     values.find((value, index) => values.indexOf(value) !== index);
   const users = spec.users;
-  const emails = new Set(users.map((user) => user.email));
+  const refs = new Set(users.flatMap((user) => [user.name, user.email]));
+  const duplicateName = duplicate(users.map((user) => user.name));
+  if (duplicateName) {
+    problems.push(`users: duplicate name ${duplicateName}`);
+  }
   const duplicateEmail = duplicate(users.map((user) => user.email));
   if (duplicateEmail) {
     problems.push(`users: duplicate email ${duplicateEmail}`);
@@ -67,7 +71,7 @@ export function googleSpecProblems(spec: GoogleSpec): string[] {
     files.flatMap((file) => (file.id && file.mime_type === FOLDER_MIME ? [file.id] : [])),
   );
   for (const [index, file] of files.entries()) {
-    if (!emails.has(file.owner)) {
+    if (!refs.has(file.owner)) {
       problems.push(`files[${index}].owner: unknown user ${file.owner}`);
     }
     if (file.parent && !folders.has(file.parent)) {
@@ -80,7 +84,7 @@ export function googleSpecProblems(spec: GoogleSpec): string[] {
       problems.push(`files[${index}].content: folders have no content`);
     }
     for (const share of file.shared_with ?? []) {
-      if (!emails.has(share.user)) {
+      if (!refs.has(share.user)) {
         problems.push(`files[${index}].shared_with: unknown user ${share.user}`);
       }
     }
@@ -91,7 +95,7 @@ export function googleSpecProblems(spec: GoogleSpec): string[] {
     if (!appNames.has(grant.app)) {
       problems.push(`grants[${index}].app: unknown app ${grant.app}`);
     }
-    if (!emails.has(grant.user)) {
+    if (!refs.has(grant.user)) {
       problems.push(`grants[${index}].user: unknown user ${grant.user}`);
     }
     if (!fileIds.has(grant.file)) {

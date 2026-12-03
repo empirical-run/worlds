@@ -21,7 +21,7 @@ const callExample = `import { type SlackSpec } from "makeworlds";
 
 const slack: SlackSpec = {
   team: { name: "Acme", domain: "acme" },
-  users: [{ name: "alice", real_name: "Alice Tester", email: "alice@acme.test" }],
+  users: [{ name: "alice", full_name: "Alice Tester", email: "alice@acme.test" }],
   channels: [{ name: "general", members: ["alice"] }],
 };
 

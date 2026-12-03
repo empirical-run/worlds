@@ -160,7 +160,7 @@ export class JiraJson {
       accountType: "atlassian",
       ...(withEmail && !user.hide_email ? { emailAddress: user.email } : {}),
       avatarUrls: { "48x48": avatar, "24x24": avatar, "16x16": avatar, "32x32": avatar },
-      displayName: user.display_name,
+      displayName: user.full_name,
       active: true,
       timeZone: "Etc/UTC",
       locale: "en_US",

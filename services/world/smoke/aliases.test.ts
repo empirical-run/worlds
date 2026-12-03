@@ -14,7 +14,7 @@ let beta: World;
 function slackSpec(team: string, token: string) {
   return {
     team: { name: team, domain: team.toLowerCase() },
-    users: [{ name: "alice", real_name: "Alice Tester", email: "alice@smoke.test", token }],
+    users: [{ name: "alice", full_name: "Alice Tester", email: "alice@smoke.test", token }],
     channels: [{ name: "general", members: ["alice"] }],
   };
 }
@@ -54,7 +54,7 @@ beforeAll(async () => {
     slack: slackSpec("Alpha", alphaToken),
     jira: {
       site: { name: "alpha" },
-      users: [{ name: "alice", display_name: "Alice", email: "alice@smoke.test" }],
+      users: [{ name: "alice", full_name: "Alice", email: "alice@smoke.test" }],
       projects: [{ key: "ALP", name: "Alpha" }],
     },
   });

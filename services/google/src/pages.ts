@@ -119,7 +119,7 @@ export function consentPage(
   const accounts = world.state.users
     .map((user, index) => {
       const checked = hint ? user.email === hint : index === 0;
-      return `<label class="account"><input type="radio" name="user_id" value="${escapeHtml(user.id)}"${checked ? " checked" : ""}><span class="avatar">${initial(user.name)}</span><span>${escapeHtml(user.name)}<br><span class="muted">${escapeHtml(user.email)}</span></span></label>`;
+      return `<label class="account"><input type="radio" name="user_id" value="${escapeHtml(user.id)}"${checked ? " checked" : ""}><span class="avatar">${initial(user.full_name)}</span><span>${escapeHtml(user.full_name)}<br><span class="muted">${escapeHtml(user.email)}</span></span></label>`;
     })
     .join("");
   return page(
@@ -166,7 +166,7 @@ function sidebar(world: GoogleWorld, viewer: GoogleUserState): string {
   const people = world.state.users
     .map(
       (user) =>
-        `<a href="/?user=${encodeURIComponent(user.email)}"${user.id === viewer.id ? ' class="selected"' : ""}><span class="avatar">${initial(user.name)}</span>${escapeHtml(user.name)}</a>`,
+        `<a href="/?user=${encodeURIComponent(user.email)}"${user.id === viewer.id ? ' class="selected"' : ""}><span class="avatar">${initial(user.full_name)}</span>${escapeHtml(user.full_name)}</a>`,
     )
     .join("");
   return `<aside class="sidebar"><div class="logo"><span class="g">G</span>Drive</div><nav class="people" aria-label="Accounts">${people}</nav></aside>`;
@@ -204,7 +204,7 @@ export function drivePage(
         file.mime_type === FOLDER_MIME
           ? `/drive/folders/${file.id}?user=${encodeURIComponent(viewer.email)}`
           : `/file/d/${file.id}/view?user=${encodeURIComponent(viewer.email)}`;
-      const owner = file.owner === viewer.id ? "me" : (world.user(file.owner)?.name ?? "");
+      const owner = file.owner === viewer.id ? "me" : (world.user(file.owner)?.full_name ?? "");
       return `<tr><td class="name">${fileIcon(file)}<a href="${href}">${escapeHtml(file.name)}</a>${file.trashed ? ' <span class="muted">(in trash)</span>' : ""}</td><td class="hide-narrow">${escapeHtml(owner)}</td><td class="hide-narrow muted">${new Date(file.modified).toISOString().slice(0, 10)}</td><td>${grantChips(world, file, viewer)}</td></tr>`;
     })
     .join("");

@@ -281,7 +281,7 @@ export function consentPage(
   const users = workspace.state.users
     .map(
       (user, index) =>
-        `<label class="choice"><input type="radio" name="user_id" value="${escapeHtml(user.id)}"${index === 0 ? " checked" : ""}>${avatar(workspace.person(user.id))}<span>${escapeHtml(user.display_name)} <span class="muted">${escapeHtml(user.email)}</span></span></label>`,
+        `<label class="choice"><input type="radio" name="user_id" value="${escapeHtml(user.id)}"${index === 0 ? " checked" : ""}>${avatar(workspace.person(user.id))}<span>${escapeHtml(user.full_name)} <span class="muted">${escapeHtml(user.email)}</span></span></label>`,
     )
     .join("");
   const asApp = params.get("actor") === "app";

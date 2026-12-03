@@ -368,7 +368,7 @@ function Sidebar(props: {
         {props.state.users.map((user) => (
           <li key={user.id} className="person">
             <Avatar user={user} size={20} />
-            <span>{user.real_name}</span>
+            <span>{user.full_name}</span>
             {user.is_bot && <span className="app-badge">APP</span>}
           </li>
         ))}
@@ -382,7 +382,7 @@ function Sidebar(props: {
           >
             {props.humans.map((user) => (
               <option key={user.id} value={user.id}>
-                {user.real_name} (@{user.name})
+                {user.full_name} (@{user.name})
               </option>
             ))}
           </select>
@@ -396,7 +396,7 @@ function Sidebar(props: {
 }
 
 function Avatar({ user, size }: { user: User | undefined; size: number }) {
-  const label = (user?.real_name || user?.name || "?").slice(0, 1).toUpperCase();
+  const label = (user?.full_name || user?.name || "?").slice(0, 1).toUpperCase();
   return (
     <span
       className={user?.is_bot ? "avatar bot" : "avatar"}
@@ -464,7 +464,7 @@ function ChannelView(props: {
               <option value="">Add people…</option>
               {nonMembers.map((user) => (
                 <option key={user.id} value={user.id}>
-                  {user.real_name}
+                  {user.full_name}
                   {user.is_bot ? " (app)" : ""}
                 </option>
               ))}
@@ -651,7 +651,7 @@ function MessageRow(props: {
   onOpenThread?: (ts: string) => void;
 }) {
   const { message, user } = props;
-  const name = user?.real_name ?? message.bot_name ?? message.user;
+  const name = user?.full_name ?? message.bot_name ?? message.user;
   return (
     <div className={`message${props.grouped ? " grouped" : ""}${props.active ? " active" : ""}`}>
       <div className="gutter">
@@ -1027,7 +1027,7 @@ function Composer(props: {
                 }}
               >
                 <Avatar user={user} size={20} />
-                <span className="author">{user.real_name}</span>
+                <span className="author">{user.full_name}</span>
                 <span className="handle">@{user.name}</span>
                 {user.is_bot && <span className="app-badge">APP</span>}
               </button>

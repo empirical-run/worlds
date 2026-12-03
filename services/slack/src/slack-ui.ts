@@ -211,7 +211,7 @@ export function worldState(slack: SlackServer, channelId: string | null): SlackW
     .map((user) => ({
       id: user.user_id,
       name: user.name,
-      real_name: user.real_name || user.profile.real_name || user.name,
+      full_name: user.real_name || user.profile.real_name || user.name,
       is_bot: user.is_bot,
       has_token: store.tokens
         .all()

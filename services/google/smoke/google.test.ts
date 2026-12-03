@@ -20,8 +20,8 @@ const ids = {
 };
 const spec = {
   users: [
-    { email: "alice@smoke.test", name: "Alice Tester" },
-    { email: "bob@smoke.test", name: "Bob Tester" },
+    { name: "alice", full_name: "Alice Tester", email: "alice@smoke.test" },
+    { name: "bob", full_name: "Bob Tester", email: "bob@smoke.test" },
   ],
   apps: [
     {

@@ -64,7 +64,9 @@ export class GoogleWorld {
   }
 
   user(ref: string | null | undefined): GoogleUserState | undefined {
-    return this.state.users.find((user) => user.email === ref || user.id === ref);
+    return this.state.users.find(
+      (user) => user.name === ref || user.email === ref || user.id === ref,
+    );
   }
 
   userByRoot(rootId: string): GoogleUserState | undefined {
@@ -274,12 +276,12 @@ export class GoogleWorld {
 
   userInfo(bearer: Bearer) {
     const scopes = bearer.token.scopes;
-    const [given, ...family] = bearer.user.name.split(" ");
+    const [given, ...family] = bearer.user.full_name.split(" ");
     return {
       sub: bearer.user.id,
       ...(scopes.includes(PROFILE_SCOPE)
         ? {
-            name: bearer.user.name,
+            name: bearer.user.full_name,
             given_name: given,
             ...(family.length ? { family_name: family.join(" ") } : {}),
             picture: `${this.origins.accounts}/avatar/${bearer.user.id}.svg`,
@@ -436,7 +438,7 @@ export class GoogleWorld {
     const user = this.user(userId);
     return {
       kind: "drive#user",
-      displayName: user?.name ?? "",
+      displayName: user?.full_name ?? "",
       photoLink: `${this.origins.accounts}/avatar/${userId}.svg`,
       me: userId === viewerId,
       permissionId: userId,
@@ -607,8 +609,9 @@ export function emptyData(spec: GoogleSpec): GoogleData {
     state: {
       users: spec.users.map((user) => ({
         id: digits(20),
-        email: user.email,
         name: user.name,
+        full_name: user.full_name,
+        email: user.email,
         root_folder_id: newRootId(),
       })),
       apps: (spec.apps ?? []).map((app) => {

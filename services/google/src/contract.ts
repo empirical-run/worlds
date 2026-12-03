@@ -4,26 +4,17 @@ import {
   errorResponse,
   jsonResponse,
   security,
+  userRef,
+  UserSpecSchema,
   worldServer,
 } from "@worlds/contract";
 
 import { FOLDER_MIME, ROLES, googleSpecProblems } from "./spec";
 
-const email = z.email().openapi({ example: "alice@acme.test" });
-
-const userRef = email.openapi({ description: "A user's email address." });
-
 const fileId = z
   .string()
   .regex(/^[A-Za-z0-9_-]{10,64}$/, { error: "file ids are 10-64 letters, digits, _ and -" })
   .openapi({ example: "1dwGSHHV1RDwiK_bqmhKntR3zEsUksqfP" });
-
-const GoogleUserSpecSchema = z
-  .object({
-    email,
-    name: z.string().trim().min(1).max(200).openapi({ example: "Alice Tester" }),
-  })
-  .openapi("GoogleUserSpec", { description: "A Google account with its own My Drive." });
 
 const GoogleCredentialsSchema = z
   .object({
@@ -114,7 +105,7 @@ const GoogleGrantSpecSchema = z
 
 export const GoogleSpecSchema = z
   .object({
-    users: z.array(GoogleUserSpecSchema).min(1).max(100),
+    users: z.array(UserSpecSchema).min(1).max(100),
     apps: z.array(GoogleAppSpecSchema).max(10).optional(),
     files: z.array(GoogleFileSpecSchema).max(1000).optional(),
     grants: z.array(GoogleGrantSpecSchema).max(1000).optional(),
@@ -127,8 +118,9 @@ export const GoogleSpecSchema = z
 const GoogleUserStateSchema = z
   .object({
     id: z.string().openapi({ description: "The user's permission id and OpenID sub." }),
-    email: z.string(),
     name: z.string(),
+    full_name: z.string(),
+    email: z.string(),
     root_folder_id: z.string().openapi({ description: "The id of the user's My Drive." }),
   })
   .openapi("GoogleUserState", { description: "A user, with its ids." });
@@ -293,7 +285,7 @@ export const google = defineService({
   urls: GoogleUrlsSchema,
   specProblems: googleSpecProblems,
   starter: {
-    users: [{ email: "alice@acme.test", name: "Alice Tester" }],
+    users: [{ name: "alice", full_name: "Alice Tester", email: "alice@acme.test" }],
   },
   uiUrl: (origin) => origin("google"),
   urlsFor: (origin) => ({ accounts_url: origin("google"), api_url: origin("google-api") }),

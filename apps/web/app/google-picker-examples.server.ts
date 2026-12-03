@@ -7,8 +7,8 @@ const worldExample = `curl -X POST https://makeworlds.dev/api/worlds \\
     "name": "Picker test",
     "google": {
       "users": [
-        { "email": "alice@acme.test", "name": "Alice Tester" },
-        { "email": "bob@acme.test", "name": "Bob Tester" }
+        { "name": "alice", "full_name": "Alice Tester", "email": "alice@acme.test" },
+        { "name": "bob", "full_name": "Bob Tester", "email": "bob@acme.test" }
       ],
       "apps": [{
         "name": "My app",
@@ -16,12 +16,12 @@ const worldExample = `curl -X POST https://makeworlds.dev/api/worlds \\
       }],
       "files": [
         { "id": "1evalsFolder000000000000000001", "name": "evals",
-          "mime_type": "application/vnd.google-apps.folder", "owner": "alice@acme.test" },
-        { "name": "notes.txt", "mime_type": "text/plain", "owner": "alice@acme.test",
+          "mime_type": "application/vnd.google-apps.folder", "owner": "alice" },
+        { "name": "notes.txt", "mime_type": "text/plain", "owner": "alice",
           "parent": "1evalsFolder000000000000000001", "content": "hello" },
         { "name": "Plan", "mime_type": "application/vnd.google-apps.document",
-          "owner": "bob@acme.test", "content": "Ship it",
-          "shared_with": [{ "user": "alice@acme.test", "role": "reader" }] }
+          "owner": "bob", "content": "Ship it",
+          "shared_with": [{ "user": "alice", "role": "reader" }] }
       ]
     }
   }'`;
@@ -110,7 +110,7 @@ const grantExample = `curl -X POST "https://{world}-google.makeworlds.dev/_world
   -H "content-type: application/json" \\
   -d '{
     "app": "My app",
-    "user": "alice@acme.test",
+    "user": "alice",
     "file": "1evalsFolder000000000000000001"
   }'`;
 

@@ -5,32 +5,23 @@ import {
   jsonResponse,
   security,
   userRef,
+  UserSpecSchema,
   worldServer,
 } from "@worlds/contract";
 
 import { ISSUE_STATUSES, JIRA_SCOPES, jiraSpecProblems } from "./spec";
 
-const JiraUserSpecSchema = z
-  .object({
-    account_id: z
-      .string()
-      .regex(/^[0-9A-Za-z:-]{6,128}$/)
-      .optional()
-      .openapi({ example: "712020:4f1c6b9e-3d2a-4e8f-9b7c-1a2b3c4d5e6f" }),
-    name: z
-      .string()
-      .regex(/^[a-z0-9._-]{1,80}$/, {
-        error: "user names are lowercase letters, digits, . _ and -",
-      })
-      .openapi({ example: "alice" }),
-    display_name: z.string().trim().min(1).max(200).openapi({ example: "Alice Tester" }),
-    email: z.email().openapi({ example: "alice@acme.test" }),
-    hide_email: z.boolean().optional().openapi({
-      description:
-        "Hide the email from apps, like a profile with email visibility off. GET /user then has no emailAddress.",
-    }),
-  })
-  .openapi("JiraUserSpec", { description: "A person on the site." });
+const JiraUserSpecSchema = UserSpecSchema.extend({
+  account_id: z
+    .string()
+    .regex(/^[0-9A-Za-z:-]{6,128}$/)
+    .optional()
+    .openapi({ example: "712020:4f1c6b9e-3d2a-4e8f-9b7c-1a2b3c4d5e6f" }),
+  hide_email: z.boolean().optional().openapi({
+    description:
+      "Hide the email from apps, like a profile with email visibility off. GET /user then has no emailAddress.",
+  }),
+}).openapi("JiraUserSpec", { description: "A person on the site." });
 
 const JiraProjectSpecSchema = z
   .object({
@@ -153,7 +144,7 @@ const JiraUserStateSchema = z
   .object({
     account_id: z.string(),
     name: z.string(),
-    display_name: z.string(),
+    full_name: z.string(),
     email: z.string(),
     hide_email: z.boolean(),
   })
@@ -442,7 +433,7 @@ export const jira = defineService({
   specProblems: jiraSpecProblems,
   starter: {
     site: { name: "acme" },
-    users: [{ name: "alice", display_name: "Alice Tester", email: "alice@acme.test" }],
+    users: [{ name: "alice", full_name: "Alice Tester", email: "alice@acme.test" }],
     projects: [{ key: "ACME", name: "Acme" }],
   },
   uiUrl: (origin) => origin("jira"),

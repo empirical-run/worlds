@@ -5,29 +5,15 @@ import {
   jsonResponse,
   security,
   userRef,
+  UserSpecSchema,
   worldServer,
 } from "@worlds/contract";
 
 import { ISSUE_STATES, LINEAR_SCOPES, linearSpecProblems } from "./spec";
 
-const LinearUserSpecSchema = z
-  .object({
-    id: z.uuid().optional().openapi({ description: "Pin the user id. Generated if left out." }),
-    name: z
-      .string()
-      .regex(/^[a-z0-9._-]{1,80}$/, {
-        error: "user names are lowercase letters, digits, . _ and -",
-      })
-      .openapi({ description: "The user's handle (Linear's displayName).", example: "alice" }),
-    display_name: z
-      .string()
-      .trim()
-      .min(1)
-      .max(200)
-      .openapi({ description: "The user's full name (Linear's name).", example: "Alice Tester" }),
-    email: z.email().openapi({ example: "alice@acme.test" }),
-  })
-  .openapi("LinearUserSpec", { description: "A member of the workspace." });
+const LinearUserSpecSchema = UserSpecSchema.extend({
+  id: z.uuid().optional().openapi({ description: "Pin the user id. Generated if left out." }),
+}).openapi("LinearUserSpec", { description: "A member of the workspace." });
 
 const LinearTeamSpecSchema = z
   .object({
@@ -151,7 +137,7 @@ const LinearWorkspaceStateSchema = z
   .openapi("LinearWorkspaceState", { description: "The workspace, with its id and URL." });
 
 const LinearUserStateSchema = z
-  .object({ id: z.string(), name: z.string(), display_name: z.string(), email: z.string() })
+  .object({ id: z.string(), name: z.string(), full_name: z.string(), email: z.string() })
   .openapi("LinearUserState", { description: "A user, with its id." });
 
 const LinearTeamStateSchema = z
@@ -409,7 +395,7 @@ export const linear = defineService({
   specProblems: linearSpecProblems,
   starter: {
     workspace: { name: "Acme", url_key: "acme" },
-    users: [{ name: "alice", display_name: "Alice Tester", email: "alice@acme.test" }],
+    users: [{ name: "alice", full_name: "Alice Tester", email: "alice@acme.test" }],
     teams: [{ key: "ENG", name: "Engineering" }],
   },
   uiUrl: (origin) => origin("linear"),

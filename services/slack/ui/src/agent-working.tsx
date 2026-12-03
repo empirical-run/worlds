@@ -10,7 +10,7 @@ export function workingByThread(statuses: AgentStatus[]): Map<string, AgentStatu
 
 function agentName(status: AgentStatus, users: User[]): string {
   const user = users.find((candidate) => candidate.id === status.user_id);
-  return user?.real_name || user?.name || status.user_id;
+  return user?.full_name || user?.name || status.user_id;
 }
 
 export function AgentWorking(props: { status: AgentStatus; users: User[]; avatar?: ReactNode }) {

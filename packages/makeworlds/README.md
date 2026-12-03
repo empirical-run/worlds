@@ -7,16 +7,18 @@ npm install makeworlds
 ```
 
 ```ts
-import { createClient, type SlackSpec } from "makeworlds";
+import { createClient, type SlackSpec, type UserSpec } from "makeworlds";
 
 const worlds = createClient({ apiKey: process.env.WORLDS_API_KEY });
 
+const users: UserSpec[] = [
+  { name: "alice", full_name: "Alice Tester", email: "alice@acme.test" },
+  { name: "bob", full_name: "Bob Tester", email: "bob@acme.test" },
+];
+
 const slack: SlackSpec = {
   team: { name: "Acme", domain: "acme" },
-  users: [
-    { name: "alice", real_name: "Alice Tester", email: "alice@acme.test" },
-    { name: "bob", real_name: "Bob Tester", email: "bob@acme.test" },
-  ],
+  users,
   channels: [
     {
       name: "general",
@@ -53,6 +55,8 @@ world.services.slack?.spec.apps[0]?.install?.bot_token;
 
 await worlds.POST("/api/worlds/{worldId}/archive", { params: { path: { worldId: world.id } } });
 ```
+
+Every service takes the same `UserSpec` (`name`, `full_name`, `email`), so one `users` list can seed Slack, Jira, Linear and Google; give each service the people it should have. Service-only fields, such as a pinned Slack `token`, are added on top.
 
 `createClient` returns an [openapi-fetch](https://openapi-ts.dev/openapi-fetch/) client. Create an API key in Settings on makeworlds.dev. Options: `apiKey`, `baseUrl` (defaults to `https://makeworlds.dev`) and any openapi-fetch client option, such as `fetch` or `headers`.
 

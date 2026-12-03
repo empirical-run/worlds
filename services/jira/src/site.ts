@@ -338,7 +338,7 @@ export class JiraSite {
     }
     if (patch.assignee !== undefined && patch.assignee !== issue.assignee) {
       const name = (accountId: string | null) =>
-        accountId ? (findUser(this.state, accountId)?.display_name ?? null) : null;
+        accountId ? (findUser(this.state, accountId)?.full_name ?? null) : null;
       change(
         "assignee",
         issue.assignee,
@@ -393,7 +393,7 @@ export class JiraSite {
     const now = Date.now();
     const userNames = (accountId: string | null) => {
       const user = accountId ? findUser(this.state, accountId) : undefined;
-      return user ? [user.account_id, user.name, user.display_name] : [];
+      return user ? [user.account_id, user.name, user.full_name] : [];
     };
     const groups = new Map<string, { target: DeliveryTarget; ids: number[] }>();
     for (const webhook of this.data.webhooks) {

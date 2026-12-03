@@ -2855,7 +2855,7 @@ export interface components {
         SlackUserState: {
             id: string;
             name: string;
-            real_name: string;
+            full_name: string;
             email: string;
             /** @description The pinned user token. null when none was pinned. */
             token: string | null;
@@ -3048,7 +3048,7 @@ export interface components {
         JiraUserState: {
             account_id: string;
             name: string;
-            display_name: string;
+            full_name: string;
             email: string;
             hide_email: boolean;
         };
@@ -3141,7 +3141,7 @@ export interface components {
         LinearUserState: {
             id: string;
             name: string;
-            display_name: string;
+            full_name: string;
             email: string;
         };
         /** @description A team, with its id. */
@@ -3233,8 +3233,9 @@ export interface components {
         GoogleUserState: {
             /** @description The user's permission id and OpenID sub. */
             id: string;
-            email: string;
             name: string;
+            full_name: string;
+            email: string;
             /** @description The id of the user's My Drive. */
             root_folder_id: string;
         };
@@ -3263,9 +3264,8 @@ export interface components {
              */
             mime_type: string;
             /**
-             * Format: email
-             * @description A user's email address.
-             * @example alice@acme.test
+             * @description A user's name or id.
+             * @example alice
              */
             owner: string;
             /**
@@ -3278,9 +3278,8 @@ export interface components {
         /** @description Someone the file is shared with. */
         GoogleShareSpec: {
             /**
-             * Format: email
-             * @description A user's email address.
-             * @example alice@acme.test
+             * @description A user's name or id.
+             * @example alice
              */
             user: string;
             /** @enum {string} */
@@ -3291,9 +3290,8 @@ export interface components {
             /** @description An app's name. */
             app: string;
             /**
-             * Format: email
-             * @description A user's email address.
-             * @example alice@acme.test
+             * @description A user's name or id.
+             * @example alice
              */
             user: string;
             /**
@@ -3341,20 +3339,26 @@ export interface components {
             domain: string;
         };
         /** @description A person in the workspace. */
-        SlackUserSpec: {
+        SlackUserSpec: components["schemas"]["UserSpec"] & {
             /** @example U0ALICE00001 */
             id?: string;
-            /** @example alice */
+            /** @description Pin the user's token, to act as them with any Slack client. */
+            token?: string;
+        };
+        /** @description A person. The same object fits every service's users, so one list can seed Slack, Jira, Linear and Google. */
+        UserSpec: {
+            /**
+             * @description The user's handle.
+             * @example alice
+             */
             name: string;
             /** @example Alice Tester */
-            real_name: string;
+            full_name: string;
             /**
              * Format: email
              * @example alice@acme.test
              */
             email: string;
-            /** @description Pin the user's token, to act as them with any Slack client. */
-            token?: string;
         };
         /** @description A channel, its members and its first messages. */
         SlackChannelSpec: {
@@ -3421,18 +3425,9 @@ export interface components {
             name: string;
         };
         /** @description A person on the site. */
-        JiraUserSpec: {
+        JiraUserSpec: components["schemas"]["UserSpec"] & {
             /** @example 712020:4f1c6b9e-3d2a-4e8f-9b7c-1a2b3c4d5e6f */
             account_id?: string;
-            /** @example alice */
-            name: string;
-            /** @example Alice Tester */
-            display_name: string;
-            /**
-             * Format: email
-             * @example alice@acme.test
-             */
-            email: string;
             /** @description Hide the email from apps, like a profile with email visibility off. GET /user then has no emailAddress. */
             hide_email?: boolean;
         };
@@ -3497,27 +3492,12 @@ export interface components {
             url_key: string;
         };
         /** @description A member of the workspace. */
-        LinearUserSpec: {
+        LinearUserSpec: components["schemas"]["UserSpec"] & {
             /**
              * Format: uuid
              * @description Pin the user id. Generated if left out.
              */
             id?: string;
-            /**
-             * @description The user's handle (Linear's displayName).
-             * @example alice
-             */
-            name: string;
-            /**
-             * @description The user's full name (Linear's name).
-             * @example Alice Tester
-             */
-            display_name: string;
-            /**
-             * Format: email
-             * @example alice@acme.test
-             */
-            email: string;
         };
         /** @description A team; issues belong to one. */
         LinearTeamSpec: {
@@ -3564,20 +3544,10 @@ export interface components {
         };
         /** @description The world's Google accounts, Drive files, OAuth apps and drive.file grants. Omitted ids and credentials are generated. Leave it out to create the world without Google. */
         GoogleSpec: {
-            users: components["schemas"]["GoogleUserSpec"][];
+            users: components["schemas"]["UserSpec"][];
             apps?: components["schemas"]["GoogleAppSpec"][];
             files?: components["schemas"]["GoogleFileSpec"][];
             grants?: components["schemas"]["GoogleGrantSpec"][];
-        };
-        /** @description A Google account with its own My Drive. */
-        GoogleUserSpec: {
-            /**
-             * Format: email
-             * @example alice@acme.test
-             */
-            email: string;
-            /** @example Alice Tester */
-            name: string;
         };
         /** @description An OAuth web client in a Cloud project, in Testing mode with every user a test user. */
         GoogleAppSpec: {
@@ -3619,9 +3589,8 @@ export interface components {
              */
             mime_type: string;
             /**
-             * Format: email
-             * @description A user's email address.
-             * @example alice@acme.test
+             * @description A user's name or id.
+             * @example alice
              */
             owner: string;
             /**
@@ -3743,7 +3712,7 @@ export interface components {
         SlackWorldUser: {
             id: string;
             name: string;
-            real_name: string;
+            full_name: string;
             is_bot: boolean;
             /** @description Whether the user can be acted as. */
             has_token: boolean;
@@ -4184,9 +4153,8 @@ export interface components {
         /** @description A file to add to someone's Drive, as that user. */
         GoogleFileCreate: {
             /**
-             * Format: email
-             * @description A user's email address.
-             * @example alice@acme.test
+             * @description A user's name or id.
+             * @example alice
              */
             owner: string;
             name: string;
@@ -4201,9 +4169,8 @@ export interface components {
             /** @description An app's name or client id. */
             app: string;
             /**
-             * Format: email
-             * @description A user's email address.
-             * @example alice@acme.test
+             * @description A user's name or id.
+             * @example alice
              */
             user: string;
             /** @description A file id the user can see. */
@@ -4298,6 +4265,7 @@ export type WorldServiceSpecs = components['schemas']['WorldServiceSpecs'];
 export type SlackSpec = components['schemas']['SlackSpec'];
 export type SlackTeamSpec = components['schemas']['SlackTeamSpec'];
 export type SlackUserSpec = components['schemas']['SlackUserSpec'];
+export type UserSpec = components['schemas']['UserSpec'];
 export type SlackChannelSpec = components['schemas']['SlackChannelSpec'];
 export type SlackAppSpec = components['schemas']['SlackAppSpec'];
 export type SlackCredentialsSpec = components['schemas']['SlackCredentialsSpec'];
@@ -4315,7 +4283,6 @@ export type LinearTeamSpec = components['schemas']['LinearTeamSpec'];
 export type LinearAppSpec = components['schemas']['LinearAppSpec'];
 export type LinearCredentialsSpec = components['schemas']['LinearCredentialsSpec'];
 export type GoogleSpec = components['schemas']['GoogleSpec'];
-export type GoogleUserSpec = components['schemas']['GoogleUserSpec'];
 export type GoogleAppSpec = components['schemas']['GoogleAppSpec'];
 export type GoogleCredentialsSpec = components['schemas']['GoogleCredentialsSpec'];
 export type GoogleFileSpec = components['schemas']['GoogleFileSpec'];

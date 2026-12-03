@@ -35,8 +35,8 @@ const pinnedBotToken = `xoxb-smoke-pinned-${run}`;
 const spec = {
   team: { name: "Smoke", domain: "smoke" },
   users: [
-    { name: "alice", real_name: "Alice Tester", email: "alice@smoke.test", token: userToken },
-    { name: "bob", real_name: "Bob Tester", email: "bob@smoke.test" },
+    { name: "alice", full_name: "Alice Tester", email: "alice@smoke.test", token: userToken },
+    { name: "bob", full_name: "Bob Tester", email: "bob@smoke.test" },
   ],
   channels: [
     {

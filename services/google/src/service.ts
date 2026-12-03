@@ -144,7 +144,7 @@ function accountRoutes(): Hono<Env> {
   app.post("/picker/api/pick", async (c) => pickerPick(c));
   app.get("/avatar/:file", (c) => {
     const user = c.get("world").user(c.req.param("file").replace(/\.svg$/, ""));
-    return user ? avatarSvg(user.name) : notFoundPage();
+    return user ? avatarSvg(user.full_name) : notFoundPage();
   });
 
   app.route("/", controlRoutes());
@@ -304,7 +304,7 @@ async function pickerFiles(c: AppContext) {
       folder: file.mime_type === FOLDER_MIME,
       parent_id: world.parentVisible(file, bearer.user) ? file.parent : null,
       mine: file.owner === bearer.user.id,
-      owner: world.user(file.owner)?.name ?? "",
+      owner: world.user(file.owner)?.full_name ?? "",
       modified: isoDate(file.modified),
     }));
   return c.json({ root_id: bearer.user.root_folder_id, files }, 200);

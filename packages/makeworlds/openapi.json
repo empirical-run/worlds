@@ -904,7 +904,7 @@
           "name": {
             "type": "string"
           },
-          "real_name": {
+          "full_name": {
             "type": "string"
           },
           "email": {
@@ -921,7 +921,7 @@
         "required": [
           "id",
           "name",
-          "real_name",
+          "full_name",
           "email",
           "token"
         ],
@@ -1371,7 +1371,7 @@
           "name": {
             "type": "string"
           },
-          "display_name": {
+          "full_name": {
             "type": "string"
           },
           "email": {
@@ -1384,7 +1384,7 @@
         "required": [
           "account_id",
           "name",
-          "display_name",
+          "full_name",
           "email",
           "hide_email"
         ],
@@ -1680,7 +1680,7 @@
           "name": {
             "type": "string"
           },
-          "display_name": {
+          "full_name": {
             "type": "string"
           },
           "email": {
@@ -1690,7 +1690,7 @@
         "required": [
           "id",
           "name",
-          "display_name",
+          "full_name",
           "email"
         ],
         "description": "A user, with its id."
@@ -1965,10 +1965,13 @@
             "type": "string",
             "description": "The user's permission id and OpenID sub."
           },
-          "email": {
+          "name": {
             "type": "string"
           },
-          "name": {
+          "full_name": {
+            "type": "string"
+          },
+          "email": {
             "type": "string"
           },
           "root_folder_id": {
@@ -1978,8 +1981,9 @@
         },
         "required": [
           "id",
-          "email",
           "name",
+          "full_name",
+          "email",
           "root_folder_id"
         ],
         "description": "A user, with its ids."
@@ -2059,9 +2063,9 @@
           },
           "owner": {
             "type": "string",
-            "format": "email",
-            "example": "alice@acme.test",
-            "description": "A user's email address."
+            "minLength": 1,
+            "description": "A user's name or id.",
+            "example": "alice"
           },
           "parent": {
             "type": "string",
@@ -2090,9 +2094,9 @@
         "properties": {
           "user": {
             "type": "string",
-            "format": "email",
-            "example": "alice@acme.test",
-            "description": "A user's email address."
+            "minLength": 1,
+            "description": "A user's name or id.",
+            "example": "alice"
           },
           "role": {
             "type": "string",
@@ -2117,9 +2121,9 @@
           },
           "user": {
             "type": "string",
-            "format": "email",
-            "example": "alice@acme.test",
-            "description": "A user's email address."
+            "minLength": 1,
+            "description": "A user's name or id.",
+            "example": "alice"
           },
           "file": {
             "type": "string",
@@ -2235,19 +2239,37 @@
         "description": "The world's Slack workspace."
       },
       "SlackUserSpec": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/UserSpec"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^U[0-9A-Z]{2,20}$",
+                "example": "U0ALICE00001"
+              },
+              "token": {
+                "type": "string",
+                "description": "Pin the user's token, to act as them with any Slack client."
+              }
+            }
+          }
+        ],
+        "description": "A person in the workspace."
+      },
+      "UserSpec": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^U[0-9A-Z]{2,20}$",
-            "example": "U0ALICE00001"
-          },
           "name": {
             "type": "string",
             "pattern": "^[a-z0-9._-]{1,80}$",
+            "description": "The user's handle.",
             "example": "alice"
           },
-          "real_name": {
+          "full_name": {
             "type": "string",
             "minLength": 1,
             "maxLength": 200,
@@ -2257,18 +2279,14 @@
             "type": "string",
             "format": "email",
             "example": "alice@acme.test"
-          },
-          "token": {
-            "type": "string",
-            "description": "Pin the user's token, to act as them with any Slack client."
           }
         },
         "required": [
           "name",
-          "real_name",
+          "full_name",
           "email"
         ],
-        "description": "A person in the workspace."
+        "description": "A person. The same object fits every service's users, so one list can seed Slack, Jira, Linear and Google."
       },
       "SlackChannelSpec": {
         "type": "object",
@@ -2448,38 +2466,24 @@
         "description": "The world's Jira Cloud site."
       },
       "JiraUserSpec": {
-        "type": "object",
-        "properties": {
-          "account_id": {
-            "type": "string",
-            "pattern": "^[0-9A-Za-z:-]{6,128}$",
-            "example": "712020:4f1c6b9e-3d2a-4e8f-9b7c-1a2b3c4d5e6f"
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/UserSpec"
           },
-          "name": {
-            "type": "string",
-            "pattern": "^[a-z0-9._-]{1,80}$",
-            "example": "alice"
-          },
-          "display_name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 200,
-            "example": "Alice Tester"
-          },
-          "email": {
-            "type": "string",
-            "format": "email",
-            "example": "alice@acme.test"
-          },
-          "hide_email": {
-            "type": "boolean",
-            "description": "Hide the email from apps, like a profile with email visibility off. GET /user then has no emailAddress."
+          {
+            "type": "object",
+            "properties": {
+              "account_id": {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z:-]{6,128}$",
+                "example": "712020:4f1c6b9e-3d2a-4e8f-9b7c-1a2b3c4d5e6f"
+              },
+              "hide_email": {
+                "type": "boolean",
+                "description": "Hide the email from apps, like a profile with email visibility off. GET /user then has no emailAddress."
+              }
+            }
           }
-        },
-        "required": [
-          "name",
-          "display_name",
-          "email"
         ],
         "description": "A person on the site."
       },
@@ -2649,36 +2653,20 @@
         "description": "The world's Linear workspace (organization)."
       },
       "LinearUserSpec": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Pin the user id. Generated if left out."
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/UserSpec"
           },
-          "name": {
-            "type": "string",
-            "pattern": "^[a-z0-9._-]{1,80}$",
-            "description": "The user's handle (Linear's displayName).",
-            "example": "alice"
-          },
-          "display_name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 200,
-            "description": "The user's full name (Linear's name).",
-            "example": "Alice Tester"
-          },
-          "email": {
-            "type": "string",
-            "format": "email",
-            "example": "alice@acme.test"
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Pin the user id. Generated if left out."
+              }
+            }
           }
-        },
-        "required": [
-          "name",
-          "display_name",
-          "email"
         ],
         "description": "A member of the workspace."
       },
@@ -2796,7 +2784,7 @@
           "users": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/GoogleUserSpec"
+              "$ref": "#/components/schemas/UserSpec"
             },
             "minItems": 1,
             "maxItems": 100
@@ -2827,27 +2815,6 @@
           "users"
         ],
         "description": "The world's Google accounts, Drive files, OAuth apps and drive.file grants. Omitted ids and credentials are generated. Leave it out to create the world without Google."
-      },
-      "GoogleUserSpec": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string",
-            "format": "email",
-            "example": "alice@acme.test"
-          },
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 200,
-            "example": "Alice Tester"
-          }
-        },
-        "required": [
-          "email",
-          "name"
-        ],
-        "description": "A Google account with its own My Drive."
       },
       "GoogleAppSpec": {
         "type": "object",
@@ -2933,9 +2900,9 @@
           },
           "owner": {
             "type": "string",
-            "format": "email",
-            "example": "alice@acme.test",
-            "description": "A user's email address."
+            "minLength": 1,
+            "description": "A user's name or id.",
+            "example": "alice"
           },
           "parent": {
             "type": "string",
@@ -3284,7 +3251,7 @@
           "name": {
             "type": "string"
           },
-          "real_name": {
+          "full_name": {
             "type": "string"
           },
           "is_bot": {
@@ -3298,7 +3265,7 @@
         "required": [
           "id",
           "name",
-          "real_name",
+          "full_name",
           "is_bot",
           "has_token"
         ],
@@ -4649,9 +4616,9 @@
         "properties": {
           "owner": {
             "type": "string",
-            "format": "email",
-            "example": "alice@acme.test",
-            "description": "A user's email address."
+            "minLength": 1,
+            "description": "A user's name or id.",
+            "example": "alice"
           },
           "name": {
             "type": "string",
@@ -4695,9 +4662,9 @@
           },
           "user": {
             "type": "string",
-            "format": "email",
-            "example": "alice@acme.test",
-            "description": "A user's email address."
+            "minLength": 1,
+            "description": "A user's name or id.",
+            "example": "alice"
           },
           "file": {
             "type": "string",
